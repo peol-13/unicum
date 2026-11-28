@@ -32,7 +32,7 @@ import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.LocalDrink
 import androidx.compose.material.icons.rounded.Opacity
-import androidx.compose.material.icons.rounded.QrCode
+
 import androidx.compose.material.icons.rounded.RamenDining
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.SetMeal
@@ -104,7 +104,7 @@ fun foodCategoryIcon(category: String): ImageVector = when (category) {
     tk("Alcolici") -> Icons.Rounded.WineBar
     tk("Condimenti") -> Icons.Rounded.Opacity
     tk("Piatti pronti") -> Icons.Rounded.RamenDining
-    OpenFoodFacts.CATEGORY -> Icons.Rounded.QrCode
+    OpenFoodFacts.CATEGORY -> BarcodeScanIcon
     tk("Personalizzati") -> Icons.Rounded.EditNote
     else -> Icons.Rounded.Restaurant
 }
