@@ -2,6 +2,7 @@ package io.github.peol13.unicum.data
 
 import io.github.peol13.unicum.i18n.tk
 
+import io.github.peol13.unicum.i18n.I18n
 import io.github.peol13.unicum.i18n.tr
 
 import kotlinx.coroutines.CancellationException
@@ -14,6 +15,7 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
 import java.net.UnknownHostException
+import java.text.Normalizer
 import kotlin.math.roundToInt
 
 /**
@@ -26,16 +28,63 @@ import kotlin.math.roundToInt
 object OpenFoodFacts {
     private const val SEARCH_URL = "https://search.openfoodfacts.org/search"
     private const val PRODUCT_URL = "https://world.openfoodfacts.org/api/v2/product"
+    private const val CLASSIC_SEARCH_URL = "https://world.openfoodfacts.org/cgi/search.pl"
+    private const val KCAL_FILTER = "nutriments.energy-kcal_100g:>0"
     private val USER_AGENT = AppInfo.USER_AGENT
     const val SOURCE = "openfoodfacts"
     const val ID_PREFIX = "off:"
     val CATEGORY = tk("Marche")
     private const val FIELDS = "code,product_name,brands,nutriments"
 
-    /** Cerca prodotti per nome o marca. Non solleva eccezioni: l'errore è dentro il [Result]. */
-    suspend fun search(query: String, limit: Int = 25): Result<List<Food>> = request(
-        "$SEARCH_URL?q=${URLEncoder.encode(query.trim(), "UTF-8")}&page_size=$limit&fields=$FIELDS&langs=it"
-    ) { body -> body?.let { parseSearch(it) } ?: emptyList() }
+    /**
+     * Cerca prodotti per nome o marca. Non solleva eccezioni: l'errore è dentro il [Result].
+     *
+     * Nell'indice di ricerca la maggior parte dei prodotti non ha valori nutrizionali (misurato a novembre 2026:
+     * per "coca cola", "mozzarella", "kinder bueno" tutti i primi 25 risultati ne erano senza, quindi l'app non
+     * mostrava niente). Per questo la ricerca chiede al server solo i prodotti con le kcal ([searchUrl]).
+     * Se non trova nulla riprova una volta con la ricerca classica del sito, più completa ma lenta e spesso
+     * sovraccarica (503): un suo errore non cancella la risposta vuota della prima.
+     */
+    suspend fun search(query: String, limit: Int = 25): Result<List<Food>> {
+        if (luceneQuery(query).isBlank()) return Result.success(emptyList())
+        val lang = I18n.locale.language
+        val first = request(searchUrl(query, lang, limit)) { body -> body?.let { parseSearch(it) } ?: emptyList() }
+        if (first.getOrNull()?.isNotEmpty() == true) return first
+        val fallback = request(classicSearchUrl(query, limit)) { body -> body?.let { parseSearch(it) } ?: emptyList() }
+        return when {
+            fallback.getOrNull()?.isNotEmpty() == true -> fallback
+            first.isSuccess -> first
+            else -> fallback.takeIf { it.isSuccess } ?: first
+        }
+    }
+
+    /**
+     * Indirizzo della ricerca (search-a-licious, sintassi Lucene). La ricerca dell'utente viene ripulita dai
+     * caratteri speciali della sintassi; l'indice distingue gli accenti ("müller" trova 3 prodotti, "muller" 58),
+     * quindi una parola accentata si cerca in entrambe le forme: `(müller OR muller)`. Si aggiunge il filtro sui
+     * prodotti con le kcal e le lingue dei nomi: quella dell'app e l'inglese.
+     */
+    fun searchUrl(query: String, lang: String, limit: Int = 25): String {
+        val q = luceneQuery(query) + " $KCAL_FILTER"
+        val langs = listOf(lang.lowercase(), "en").distinct().joinToString(",")
+        return "$SEARCH_URL?q=${URLEncoder.encode(q, "UTF-8")}&page_size=$limit&fields=$FIELDS&langs=$langs"
+    }
+
+    /** Ricerca classica del sito (`search.pl`): usata solo come secondo tentativo. */
+    fun classicSearchUrl(query: String, limit: Int = 25): String =
+        "$CLASSIC_SEARCH_URL?search_terms=${URLEncoder.encode(query.trim(), "UTF-8")}" +
+            "&search_simple=1&action=process&json=1&page_size=$limit&fields=$FIELDS"
+
+    /** Parole della ricerca senza i caratteri speciali di Lucene; le parole accentate anche senza accenti. */
+    fun luceneQuery(query: String): String {
+        val clean = query.map { if (it.isLetterOrDigit() || it == '\'' || it.isWhitespace()) it else ' ' }.joinToString("")
+        return clean.split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" ") { word ->
+            // AND / OR / NOT scritti dall'utente sono parole, non operatori
+            val w = if (word in setOf("AND", "OR", "NOT")) word.lowercase() else word
+            val plain = Normalizer.normalize(w, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            if (plain != w) "($w OR $plain)" else w
+        }
+    }
 
     /** Cerca un prodotto dal codice a barre. Successo con `null` = codice sconosciuto o senza valori nutrizionali. */
     suspend fun byBarcode(code: String): Result<Food?> = request(
@@ -91,7 +140,9 @@ object OpenFoodFacts {
      * vengono scartati (nel database ce ne sono molti incompleti) e i doppioni uniti.
      */
     fun parseSearch(json: String): List<Food> {
-        val hits = JSONObject(json).optJSONArray("hits") ?: return emptyList()
+        // "hits" nella ricerca nuova, "products" in quella classica
+        val root = JSONObject(json)
+        val hits = root.optJSONArray("hits") ?: root.optJSONArray("products") ?: return emptyList()
         val out = mutableListOf<Food>()
         for (i in 0 until hits.length()) {
             val hit = hits.optJSONObject(i) ?: continue
@@ -139,12 +190,22 @@ object OpenFoodFacts {
         )
     }
 
-    /** La prima marca: nella ricerca arriva come lista, nel dettaglio prodotto come testo separato da virgole. */
+    /**
+     * La prima marca: nella ricerca arriva come lista di etichette ("xx:mulino-bianco"), nel dettaglio prodotto
+     * e nella ricerca classica come testo separato da virgole ("Coca-Cola").
+     */
     private fun brandOf(hit: JSONObject): String? {
         val arr = hit.optJSONArray("brands")
-        val first = if (arr != null && arr.length() > 0) arr.optString(0)
-        else hit.optString("brands").split(",").firstOrNull()
-        return first?.trim()?.takeIf { it.isNotEmpty() }
+        if (arr != null && arr.length() > 0) return brandFromTag(arr.optString(0))
+        return hit.optString("brands").split(",").firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** "xx:mulino-bianco" → "Mulino Bianco"; un nome già scritto per esteso ("Ferrero") resta com'è. */
+    fun brandFromTag(tag: String): String? {
+        val t = tag.trim().replace(Regex("^[a-z]{2}:"), "").trim()
+        if (t.isEmpty()) return null
+        if (t != t.lowercase() || ' ' in t) return t
+        return t.split('-').filter { it.isNotEmpty() }.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
     }
 
     /** "Nutella (Ferrero)": il nome contiene la marca così resta unico e riconoscibile nell'elenco. */

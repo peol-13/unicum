@@ -38,10 +38,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.QrCodeScanner
+
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.BottomSheetDefaults
@@ -63,6 +65,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -192,23 +199,36 @@ fun AddMealDialog(
     // pasto, poi tutti quelli già registrati (dal più recente). Le corrispondenze deboli (errori di battitura,
     // pezzi di parola) e parziali restano sotto anche se già mangiate: cercando "pollo" il polpo non passa davanti.
     // A parità resta l'ordine di pertinenza della ricerca.
-    val search = remember(query, customFoods, cachedFoods, usedFoods, recentNames, typeNames) {
+    // Prodotti trovati su Open Food Facts per la ricerca attuale: entrano nello stesso elenco degli alimenti
+    val onlineFoods = (online as? OnlineState.Done)?.foods.orEmpty()
+    val search = remember(query, customFoods, cachedFoods, usedFoods, recentNames, typeNames, onlineFoods) {
         // Posizione di ogni nome nelle tre liste, calcolata una volta (non una scansione a ogni confronto)
         fun positions(names: List<String>) = HashMap<String, Int>().apply { names.forEachIndexed { i, n -> putIfAbsent(n, i) } }
         val typePos = positions(typeNames)
         val usedPos = positions(usedNames)
         val recentPos = positions(recentNames)
-        val r = FoodCatalog.searchResult(query, null, customFoods + cachedFoods + usedFoods)
+        // Un prodotto online con lo stesso nome di un alimento già nell'app non lo sostituisce
+        val local = customFoods + cachedFoods + usedFoods
+        val localNames = (local.asSequence() + FoodCatalog.defaultFoods.asSequence()).map { it.name.lowercase() }.toHashSet()
+        val online = onlineFoods.filter { it.name.lowercase() !in localNames }
+        val r = FoodCatalog.searchResult(query, null, local + online)
         val order = r.foods.indices.sortedWith(
             compareBy<Int> { r.strength[it] }.thenBy { i ->
                 val n = r.foods[i].name
                 typePos[n] ?: usedPos[n]?.plus(1_000) ?: recentPos[n]?.plus(100_000) ?: Int.MAX_VALUE
             }
         )
-        r.partial to order.map { r.foods[it] }
+        val foods = order.map { r.foods[it] }
+        val strengths = order.map { r.strength[it] }
+        // Se Open Food Facts trova un prodotto che le regole locali non riconoscono (es. nome in un'altra
+        // lingua) lo si mostra lo stesso, in fondo, come corrispondenza debole
+        val shown = foods.mapTo(HashSet()) { it.name }
+        val extraOnline = online.filter { it.name !in shown }
+        Triple(r.partial, foods + extraOnline, strengths + List(extraOnline.size) { 1 })
     }
     val partialResults = search.first
     val results = search.second
+    val resultStrength = search.third
     // A ogni nuova ricerca (o quando arrivano i risultati) la lista riparte dall'alto
     val listState = rememberLazyListState()
     LaunchedEffect(query, results.firstOrNull()?.name) { listState.scrollToItem(0) }
@@ -272,11 +292,13 @@ fun AddMealDialog(
     var scanning by remember { mutableStateOf(false) }
     var scanMessage by remember { mutableStateOf<String?>(null) }
     var scannedFood by remember { mutableStateOf<Food?>(null) }
+    var scanNotFound by remember { mutableStateOf(false) }
 
     fun lookupBarcode(code: String) {
         scanning = false
         scanMessage = tr("Cerco il prodotto %s…", code)
         scannedFood = null
+        scanNotFound = false
         scope.launch {
             val local = UnicumRepository.cachedFoodByBarcode(context, code)
             if (local != null) {
@@ -288,6 +310,7 @@ fun AddMealDialog(
                 onSuccess = { food ->
                     if (food == null) {
                         scanMessage = tr("Prodotto %s non trovato o senza valori nutrizionali. Puoi crearlo a mano.", code)
+                        scanNotFound = true
                     } else {
                         scannedFood = food; scanMessage = null
                         openQuantity(food)
@@ -524,6 +547,8 @@ fun AddMealDialog(
                         onCreated = { food ->
                             UserSettings.addCustomFood(food)
                             creating = false
+                            scanMessage = null
+                            scanNotFound = false
                             editing = QuantityTarget(food, 100)
                         },
                         modifier = Modifier.weight(1f)
@@ -546,7 +571,7 @@ fun AddMealDialog(
                                     }
                                 }
                                 IconButton(onClick = { scanning = true }) {
-                                    Icon(Icons.Rounded.QrCodeScanner, tr("Scansiona codice a barre"), tint = UnicumPrimary)
+                                    Icon(BarcodeScanIcon, tr("Scansiona codice a barre"), tint = UnicumPrimary)
                                 }
                             }
                         },
@@ -556,19 +581,25 @@ fun AddMealDialog(
                         modifier = Modifier.fillMaxWidth().focusRequester(searchFocus)
                     )
 
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
+                    // Sempre a vista sotto la ricerca: molti non trovavano la creazione in fondo alla lista
+                    CreateFoodPill(query.trim(), onClick = { creating = true })
+                    Spacer(Modifier.height(8.dp))
 
                     // La lista e, sopra il suo fondo, l'avviso "Aggiunto": l'avviso non toglie spazio alla lista
                     Box(Modifier.weight(1f)) {
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().nestedScroll(KeepSheetStill),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 8.dp)
                     ) {
                         scanMessage?.let { msg ->
                             item(key = "scan_msg") {
                                 Text(msg, color = UnicumDark.copy(alpha = .7f), style = UnicumType.Detail, modifier = Modifier.padding(vertical = 6.dp))
+                            }
+                            if (scanNotFound) {
+                                item(key = "scan_create") { CreateFoodCard("", onClick = { creating = true }) }
                             }
                         }
                         scannedFood?.let { f ->
@@ -597,7 +628,7 @@ fun AddMealDialog(
                             item(key = "a_head") { ListLabel(if (blank) tr("Tutti gli alimenti") else tr("Alimenti")) }
                         }
 
-                        if (partialResults) {
+                        if (partialResults && results.isNotEmpty()) {
                             item(key = "partial") {
                                 Text(
                                     tr("Nessun alimento con tutte le parole: ecco i più simili."),
@@ -610,7 +641,9 @@ fun AddMealDialog(
 
                         items(results, key = { "a_" + it.name }) { food -> FoodItem(food) }
 
-                        if (results.isEmpty()) {
+                        val searchingOnline = online is OnlineState.Loading ||
+                            (online is OnlineState.Idle && query.trim().length >= 2)
+                        if (results.isEmpty() && !searchingOnline) {
                             item(key = "empty") {
                                 Text(
                                     tr("Nessun alimento trovato per “%s”.", query.trim()),
@@ -620,27 +653,22 @@ fun AddMealDialog(
                                 )
                             }
                         }
-
-                        // Ricerca online di prodotti con marca (Open Food Facts)
-                        if (query.trim().length >= 2) {
-                            item(key = "online_head") {
-                                OnlineSearchHeader(query.trim(), online, onSearch = ::searchOnline)
-                            }
-                            (online as? OnlineState.Done)?.let { done ->
-                                items(done.foods, key = { "o_" + (it.barcode ?: it.name) }) { food -> FoodItem(food) }
+                        // La ricerca online non ha un elenco suo: i prodotti sono già sopra, mescolati agli alimenti.
+                        // Qui solo lo stato (in corso / non riuscita) e la fonte, obbligatoria per la licenza ODbL.
+                        if (!blank) {
+                            item(key = "online_status") {
+                                OnlineSearchStatus(
+                                    state = online,
+                                    showsOnlineFoods = results.any { it.category == OpenFoodFacts.CATEGORY },
+                                    onRetry = ::searchOnline
+                                )
                             }
                         }
 
-                        item(key = "create") {
-                            TextButton(onClick = { creating = true }) {
-                                Icon(Icons.Rounded.Add, null, tint = UnicumPrimary, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    if (query.isBlank()) tr("Crea un nuovo alimento") else tr("Crea “%s”", query.trim()),
-                                    color = UnicumPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                        // La card grande che propone di crearlo solo quando i risultati sono pochi (al massimo 5) e
+                        // nessuno corrisponde bene, a ricerca online finita. Negli altri casi basta il pulsante in alto.
+                        if (!blank && !searchingOnline && results.size <= 5 && resultStrength.none { it == 0 }) {
+                            item(key = "create") { CreateFoodCard(query.trim(), onClick = { creating = true }) }
                         }
                     }
                     // Appena aggiunto con il +: si può correggere la quantità
@@ -1091,7 +1119,11 @@ private fun CreateFoodForm(
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(tr("Nuovo alimento"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
-        Text(tr("Valori per 100 g, come sull'etichetta."), color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption)
+        Text(
+            tr("Valori per 100 g, come sull'etichetta.") + " " +
+                tr("Resta tra i tuoi alimenti: lo ritrovi nella ricerca, anche senza internet."),
+            color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
+        )
 
         OutlinedTextField(
             textStyle = unicumFieldTextStyle(),
@@ -1154,6 +1186,59 @@ private fun CreateFoodForm(
     }
 }
 
+/** Sotto la ricerca: "+ Crea un tuo alimento" (o "+ Crea “pane di casa”" mentre scrivi), sempre a vista. */
+@Composable
+private fun CreateFoodPill(query: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(UnicumAccent.copy(alpha = .35f))
+            .clickable(onClick = onClick)
+            .padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Rounded.Add, null, tint = UnicumPrimary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            if (query.isBlank()) tr("Crea un tuo alimento") else tr("Crea “%s”", query),
+            color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Card nella lista che spiega cosa succede creando un alimento: resta nel database personale. */
+@Composable
+private fun CreateFoodCard(query: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(top = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(UnicumSurface)
+            .border(1.dp, UnicumAccent, RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconBadge(Icons.Rounded.EditNote, size = 38.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (query.isBlank()) tr("Crea un tuo alimento") else tr("Non lo trovi? Crea “%s”", query),
+                color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                tr("Scrivi una volta i valori dell'etichetta: resta tra i tuoi alimenti e lo ritrovi nella ricerca, anche senza internet."),
+                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Note, lineHeight = 15.sp
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Icon(Icons.Rounded.ChevronRight, null, tint = UnicumPrimary)
+    }
+}
+
 @Composable
 private fun DecimalField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
     OutlinedTextField(
@@ -1172,6 +1257,19 @@ private fun DecimalField(label: String, value: String, onChange: (String) -> Uni
 
 private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+/**
+ * Arrivati in fondo all'elenco, la spinta che avanza (trascinamento o lancio verso l'alto) passava al foglio,
+ * che saliva oltre lo schermo e tornava giù: tutto tremava. Qui la si ferma. Quella verso il basso passa
+ * ancora, così in cima all'elenco il foglio si chiude trascinandolo giù.
+ */
+private object KeepSheetStill : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0) Offset(0f, available.y) else Offset.Zero
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        if (available.y < 0) Velocity(0f, available.y) else Velocity.Zero
+}
+
 /** Stato della ricerca online nel dialog. */
 private sealed interface OnlineState {
     data object Idle : OnlineState
@@ -1180,37 +1278,31 @@ private sealed interface OnlineState {
     data class Error(val message: String) : OnlineState
 }
 
-/** Pulsante "Cerca su Open Food Facts" e, sotto, esito: caricamento, errore o avviso sui risultati. */
+/**
+ * In fondo all'elenco: "Cerco altri prodotti…" mentre la ricerca online è in corso, l'errore con Riprova,
+ * oppure la fonte dei prodotti online (obbligatoria per la licenza ODbL) quando nell'elenco ce n'è qualcuno.
+ */
 @Composable
-private fun OnlineSearchHeader(query: String, state: OnlineState, onSearch: () -> Unit) {
+private fun OnlineSearchStatus(state: OnlineState, showsOnlineFoods: Boolean, onRetry: () -> Unit) {
+    val muted = UnicumDark.copy(alpha = .55f)
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         when (state) {
-            OnlineState.Idle -> TextButton(onClick = onSearch) {
-                Icon(Icons.Rounded.Search, null, tint = UnicumPrimary, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    tr("Cerca “%s” online (marche e prodotti)", query),
-                    color = UnicumPrimary, fontWeight = FontWeight.SemiBold, style = UnicumType.Detail
-                )
-            }
             OnlineState.Loading -> Text(
-                tr("Cerco su Open Food Facts…"),
-                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail,
-                modifier = Modifier.padding(vertical = 10.dp)
+                tr("Cerco altri prodotti…"), color = muted, style = UnicumType.Detail,
+                modifier = Modifier.padding(vertical = 8.dp)
             )
-            is OnlineState.Error -> {
-                Text(state.message, color = DeleteRed, style = UnicumType.Caption, modifier = Modifier.padding(top = 6.dp))
-                TextButton(onClick = onSearch) { Text(tr("Riprova"), color = UnicumPrimary, fontWeight = FontWeight.SemiBold) }
+            is OnlineState.Error -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(state.message, color = muted, style = UnicumType.Note, modifier = Modifier.weight(1f))
+                TextButton(onClick = onRetry) { Text(tr("Riprova"), color = UnicumPrimary, fontWeight = FontWeight.SemiBold) }
             }
-            is OnlineState.Done -> {
-                ListLabel(tr("Da Open Food Facts"))
-                Text(
-                    if (state.foods.isEmpty()) tr("Nessun prodotto trovato online per “%s”.", query)
-                    else tr("Valori per 100 g, inseriti dagli utenti: controlla l'etichetta se sono importanti. Fonte: Open Food Facts (ODbL)."),
-                    color = UnicumDark.copy(alpha = .55f), style = UnicumType.Note, lineHeight = 15.sp,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-            }
+            else -> {}
+        }
+        if (showsOnlineFoods) {
+            Text(
+                tr("I prodotti con il codice a barre vengono da Open Food Facts (ODbL): valori inseriti dagli utenti, controlla l'etichetta se sono importanti."),
+                color = muted, style = UnicumType.Note, lineHeight = 15.sp,
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
         }
     }
 }

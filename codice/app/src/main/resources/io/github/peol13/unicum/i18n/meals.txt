@@ -437,13 +437,6 @@ fr: Aucun aliment ne contient tous les mots : voici les plus proches.
 de: Kein Lebensmittel enthält alle Wörter: hier die ähnlichsten.
 pt: Nenhum alimento tem todas as palavras: estes são os mais parecidos.
 
-it: Crea un nuovo alimento
-en: Create a new food
-es: Crear un alimento nuevo
-fr: Créer un nouvel aliment
-de: Neues Lebensmittel anlegen
-pt: Criar um novo alimento
-
 it: Crea “%s”
 en: Create “%s”
 es: Crear «%s»
@@ -646,41 +639,6 @@ es: Guardar alimento
 fr: Enregistrer l'aliment
 de: Lebensmittel speichern
 pt: Salvar alimento
-
-it: Cerca “%s” online (marche e prodotti)
-en: Search “%s” online (brands and products)
-es: Buscar «%s» en línea (marcas y productos)
-fr: Chercher « %s » en ligne (marques et produits)
-de: „%s“ online suchen (Marken und Produkte)
-pt: Buscar “%s” online (marcas e produtos)
-
-it: Cerco su Open Food Facts…
-en: Searching Open Food Facts…
-es: Buscando en Open Food Facts…
-fr: Recherche sur Open Food Facts…
-de: Suche bei Open Food Facts…
-pt: Buscando no Open Food Facts…
-
-it: Da Open Food Facts
-en: From Open Food Facts
-es: De Open Food Facts
-fr: D'Open Food Facts
-de: Von Open Food Facts
-pt: Do Open Food Facts
-
-it: Nessun prodotto trovato online per “%s”.
-en: No product found online for “%s”.
-es: Ningún producto encontrado en línea para «%s».
-fr: Aucun produit trouvé en ligne pour « %s ».
-de: Kein Produkt online für „%s“ gefunden.
-pt: Nenhum produto encontrado online para “%s”.
-
-it: Valori per 100 g, inseriti dagli utenti: controlla l'etichetta se sono importanti. Fonte: Open Food Facts (ODbL).
-en: Values per 100 g, entered by users: check the label if they matter. Source: Open Food Facts (ODbL).
-es: Valores por 100 g, introducidos por usuarios: revisa la etiqueta si son importantes. Fuente: Open Food Facts (ODbL).
-fr: Valeurs pour 100 g, saisies par des utilisateurs : vérifie l'étiquette si elles comptent. Source : Open Food Facts (ODbL).
-de: Werte pro 100 g, von Nutzern eingetragen: Prüfe das Etikett, wenn es darauf ankommt. Quelle: Open Food Facts (ODbL).
-pt: Valores por 100 g, inseridos por usuários: confira o rótulo se forem importantes. Fonte: Open Food Facts (ODbL).
 
 it: Scansiona il codice a barre
 en: Scan the barcode
@@ -1174,3 +1132,45 @@ es: Elegir otro día
 fr: Choisir un autre jour
 de: Anderen Tag wählen
 pt: Escolher outro dia
+
+it: Crea un tuo alimento
+en: Create your own food
+es: Crea tu propio alimento
+fr: Crée ton propre aliment
+de: Eigenes Lebensmittel anlegen
+pt: Crie seu próprio alimento
+
+it: Non lo trovi? Crea “%s”
+en: Can't find it? Create “%s”
+es: ¿No lo encuentras? Crea «%s»
+fr: Introuvable ? Créer « %s »
+de: Nicht gefunden? „%s“ anlegen
+pt: Não encontrou? Crie “%s”
+
+it: Scrivi una volta i valori dell'etichetta: resta tra i tuoi alimenti e lo ritrovi nella ricerca, anche senza internet.
+en: Enter the label values once: it stays in your foods and shows up in search, even offline.
+es: Escribe una vez los valores de la etiqueta: se queda en tus alimentos y lo encuentras al buscar, incluso sin internet.
+fr: Saisis une fois les valeurs de l'étiquette : il reste dans tes aliments et tu le retrouves dans la recherche, même sans internet.
+de: Gib die Werte vom Etikett einmal ein: Es bleibt bei deinen Lebensmitteln und erscheint in der Suche, auch offline.
+pt: Digite uma vez os valores do rótulo: ele fica nos seus alimentos e aparece na busca, mesmo sem internet.
+
+it: Resta tra i tuoi alimenti: lo ritrovi nella ricerca, anche senza internet.
+en: It stays in your foods: you'll find it in search, even offline.
+es: Se queda en tus alimentos: lo encuentras al buscar, incluso sin internet.
+fr: Il reste dans tes aliments : tu le retrouves dans la recherche, même sans internet.
+de: Es bleibt bei deinen Lebensmitteln: Du findest es in der Suche, auch offline.
+pt: Fica nos seus alimentos: você o encontra na busca, mesmo sem internet.
+
+it: Cerco altri prodotti…
+en: Looking for more products…
+es: Busco más productos…
+fr: Je cherche d'autres produits…
+de: Suche weitere Produkte…
+pt: Procurando mais produtos…
+
+it: I prodotti con il codice a barre vengono da Open Food Facts (ODbL): valori inseriti dagli utenti, controlla l'etichetta se sono importanti.
+en: Products with the barcode icon come from Open Food Facts (ODbL): values entered by users, check the label if they matter.
+es: Los productos con el código de barras vienen de Open Food Facts (ODbL): valores introducidos por los usuarios, revisa la etiqueta si son importantes.
+fr: Les produits avec le code-barres viennent d'Open Food Facts (ODbL) : valeurs saisies par les utilisateurs, vérifie l'étiquette si elles comptent.
+de: Produkte mit dem Barcode stammen von Open Food Facts (ODbL): von Nutzern eingetragene Werte, prüfe das Etikett, wenn sie wichtig sind.
+pt: Os produtos com o código de barras vêm do Open Food Facts (ODbL): valores inseridos pelos usuários, confira o rótulo se forem importantes.

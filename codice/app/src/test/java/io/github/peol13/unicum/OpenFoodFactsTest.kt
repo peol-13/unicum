@@ -117,4 +117,38 @@ class OpenFoodFactsTest {
         assertNull(food.fiberPer100g)
         assertNull(food.portion(100).fiber)
     }
+
+    @Test
+    fun `la ricerca chiede solo prodotti con le kcal, nella lingua dell'app e in inglese`() {
+        val url = java.net.URLDecoder.decode(OpenFoodFacts.searchUrl("coca cola", "it"), "UTF-8")
+        assertTrue(url, url.contains("q=coca cola nutriments.energy-kcal_100g:>0"))
+        assertTrue(url, url.contains("langs=it,en"))
+        assertTrue(OpenFoodFacts.searchUrl("x", "en").endsWith("langs=en"))
+    }
+
+    @Test
+    fun `la ricerca toglie i caratteri speciali e cerca le parole accentate anche senza accenti`() {
+        assertEquals("M M's", OpenFoodFacts.luceneQuery("M&M's"))
+        assertEquals("yogurt 0", OpenFoodFacts.luceneQuery("yogurt 0%"))
+        assertEquals("(müller OR muller) yogurt", OpenFoodFacts.luceneQuery("müller  yogurt"))
+        assertEquals("nutella and biscotti", OpenFoodFacts.luceneQuery("nutella AND biscotti"))
+        assertEquals("", OpenFoodFacts.luceneQuery(" :: "))
+    }
+
+    @Test
+    fun `legge anche la risposta della ricerca classica`() {
+        val json = """{"count":1,"products":[{"code":"5449000000996","brands":"Coca-Cola","product_name":"Coca-Cola Original Taste","nutriments":{"energy-kcal_100g":42,"proteins_100g":0,"carbohydrates_100g":10.6,"fat_100g":0}}]}"""
+        val f = OpenFoodFacts.parseSearch(json).single()
+        assertEquals("Coca-Cola", f.brand)
+        assertEquals(42, f.caloriesPer100g)
+    }
+
+    @Test
+    fun `le marche in forma di etichetta diventano leggibili`() {
+        assertEquals("Mulino Bianco", OpenFoodFacts.brandFromTag("xx:mulino-bianco"))
+        assertEquals("Barilla", OpenFoodFacts.brandFromTag("xx:Barilla"))
+        assertEquals("Ferrero", OpenFoodFacts.brandFromTag("ferrero"))
+        assertEquals("Mulino Bianco pan di stelle", OpenFoodFacts.brandFromTag("xx:Mulino Bianco pan di stelle"))
+        assertNull(OpenFoodFacts.brandFromTag("xx:"))
+    }
 }
