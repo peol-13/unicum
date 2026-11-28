@@ -78,6 +78,13 @@ object HealthConnectWriter {
             sugar = sugars?.let { Mass.grams(it.toDouble()) },
             // Health Connect vuole il sodio: sale = sodio × 2,5
             sodium = salt?.let { Mass.grams(it / 2.5) },
+            // Vitamine e minerali, quando l'alimento li ha (null = campo vuoto in Health Connect)
+            iron = micros?.ironMg?.let { Mass.milligrams(it.toDouble()) },
+            calcium = micros?.calciumMg?.let { Mass.milligrams(it.toDouble()) },
+            potassium = micros?.potassiumMg?.let { Mass.milligrams(it.toDouble()) },
+            magnesium = micros?.magnesiumMg?.let { Mass.milligrams(it.toDouble()) },
+            vitaminC = micros?.vitaminCMg?.let { Mass.milligrams(it.toDouble()) },
+            vitaminA = micros?.vitaminAUg?.let { Mass.micrograms(it.toDouble()) },
             name = if (grams > 0) "$foodName (${grams.toInt()} g)" else foodName,
             mealType = when (mealType) {
                 "Colazione" -> MealType.MEAL_TYPE_BREAKFAST

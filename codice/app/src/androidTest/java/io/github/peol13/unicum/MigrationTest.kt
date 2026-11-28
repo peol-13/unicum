@@ -233,4 +233,35 @@ class MigrationTest {
             db.close()
         }
     }
+
+    @Test
+    fun dallo_schema_11_alla_corrente_i_pasti_restano_e_prendono_vitamine_e_minerali() {
+        creaDaSchemaEsportato(
+            11, listOf(
+                "INSERT INTO meal_entries (date, mealType, foodId, foodName, grams, kcal, protein, carbs, fats, source, createdAt, fiber, sugars, salt) VALUES ('2026-11-27', 'Pranzo', NULL, 'Pasta secca', 100, 350, 12.5, 72, 1.5, 'manual', 1000, NULL, NULL, NULL)",
+                "INSERT INTO custom_foods (nameKey, name, caloriesPer100g, proteinPer100g, carbsPer100g, fatsPer100g, category, brand, barcode, fiberPer100g, sugarsPer100g, saltPer100g, savedAt) VALUES ('mio', 'Mio', 100, 1, 2, 3, 'Personalizzati', NULL, NULL, NULL, NULL, NULL, 5)"
+            )
+        )
+
+        val db = apriConRoom()
+        try {
+            val dao = db.dao()
+            val pasto = dao.allMeals().single()
+            assertEquals("Pasta secca", pasto.foodName)
+            assertEquals(null, pasto.micros)              // colonne nate nella v12, vuote
+            assertEquals(null, dao.allCustomFoods().single().micros)
+
+            // Le nuove colonne si scrivono e si rileggono
+            val micros = io.github.peol13.unicum.data.Micros(ironMg = 1.4f, calciumMg = 22f, vitaminAUg = 5f)
+            dao.updateMeals(listOf(pasto.copy(micros = micros)))
+            assertEquals(micros, dao.allMeals().single().micros)
+            dao.updateMeal(
+                pasto.id, "Cena", 50f, 175f, 6f, 36f, 0.7f, null, null, null, 2000L,
+                0.7f, null, null, null, null, null
+            )
+            assertEquals(io.github.peol13.unicum.data.Micros(ironMg = 0.7f), dao.allMeals().single().micros)
+        } finally {
+            db.close()
+        }
+    }
 }

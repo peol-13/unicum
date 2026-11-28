@@ -515,12 +515,12 @@ fr: Donnée présente pour tous les aliments du jour.
 de: Wert für alle Lebensmittel des Tages vorhanden.
 pt: Dado presente para todos os alimentos do dia.
 
-it: Dato presente per %d alimenti su %d: il database di base non ha questi valori, li hanno i prodotti con marca e gli alimenti personali in cui li inserisci.
-en: Data available for %d of %d foods: the basic database lacks these values; branded products and custom foods where you enter them have them.
-es: Dato disponible para %d de %d alimentos: la base de datos básica no tiene estos valores; los tienen los productos de marca y los alimentos personales donde los escribas.
-fr: Donnée présente pour %d aliments sur %d : la base de données de base n'a pas ces valeurs, les produits de marque et les aliments perso où tu les saisis les ont.
-de: Wert für %d von %d Lebensmitteln vorhanden: Die Basisdatenbank hat diese Werte nicht, Markenprodukte und eigene Lebensmittel, in die du sie einträgst, schon.
-pt: Dado presente para %d de %d alimentos: o banco de dados básico não tem esses valores; os produtos de marca e os alimentos personalizados em que você os insere têm.
+it: Dato presente per %d alimenti su %d: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.
+en: Data available for %d of %d foods: the app's foods taken from the CREA tables have it, as do branded products that declare it and your own foods, if you enter it.
+es: Dato disponible para %d de %d alimentos: lo tienen los alimentos de la app tomados de las tablas CREA, los productos de marca que lo declaran y tus alimentos, si lo escribes.
+fr: Donnée présente pour %d aliments sur %d : les aliments de l'app issus des tables CREA l'ont, ainsi que les produits de marque qui la déclarent et tes aliments, si tu la saisis.
+de: Wert für %d von %d Lebensmitteln vorhanden: Die Lebensmittel der App aus den CREA-Tabellen haben ihn, ebenso Markenprodukte, die ihn angeben, und deine eigenen Lebensmittel, wenn du ihn einträgst.
+pt: Dado presente para %d de %d alimentos: os alimentos do app tirados das tabelas CREA têm, assim como os produtos de marca que o declaram e os seus alimentos, se você o informar.
 
 it: Movimento del giorno
 en: Today's movement
@@ -1002,3 +1002,96 @@ es: Toca para abrir la app e instalarla: tus datos se quedan.
 fr: Touche pour ouvrir l'app et l'installer : tes données restent.
 de: Tippe, um die App zu öffnen und sie zu installieren: Deine Daten bleiben erhalten.
 pt: Toque para abrir o app e instalar: seus dados continuam.
+
+# Vitamine e minerali (MicronutrientsCard)
+
+it: Vitamine e minerali
+en: Vitamins and minerals
+es: Vitaminas y minerales
+fr: Vitamines et minéraux
+de: Vitamine und Mineralstoffe
+pt: Vitaminas e minerais
+
+it: Ferro (Fe)
+en: Iron (Fe)
+es: Hierro (Fe)
+fr: Fer (Fe)
+de: Eisen (Fe)
+pt: Ferro (Fe)
+
+it: Calcio (Ca)
+en: Calcium (Ca)
+es: Calcio (Ca)
+fr: Calcium (Ca)
+de: Calcium (Ca)
+pt: Cálcio (Ca)
+
+it: Potassio (K)
+en: Potassium (K)
+es: Potasio (K)
+fr: Potassium (K)
+de: Kalium (K)
+pt: Potássio (K)
+
+it: Magnesio (Mg)
+en: Magnesium (Mg)
+es: Magnesio (Mg)
+fr: Magnésium (Mg)
+de: Magnesium (Mg)
+pt: Magnésio (Mg)
+
+it: Vitamina C
+en: Vitamin C
+es: Vitamina C
+fr: Vitamine C
+de: Vitamin C
+pt: Vitamina C
+
+it: Vitamina A
+en: Vitamin A
+es: Vitamina A
+fr: Vitamine A
+de: Vitamin A
+pt: Vitamina A
+
+it: riferimento %s
+en: reference %s
+es: referencia %s
+fr: référence %s
+de: Referenz %s
+pt: referência %s
+
+it: riferimento %s · dato per %d alimenti su %d
+en: reference %s · data for %d of %d foods
+es: referencia %s · dato para %d de %d alimentos
+fr: référence %s · donnée pour %d aliments sur %d
+de: Referenz %s · Wert für %d von %d Lebensmitteln
+pt: referência %s · dado para %d de %d alimentos
+
+it: Nessun alimento del giorno ha questi valori: li hanno gli alimenti dell'app presi dalle tabelle CREA, alcuni prodotti con marca e i tuoi alimenti, se li inserisci.
+en: None of the day's foods has these values: the app's foods taken from the CREA tables have them, as do some branded products and your own foods, if you enter them.
+es: Ningún alimento del día tiene estos valores: los tienen los alimentos de la app tomados de las tablas CREA, algunos productos de marca y tus alimentos, si los escribes.
+fr: Aucun aliment du jour n'a ces valeurs : les aliments de l'app issus des tables CREA les ont, ainsi que certains produits de marque et tes aliments, si tu les saisis.
+de: Kein Lebensmittel des Tages hat diese Werte: Die Lebensmittel der App aus den CREA-Tabellen haben sie, ebenso manche Markenprodukte und deine eigenen Lebensmittel, wenn du sie einträgst.
+pt: Nenhum alimento do dia tem esses valores: os alimentos do app tirados das tabelas CREA têm, assim como alguns produtos de marca e os seus alimentos, se você os informar.
+
+it: Valori presenti per %d alimenti su %d: i totali sono più bassi del vero, non indicano una carenza.
+en: Values available for %d of %d foods: the totals are lower than the real ones and don't indicate a deficiency.
+es: Valores disponibles para %d de %d alimentos: los totales son más bajos que los reales y no indican una carencia.
+fr: Valeurs présentes pour %d aliments sur %d : les totaux sont plus bas que la réalité et n'indiquent pas une carence.
+de: Werte für %d von %d Lebensmitteln vorhanden: Die Summen sind niedriger als die echten und zeigen keinen Mangel an.
+pt: Valores presentes para %d de %d alimentos: os totais são mais baixos que os reais e não indicam uma carência.
+
+it: Valori presenti per tutti gli alimenti del giorno (dove un nutriente manca, la riga lo dice).
+en: Values available for all of the day's foods (where a nutrient is missing, its row says so).
+es: Valores disponibles para todos los alimentos del día (donde falta un nutriente, la fila lo indica).
+fr: Valeurs présentes pour tous les aliments du jour (quand un nutriment manque, sa ligne l'indique).
+de: Werte für alle Lebensmittel des Tages vorhanden (fehlt ein Nährstoff, steht es in seiner Zeile).
+pt: Valores presentes para todos os alimentos do dia (onde falta um nutriente, a linha indica).
+
+it: Riferimento: fabbisogno giornaliero di un adulto secondo i LARN 2014 (SINU), per sesso ed età del profilo. Valori degli alimenti: tabelle CREA e Open Food Facts.
+en: Reference: daily requirement for an adult according to the Italian LARN 2014 (SINU), based on the sex and age in your profile. Food values: CREA tables and Open Food Facts.
+es: Referencia: necesidad diaria de un adulto según los LARN 2014 italianos (SINU), por sexo y edad del perfil. Valores de los alimentos: tablas CREA y Open Food Facts.
+fr: Référence : besoin journalier d'un adulte selon les LARN 2014 italiens (SINU), selon le sexe et l'âge du profil. Valeurs des aliments : tables CREA et Open Food Facts.
+de: Referenz: Tagesbedarf eines Erwachsenen nach den italienischen LARN 2014 (SINU), nach Geschlecht und Alter im Profil. Werte der Lebensmittel: CREA-Tabellen und Open Food Facts.
+pt: Referência: necessidade diária de um adulto segundo os LARN 2014 italianos (SINU), por sexo e idade do perfil. Valores dos alimentos: tabelas CREA e Open Food Facts.

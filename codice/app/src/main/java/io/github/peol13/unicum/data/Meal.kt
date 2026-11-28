@@ -21,7 +21,9 @@ data class Meal(
     /** Fibre, zuccheri e sale in grammi; null se l'alimento non ha il dato. */
     val fiber: Float? = null,
     val sugars: Float? = null,
-    val salt: Float? = null
+    val salt: Float? = null,
+    /** Vitamine e minerali della quantità mangiata; null se l'alimento non ne ha nessuno. */
+    val micros: Micros? = null
 ) {
     /**
      * Lo stesso alimento con un'altra quantità: kcal e macro in proporzione. Se si conosce l'alimento [food]
@@ -43,7 +45,8 @@ data class Meal(
             fats = fats * f,
             fiber = fiber?.times(f),
             sugars = sugars?.times(f),
-            salt = salt?.times(f)
+            salt = salt?.times(f),
+            micros = micros?.scaled(f)
         )
     }
 

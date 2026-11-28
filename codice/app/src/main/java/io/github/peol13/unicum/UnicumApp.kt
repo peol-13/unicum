@@ -141,6 +141,7 @@ object UnicumAppState {
 
         UnicumRepository.migrateLegacyPrefs(context)
         UnicumRepository.migrateCustomFoodsFromPrefs(context)
+        UnicumRepository.backfillCatalogNutrients(context)
         UserSettings.onCustomFoodsLoaded(UnicumRepository.loadCustomFoods(context))
         reload(context)
     }

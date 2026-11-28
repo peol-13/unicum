@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -32,11 +33,14 @@ interface UnicumDao {
     // createdAt è anche l'orario del pasto (modificabile dall'utente)
     @Query(
         "UPDATE meal_entries SET mealType = :mealType, grams = :grams, kcal = :kcal, protein = :protein, " +
-            "carbs = :carbs, fats = :fats, fiber = :fiber, sugars = :sugars, salt = :salt, createdAt = :time WHERE id = :id"
+            "carbs = :carbs, fats = :fats, fiber = :fiber, sugars = :sugars, salt = :salt, createdAt = :time, " +
+            "ironMg = :ironMg, calciumMg = :calciumMg, potassiumMg = :potassiumMg, magnesiumMg = :magnesiumMg, " +
+            "vitaminCMg = :vitaminCMg, vitaminAUg = :vitaminAUg WHERE id = :id"
     )
     fun updateMeal(
         id: Long, mealType: String, grams: Float, kcal: Float,
-        protein: Float, carbs: Float, fats: Float, fiber: Float?, sugars: Float?, salt: Float?, time: Long
+        protein: Float, carbs: Float, fats: Float, fiber: Float?, sugars: Float?, salt: Float?, time: Long,
+        ironMg: Float?, calciumMg: Float?, potassiumMg: Float?, magnesiumMg: Float?, vitaminCMg: Float?, vitaminAUg: Float?
     ): Int
 
     // ATTIVITÀ
@@ -130,6 +134,10 @@ interface UnicumDao {
     @Query("SELECT * FROM meal_entries")
     fun allMeals(): List<MealEntity>
 
+    /** Riscrive voci intere (completamento una tantum dei valori del catalogo, NutrientBackfill). */
+    @Update
+    fun updateMeals(meals: List<MealEntity>): Int
+
     @Query("SELECT * FROM activities")
     fun allActivities(): List<ActivityEntity>
 
@@ -143,16 +151,13 @@ interface UnicumDao {
     @Query("SELECT COUNT(*) FROM meal_entries WHERE date = :date AND mealType NOT IN ('Colazione', 'Pranzo', 'Cena')")
     fun countOtherMeals(date: String): Int
 
-    /** Le ultime voci registrate in un tipo di pasto (per proporre gli alimenti già usati lì). */
-    @Query("SELECT * FROM meal_entries WHERE mealType = :mealType COLLATE NOCASE ORDER BY date DESC, id DESC LIMIT 300")
-    fun recentMealsOfType(mealType: String): List<MealEntity>
-
-    @Query("SELECT * FROM meal_entries WHERE mealType NOT IN ('Colazione', 'Pranzo', 'Cena') ORDER BY date DESC, id DESC LIMIT 300")
-    fun recentOtherMeals(): List<MealEntity>
-
     /** Gli alimenti mai registrati (una voce per nome, la più recente), dal più recente. */
     @Query("SELECT * FROM meal_entries WHERE id IN (SELECT MAX(id) FROM meal_entries GROUP BY foodName) ORDER BY date DESC, id DESC LIMIT 400")
     fun latestEntryPerFood(): List<MealEntity>
+
+    /** Ogni voce ridotta a nome, pasto e giorno: per contare quanto si usa ogni alimento (FoodUsage). */
+    @Query("SELECT foodName, mealType, date FROM meal_entries")
+    fun usageRows(): List<io.github.peol13.unicum.data.UsageRow>
 
     /** Nomi dei pasti già usati, dal più recente (per riproporre i nomi dei pasti "Altro"). */
     @Query("SELECT mealType FROM meal_entries GROUP BY mealType ORDER BY MAX(date) DESC, MAX(id) DESC LIMIT 40")

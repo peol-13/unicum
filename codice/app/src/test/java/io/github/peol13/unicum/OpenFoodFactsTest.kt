@@ -52,6 +52,26 @@ class OpenFoodFactsTest {
     }
 
     @Test
+    fun legge_vitamine_e_minerali_in_grammi_e_li_converte() {
+        // Valori reali (Special K): Open Food Facts li scrive in grammi per 100 g
+        val json = """{"product":{"product_name":"Special K","nutriments":{"energy-kcal_100g":379,"proteins_100g":8,
+            "carbohydrates_100g":84,"fat_100g":1.5,"iron_100g":0.02769,"calcium_100g":0.026,"potassium_100g":0.205,
+            "vitamin-c_100g":0.0154,"vitamin-a_100g":0.0003846,"magnesium_100g":42}}}"""
+        val m = OpenFoodFacts.parseProduct(json, "38000200748")!!.micros!!
+        assertEquals(27.69f, m.ironMg!!, 0.01f)
+        assertEquals(26f, m.calciumMg!!, 0.01f)
+        assertEquals(205f, m.potassiumMg!!, 0.01f)
+        assertEquals(15.4f, m.vitaminCMg!!, 0.01f)
+        assertEquals(384.6f, m.vitaminAUg!!, 0.1f)
+        assertNull("42 g di magnesio per 100 g è impossibile: scartato", m.magnesiumMg)
+    }
+
+    @Test
+    fun senza_vitamine_e_minerali_i_micros_sono_null() {
+        assertTrue(OpenFoodFacts.parseSearch(sample).all { it.micros == null })
+    }
+
+    @Test
     fun converte_i_kilojoule_se_mancano_le_kcal() {
         val json = """{"hits":[{"code":"1","product_name":"Test","nutriments":{"energy_100g":2092,"proteins_100g":10,"carbohydrates_100g":70,"fat_100g":1}}]}"""
         assertEquals(500, OpenFoodFacts.parseSearch(json).single().caloriesPer100g)

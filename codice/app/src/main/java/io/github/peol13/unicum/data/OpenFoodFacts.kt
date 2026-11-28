@@ -186,8 +186,26 @@ object OpenFoodFacts {
             barcode = code,
             fiberPer100g = optional("fiber_100g"),
             sugarsPer100g = optional("sugars_100g"),
-            saltPer100g = salt
+            saltPer100g = salt,
+            micros = micros(::value)
         )
+    }
+
+    /**
+     * Vitamine e minerali, quando il prodotto li ha (raramente: quasi solo cibi arricchiti, e solo dal dettaglio
+     * del prodotto, non dall'indice di ricerca). I campi `*_100g` di Open Food Facts sono in **grammi** per 100 g
+     * qualunque sia l'unità scritta sull'etichetta (`iron_100g` 0.0028 = 2,8 mg). Valori impossibili scartati.
+     */
+    internal fun micros(value: (String) -> Double?): Micros? {
+        fun mg(key: String, max: Double) = value(key)?.times(1000)?.takeIf { it >= 0 && it <= max }?.toFloat()
+        return Micros(
+            ironMg = mg("iron_100g", 100.0),
+            calciumMg = mg("calcium_100g", 5000.0),
+            potassiumMg = mg("potassium_100g", 10000.0),
+            magnesiumMg = mg("magnesium_100g", 2000.0),
+            vitaminCMg = mg("vitamin-c_100g", 5000.0),
+            vitaminAUg = value("vitamin-a_100g")?.times(1_000_000)?.takeIf { it >= 0 && it <= 30000 }?.toFloat()
+        ).orNullIfEmpty()
     }
 
     /**

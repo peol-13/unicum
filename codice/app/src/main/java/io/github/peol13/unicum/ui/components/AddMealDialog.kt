@@ -85,6 +85,10 @@ import androidx.compose.ui.unit.sp
 import io.github.peol13.unicum.UnicumAppState
 import io.github.peol13.unicum.data.DateUtils
 import io.github.peol13.unicum.data.Food
+import io.github.peol13.unicum.data.FoodUsage
+import io.github.peol13.unicum.data.UsageRow
+import io.github.peol13.unicum.data.Micronutrient
+import io.github.peol13.unicum.data.Micros
 import io.github.peol13.unicum.data.FoodCatalog
 import io.github.peol13.unicum.data.FoodPortions
 import io.github.peol13.unicum.data.Meal
@@ -124,7 +128,8 @@ private data class QuantityTarget(val food: Food, val grams: Int, val index: Int
 /**
  * Registrazione di un pasto, pensata per tanti alimenti di fila:
  * - in alto solo tipo di pasto, orario e ricerca (che si apre già pronta per scrivere);
- * - sotto, la lista occupa tutto lo spazio: a ricerca vuota "Già mangiati a…", pasti salvati e i tuoi alimenti;
+ * - sotto, la lista occupa tutto lo spazio: a ricerca vuota i pasti salvati per questo pasto, i 6 alimenti più
+ *   mangiati in questo pasto ("Già mangiati a…"), gli altri pasti salvati e i tuoi alimenti;
  * - il + di una riga aggiunge subito la quantità abituale (con "Modifica" per correggerla), toccando la riga si
  *   apre un foglio a parte per scegliere porzioni o grammi;
  * - gli alimenti scelti stanno in una barra in basso ("3 alimenti · 812 kcal") con l'unico tasto Salva;
@@ -182,30 +187,32 @@ fun AddMealDialog(
     LaunchedEffect(query) { cachedFoods = UnicumRepository.searchCachedFoods(context, query) }
     // Tutti gli alimenti già registrati (anche quelli non più nel catalogo): nella ricerca vengono per primi
     val usedFoods by produceState(emptyList<Food>()) { value = UnicumRepository.usedFoods(context) }
-    val usedNames = remember(usedFoods) { usedFoods.map { it.name } }
     // L'ultima quantità registrata di ogni alimento: è quella che il + aggiunge
     val lastGrams by produceState(emptyMap<String, Int>()) { value = UnicumRepository.lastGrams(context) }
     val recentNames = UserSettings.recentFoodNames
-    val recentCached by produceState(emptyList<Food>(), recentNames) {
-        value = UnicumRepository.cachedFoodsByNames(context, recentNames)
+    // Quanto si usa ogni alimento (FoodUsage): in questo pasto e in tutto, dal più usato
+    val usage by produceState(emptyList<UsageRow>()) { value = UnicumRepository.foodUsage(context) }
+    val overallNames = remember(usage) { FoodUsage.ranking(usage) }
+    // Mentre scrivi il nome di uno spuntino non si ricalcola a ogni lettera
+    var settledType by remember { mutableStateOf(mealType) }
+    LaunchedEffect(mealType) { kotlinx.coroutines.delay(200); settledType = mealType }
+    val typeNames = remember(usage, settledType) { FoodUsage.rankingFor(usage, settledType) }
+    // Suggeriti a ricerca vuota: solo i 6 alimenti più mangiati in questo pasto (es. a colazione)
+    val topNames = remember(typeNames) { typeNames.take(TOP_FOODS) }
+    val typeFoods by produceState(emptyList<Food>(), topNames, customFoods) {
+        value = UnicumRepository.foodsNamed(context, topNames)
     }
-    // Suggeriti: gli alimenti già mangiati in questo pasto (es. a colazione), dal più recente
-    val typeFoods by produceState(emptyList<Food>(), mealType) {
-        kotlinx.coroutines.delay(200)  // mentre scrivi il nome del pasto non si interroga il database a ogni lettera
-        value = UnicumRepository.foodsUsedIn(context, mealType)
-    }
-    val typeNames = remember(typeFoods) { typeFoods.map { it.name } }
-    // Tra le corrispondenze buone, gli alimenti già scelti in passato vengono per primi: prima quelli di questo
-    // pasto, poi tutti quelli già registrati (dal più recente). Le corrispondenze deboli (errori di battitura,
-    // pezzi di parola) e parziali restano sotto anche se già mangiate: cercando "pollo" il polpo non passa davanti.
+    // Tra le corrispondenze buone, gli alimenti già scelti in passato vengono per primi, dal più usato: prima quelli
+    // di questo pasto, poi tutti quelli già registrati. Le corrispondenze deboli (errori di battitura, pezzi di
+    // parola) e parziali restano sotto anche se già mangiate: cercando "pollo" il polpo non passa davanti.
     // A parità resta l'ordine di pertinenza della ricerca.
     // Prodotti trovati su Open Food Facts per la ricerca attuale: entrano nello stesso elenco degli alimenti
     val onlineFoods = (online as? OnlineState.Done)?.foods.orEmpty()
-    val search = remember(query, customFoods, cachedFoods, usedFoods, recentNames, typeNames, onlineFoods) {
+    val search = remember(query, customFoods, cachedFoods, usedFoods, recentNames, typeNames, overallNames, onlineFoods) {
         // Posizione di ogni nome nelle tre liste, calcolata una volta (non una scansione a ogni confronto)
         fun positions(names: List<String>) = HashMap<String, Int>().apply { names.forEachIndexed { i, n -> putIfAbsent(n, i) } }
         val typePos = positions(typeNames)
-        val usedPos = positions(usedNames)
+        val usedPos = positions(overallNames)
         val recentPos = positions(recentNames)
         // Un prodotto online con lo stesso nome di un alimento già nell'app non lo sostituisce
         val local = customFoods + cachedFoods + usedFoods
@@ -232,12 +239,8 @@ fun AddMealDialog(
     // A ogni nuova ricerca (o quando arrivano i risultati) la lista riparte dall'alto
     val listState = rememberLazyListState()
     LaunchedEffect(query, results.firstOrNull()?.name) { listState.scrollToItem(0) }
-    // Senza storico per questo pasto si propongono gli ultimi alimenti usati in generale
-    val recents = remember(typeFoods, recentNames, customFoods, recentCached) {
-        typeFoods.ifEmpty { recentNames.mapNotNull { n -> UserSettings.findFood(n) ?: recentCached.firstOrNull { it.name == n } } }
-    }
+    val recents = typeFoods
     val recentsLabel = when {
-        typeFoods.isEmpty() -> tr("Usati di recente")
         MealTime.isOther(mealType) -> tr("Già mangiati negli spuntini")
         else -> tr("Già mangiati a %s", MealTime.label(mealType).lowercase(I18n.locale))
     }
@@ -347,7 +350,10 @@ fun AddMealDialog(
 
     // Pasti fissi: in cima alla ricerca (filtrati per nome), si caricano nel pasto e restano modificabili
     val savedMeals = UserSettings.savedMeals
-    val shownTemplates = remember(query, savedMeals) { SavedMeal.search(savedMeals, query) }
+    // Prima quelli di questo pasto (es. la colazione salvata), poi gli altri
+    val templates = remember(query, savedMeals, mealType) { SavedMeal.splitFor(SavedMeal.search(savedMeals, query), mealType) }
+    val typeTemplates = templates.first
+    val otherTemplates = templates.second
     // Nome del pasto fisso caricato: proposto quando lo salvi di nuovo (così lo aggiorni)
     var loadedTemplate by rememberSaveable { mutableStateOf<String?>(null) }
     var savingTemplate by remember { mutableStateOf(false) }
@@ -359,6 +365,8 @@ fun AddMealDialog(
 
     fun loadTemplate(m: SavedMeal) {
         haptics.tick()
+        // Un pasto salvato prima che avesse un tipo impara quello in cui lo usi
+        m.learnedType(mealType)?.let { UserSettings.saveMealTemplate(it) }
         staged.addAll(m.items.map { StagedFood(it.food, it.grams) })
         loadedTemplate = m.name
         afterAdd()
@@ -437,7 +445,9 @@ fun AddMealDialog(
             initialName = loadedTemplate ?: MealTime.label(mealType),
             onDismiss = { savingTemplate = false },
             onSave = { name ->
-                UserSettings.saveMealTemplate(SavedMeal(name, staged.map { DraftItem(it.food, it.grams) }))
+                UserSettings.saveMealTemplate(
+                    SavedMeal(name, staged.map { DraftItem(it.food, it.grams) }, mealType = MealTime.baseType(mealType))
+                )
                 loadedTemplate = name
                 savingTemplate = false
                 haptics.confirm()
@@ -609,23 +619,37 @@ fun AddMealDialog(
                                 FoodItem(f)
                             }
                         }
-                        // A ricerca vuota: prima quello che mangi di solito, poi i pasti salvati e i tuoi alimenti
+                        // A ricerca vuota (scelta dell'utente) solo i pasti salvati per questo pasto e i 6 alimenti
+                        // che ci mangi di più: niente altri pasti, alimenti personali o catalogo, che arrivano cercando.
+                        // Cercando, i pasti salvati che corrispondono restano in cima (quelli di questo pasto per primi).
+                        if (typeTemplates.isNotEmpty()) {
+                            item(key = "t_head") { ListLabel(tr("Pasti salvati")) }
+                            items(typeTemplates, key = { "t_" + it.name }) { m ->
+                                SavedMealRow(m, onAdd = { loadTemplate(m) }, onDelete = { deletingTemplate = m })
+                            }
+                        }
+                        if (!blank && otherTemplates.isNotEmpty()) {
+                            if (typeTemplates.isEmpty()) item(key = "o_head") { ListLabel(tr("Pasti salvati")) }
+                            items(otherTemplates, key = { "o_" + it.name }) { m ->
+                                SavedMealRow(m, onAdd = { loadTemplate(m) }, onDelete = { deletingTemplate = m })
+                            }
+                        }
                         if (blank && recents.isNotEmpty()) {
                             item(key = "r_head") { ListLabel(recentsLabel) }
                             items(recents, key = { "r_" + it.name }) { food -> FoodItem(food) }
                         }
-                        if (shownTemplates.isNotEmpty()) {
-                            item(key = "t_head") { ListLabel(tr("Pasti salvati")) }
-                            items(shownTemplates, key = { "t_" + it.name }) { m ->
-                                SavedMealRow(m, onAdd = { loadTemplate(m) }, onDelete = { deletingTemplate = m })
+                        if (blank && typeTemplates.isEmpty() && recents.isEmpty()) {
+                            item(key = "blank_hint") {
+                                Text(
+                                    tr("Cerca un alimento o scansiona il codice a barre: qui troverai i pasti salvati e gli alimenti che mangi più spesso in questo pasto."),
+                                    color = UnicumDark.copy(alpha = .6f),
+                                    style = UnicumType.Detail,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
                             }
                         }
-                        if (blank && customFoods.isNotEmpty()) {
-                            item(key = "c_head") { ListLabel(tr("I tuoi alimenti")) }
-                            items(customFoods, key = { "c_" + it.name }) { food -> FoodItem(food) }
-                        }
-                        if ((blank && (recents.isNotEmpty() || customFoods.isNotEmpty())) || shownTemplates.isNotEmpty()) {
-                            item(key = "a_head") { ListLabel(if (blank) tr("Tutti gli alimenti") else tr("Alimenti")) }
+                        if (!blank && (typeTemplates.isNotEmpty() || otherTemplates.isNotEmpty())) {
+                            item(key = "a_head") { ListLabel(tr("Alimenti")) }
                         }
 
                         if (partialResults && results.isNotEmpty()) {
@@ -639,11 +663,11 @@ fun AddMealDialog(
                             }
                         }
 
-                        items(results, key = { "a_" + it.name }) { food -> FoodItem(food) }
+                        if (!blank) items(results, key = { "a_" + it.name }) { food -> FoodItem(food) }
 
                         val searchingOnline = online is OnlineState.Loading ||
                             (online is OnlineState.Idle && query.trim().length >= 2)
-                        if (results.isEmpty() && !searchingOnline) {
+                        if (!blank && results.isEmpty() && !searchingOnline) {
                             item(key = "empty") {
                                 Text(
                                     tr("Nessun alimento trovato per “%s”.", query.trim()),
@@ -1110,6 +1134,9 @@ private fun CreateFoodForm(
     var fiber by remember { mutableStateOf("") }
     var sugars by remember { mutableStateOf("") }
     var salt by remember { mutableStateOf("") }
+    // Vitamine e minerali: facoltativi, in una sezione chiusa per non allungare il modulo
+    var microsOpen by remember { mutableStateOf(false) }
+    val microText = remember { androidx.compose.runtime.mutableStateMapOf<Micronutrient, String>() }
 
     val kcalValue = kcal.toIntOrNull() ?: 0
     // Se l'utente conosce solo i macro, le calorie si ricavano da quelli
@@ -1159,6 +1186,23 @@ private fun CreateFoodForm(
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
         )
 
+        ExpandRow(microsOpen, tr("Vitamine e minerali (facoltativi)"), { microsOpen = !microsOpen })
+        if (microsOpen) {
+            Text(
+                tr("Per 100 g, se sono sull'etichetta. Un campo vuoto vuol dire “non noto”, non zero."),
+                color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
+            )
+            Micronutrient.entries.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { n ->
+                        DecimalField(
+                            tr(n.label), microText[n] ?: "", { microText[n] = it }, Modifier.weight(1f), suffix = n.unit
+                        )
+                    }
+                }
+            }
+        }
+
         Spacer(Modifier.height(8.dp))
 
         UnicumButton(
@@ -1175,7 +1219,8 @@ private fun CreateFoodForm(
                         category = tk("Personalizzati"),
                         fiberPer100g = fiber.toFloatOrNull(),
                         sugarsPer100g = sugars.toFloatOrNull(),
-                        saltPer100g = salt.toFloatOrNull()
+                        saltPer100g = salt.toFloatOrNull(),
+                        micros = Micros.of(Micronutrient.entries.associateWith { microText[it]?.toFloatOrNull() })
                     )
                 )
             }
@@ -1240,13 +1285,13 @@ private fun CreateFoodCard(query: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DecimalField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
+private fun DecimalField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier, suffix: String = "g") {
     OutlinedTextField(
         textStyle = unicumFieldTextStyle(),
         value = value,
         onValueChange = { v -> onChange(v.replace(',', '.').filter { it.isDigit() || it == '.' }.take(5)) },
         label = { Text(label, maxLines = 1) },
-        suffix = { Text("g") },
+        suffix = { Text(suffix) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         shape = RoundedCornerShape(14.dp),
@@ -1254,6 +1299,9 @@ private fun DecimalField(label: String, value: String, onChange: (String) -> Uni
         modifier = modifier
     )
 }
+
+/** Quanti alimenti più usati si propongono a ricerca vuota (scelta dell'utente). */
+private const val TOP_FOODS = 6
 
 private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

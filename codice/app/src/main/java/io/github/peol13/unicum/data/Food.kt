@@ -18,7 +18,9 @@ data class Food(
     /** Fibre, zuccheri e sale per 100 g: null se il dato non c'è (il database di base non li ha). */
     val fiberPer100g: Float? = null,
     val sugarsPer100g: Float? = null,
-    val saltPer100g: Float? = null
+    val saltPer100g: Float? = null,
+    /** Vitamine e minerali per 100 g ([Micros]); null se non ne è noto nessuno. */
+    val micros: Micros? = null
 ) {
     /** [grams] grammi di questo alimento come voce di un pasto: kcal e macro in proporzione ai 100 g. */
     fun portion(grams: Int, mealType: String = "Altro", minuteOfDay: Int? = null): Meal {
@@ -34,7 +36,8 @@ data class Food(
             minuteOfDay = minuteOfDay,
             fiber = fiberPer100g?.times(f),
             sugars = sugarsPer100g?.times(f),
-            salt = saltPer100g?.times(f)
+            salt = saltPer100g?.times(f),
+            micros = micros?.scaled(f)
         )
     }
 }

@@ -3,6 +3,7 @@ package io.github.peol13.unicum.ui.sections
 import io.github.peol13.unicum.i18n.I18n
 
 import io.github.peol13.unicum.i18n.tr
+import io.github.peol13.unicum.i18n.lfmt
 
 import io.github.peol13.unicum.data.SleepStageType
 import io.github.peol13.unicum.ui.theme.UnicumTrack
@@ -85,6 +86,10 @@ import io.github.peol13.unicum.ui.components.DeficitYellow
 import androidx.compose.material.icons.rounded.WarningAmber
 import io.github.peol13.unicum.ui.components.fmtGrams
 import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.Spa
+import io.github.peol13.unicum.data.Micronutrient
+import io.github.peol13.unicum.data.MicroTotal
+import io.github.peol13.unicum.data.MicroTotals
 import io.github.peol13.unicum.ui.components.animatedCount
 import io.github.peol13.unicum.ui.components.RingGauge
 import io.github.peol13.unicum.ui.components.ThinProgress
@@ -794,8 +799,8 @@ private const val FIBER_GOAL_G = 25f
 private const val SALT_LIMIT_G = 5f
 
 /**
- * Fibre, zuccheri e sale del giorno. Il database di base non ha questi valori: contano i prodotti con marca
- * (Open Food Facts) e gli alimenti personali in cui li hai scritti, e la card dice per quanti alimenti c'è il dato.
+ * Fibre, zuccheri e sale del giorno: dalle schede CREA per gli alimenti dell'app (FoodNutrients), da Open Food Facts
+ * per i prodotti con marca e dagli alimenti personali in cui li hai scritti; la card dice per quanti alimenti c'è il dato.
  */
 @Composable
 internal fun OtherNutrientsCard() {
@@ -820,7 +825,7 @@ internal fun OtherNutrientsCard() {
             when {
                 meals.isEmpty() -> tr("Nessun pasto registrato.")
                 withData == meals.size -> tr("Dato presente per tutti gli alimenti del giorno.")
-                else -> tr("Dato presente per %d alimenti su %d: il database di base non ha questi valori, li hanno i prodotti con marca e gli alimenti personali in cui li inserisci.", withData, meals.size)
+                else -> tr("Dato presente per %d alimenti su %d: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.", withData, meals.size)
                     
             },
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption, lineHeight = 17.sp
@@ -844,6 +849,81 @@ private fun NutrientRow(label: String, grams: Float?, fraction: Float?, hint: St
         if (fraction != null) {
             Spacer(Modifier.height(6.dp))
             ThinProgress(fraction, color = if (warn) DeleteRed else UnicumSecondary)
+        }
+    }
+}
+
+/**
+ * Vitamine e minerali del giorno rispetto al fabbisogno di riferimento (LARN 2014, per sesso ed età del profilo).
+ * Molti alimenti non hanno il dato (prodotti con marca, piatti non presenti nelle tabelle CREA): per ogni nutriente
+ * la card dice per quanti alimenti c'è, così un totale incompleto non sembra una carenza.
+ */
+@Composable
+internal fun MicronutrientsCard() {
+    val meals = UnicumAppState.dayData.meals
+    UnicumCard {
+        CardHeader(Icons.Rounded.Spa, tr("Vitamine e minerali"))
+        Spacer(Modifier.height(6.dp))
+        if (meals.isEmpty()) {
+            Text(tr("Nessun pasto registrato."), color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption)
+            return@UnicumCard
+        }
+        Micronutrient.entries.forEachIndexed { i, n ->
+            if (i > 0) StatDivider()
+            MicronutrientRow(n, MicroTotals.of(meals, n), n.reference(UserSettings.isMale, UserSettings.age))
+        }
+        Spacer(Modifier.height(8.dp))
+        val withData = MicroTotals.withAnyData(meals)
+        Text(
+            when {
+                withData == 0 -> tr("Nessun alimento del giorno ha questi valori: li hanno gli alimenti dell'app presi dalle tabelle CREA, alcuni prodotti con marca e i tuoi alimenti, se li inserisci.")
+                withData < meals.size -> tr("Valori presenti per %d alimenti su %d: i totali sono più bassi del vero, non indicano una carenza.", withData, meals.size)
+                else -> tr("Valori presenti per tutti gli alimenti del giorno (dove un nutriente manca, la riga lo dice).")
+            },
+            color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption, lineHeight = 17.sp
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            tr("Riferimento: fabbisogno giornaliero di un adulto secondo i LARN 2014 (SINU), per sesso ed età del profilo. Valori degli alimenti: tabelle CREA e Open Food Facts."),
+            color = UnicumDark.copy(alpha = .4f), style = UnicumType.Note, lineHeight = 15.sp
+        )
+    }
+}
+
+@Composable
+private fun MicronutrientRow(n: Micronutrient, total: MicroTotal, reference: Float) {
+    val amount = total.amount
+    fun value(v: Float) = if (n.decimals > 0 && v < 10f) lfmt("%.1f", v) else io.github.peol13.unicum.i18n.lnum(v.roundToInt())
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr(n.label), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium)
+                Text(
+                    if (total.known in 1 until total.items) tr("riferimento %s · dato per %d alimenti su %d", "${value(reference)} ${n.unit}", total.known, total.items)
+                    else tr("riferimento %s", "${value(reference)} ${n.unit}"),
+                    color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    amount?.let { "${value(it)} ${n.unit}" } ?: NO_DATA,
+                    color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold
+                )
+                if (amount != null) {
+                    Text(
+                        "${(amount / reference * 100).roundToInt()}%",
+                        color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
+                    )
+                }
+            }
+        }
+        if (amount != null) {
+            Spacer(Modifier.height(6.dp))
+            // Colore tenue se il totale è incompleto: è un minimo, non il valore vero
+            ThinProgress(
+                amount / reference,
+                color = if (total.known < total.items) UnicumSecondary.copy(alpha = .55f) else UnicumSecondary
+            )
         }
     }
 }

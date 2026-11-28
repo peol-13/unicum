@@ -1,8 +1,10 @@
 package io.github.peol13.unicum.data.db
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import io.github.peol13.unicum.data.Food
+import io.github.peol13.unicum.data.orNullIfEmpty
 
 /**
  * Un alimento creato dall'utente (nome + valori per 100 g). Prima stava nelle preferenze; ora è nel database,
@@ -23,6 +25,8 @@ data class CustomFoodEntity(
     val fiberPer100g: Float?,
     val sugarsPer100g: Float?,
     val saltPer100g: Float?,
+    /** Vitamine e minerali per 100 g (versione 12); null = non noti. */
+    @Embedded val micros: io.github.peol13.unicum.data.Micros? = null,
     /** Quando è stato salvato l'ultima volta: l'elenco va dal più recente. */
     val savedAt: Long
 )
@@ -33,11 +37,11 @@ fun Food.toCustomEntity(savedAt: Long) = CustomFoodEntity(
     nameKey = customFoodKey(name), name = name.trim(), caloriesPer100g = caloriesPer100g,
     proteinPer100g = proteinPer100g, carbsPer100g = carbsPer100g, fatsPer100g = fatsPer100g,
     category = category, brand = brand, barcode = barcode,
-    fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g, savedAt = savedAt
+    fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g, micros = micros.orNullIfEmpty(), savedAt = savedAt
 )
 
 fun CustomFoodEntity.toFood() = Food(
     name = name, caloriesPer100g = caloriesPer100g, proteinPer100g = proteinPer100g, carbsPer100g = carbsPer100g,
     fatsPer100g = fatsPer100g, category = category, brand = brand, barcode = barcode,
-    fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g
+    fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g, micros = micros.orNullIfEmpty()
 )

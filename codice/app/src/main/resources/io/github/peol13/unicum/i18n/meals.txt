@@ -276,13 +276,6 @@ fr: Ajouter une séance
 de: Training hinzufügen
 pt: Adicionar treino
 
-it: Usati di recente
-en: Recently used
-es: Usados recientemente
-fr: Utilisés récemment
-de: Zuletzt verwendet
-pt: Usados recentemente
-
 it: Già mangiati negli spuntini
 en: Already eaten as snacks
 es: Ya comidos como tentempié
@@ -408,13 +401,6 @@ es: Comidas guardadas
 fr: Repas enregistrés
 de: Gespeicherte Mahlzeiten
 pt: Refeições salvas
-
-it: Tutti gli alimenti
-en: All foods
-es: Todos los alimentos
-fr: Tous les aliments
-de: Alle Lebensmittel
-pt: Todos os alimentos
 
 it: Alimenti
 en: Foods
@@ -1005,13 +991,6 @@ fr: Terminé
 de: Fertig
 pt: Pronto
 
-it: I tuoi alimenti
-en: Your foods
-es: Tus alimentos
-fr: Tes aliments
-de: Deine Lebensmittel
-pt: Seus alimentos
-
 it: Nel pasto: %d g
 en: In this meal: %d g
 es: En la comida: %d g
@@ -1174,3 +1153,26 @@ es: Los productos con el código de barras vienen de Open Food Facts (ODbL): val
 fr: Les produits avec le code-barres viennent d'Open Food Facts (ODbL) : valeurs saisies par les utilisateurs, vérifie l'étiquette si elles comptent.
 de: Produkte mit dem Barcode stammen von Open Food Facts (ODbL): von Nutzern eingetragene Werte, prüfe das Etikett, wenn sie wichtig sind.
 pt: Os produtos com o código de barras vêm do Open Food Facts (ODbL): valores inseridos pelos usuários, confira o rótulo se forem importantes.
+
+# Vitamine e minerali nel modulo dei cibi personalizzati
+
+it: Vitamine e minerali (facoltativi)
+en: Vitamins and minerals (optional)
+es: Vitaminas y minerales (opcionales)
+fr: Vitamines et minéraux (facultatifs)
+de: Vitamine und Mineralstoffe (optional)
+pt: Vitaminas e minerais (opcionais)
+
+it: Per 100 g, se sono sull'etichetta. Un campo vuoto vuol dire “non noto”, non zero.
+en: Per 100 g, if they're on the label. An empty field means “unknown”, not zero.
+es: Por 100 g, si están en la etiqueta. Un campo vacío significa “desconocido”, no cero.
+fr: Pour 100 g, s'ils figurent sur l'étiquette. Un champ vide veut dire « inconnu », pas zéro.
+de: Pro 100 g, wenn sie auf dem Etikett stehen. Ein leeres Feld bedeutet „unbekannt“, nicht null.
+pt: Por 100 g, se estiverem no rótulo. Um campo vazio quer dizer “desconhecido”, não zero.
+
+it: Cerca un alimento o scansiona il codice a barre: qui troverai i pasti salvati e gli alimenti che mangi più spesso in questo pasto.
+en: Search for a food or scan a barcode: here you'll find saved meals and the foods you eat most often at this meal.
+es: Busca un alimento o escanea el código de barras: aquí encontrarás las comidas guardadas y los alimentos que más comes en esta comida.
+fr: Cherche un aliment ou scanne le code-barres : ici tu trouveras les repas enregistrés et les aliments que tu manges le plus à ce repas.
+de: Suche ein Lebensmittel oder scanne den Barcode: Hier findest du gespeicherte Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
+pt: Busque um alimento ou escaneie o código de barras: aqui você encontra as refeições salvas e os alimentos que mais come nesta refeição.

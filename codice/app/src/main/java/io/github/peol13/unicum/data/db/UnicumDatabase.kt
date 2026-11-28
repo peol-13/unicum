@@ -13,7 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SleepEntity::class, DailyMetricEntity::class,
         WorkoutDetailEntity::class, WorkoutFeedbackEntity::class, CustomFoodEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 abstract class UnicumDatabase : RoomDatabase() {
@@ -109,10 +109,21 @@ abstract class UnicumDatabase : RoomDatabase() {
             }
         }
 
+        /** v12: vitamine e minerali (ferro, calcio, potassio, magnesio, vitamine C e A) in pasti, prodotti e alimenti personali. */
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("meal_entries", "foods", "custom_foods")) {
+                    for (column in listOf("ironMg", "calciumMg", "potassiumMg", "magnesiumMg", "vitaminCMg", "vitaminAUg")) {
+                        db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` REAL")
+                    }
+                }
+            }
+        }
+
         /** Tutte le migrazioni, in ordine: la catena completa dalla versione 1. Una nuova versione si aggiunge qui. */
         val MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-            MIGRATION_9_10, MIGRATION_10_11
+            MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12
         )
 
         fun get(context: Context): UnicumDatabase =

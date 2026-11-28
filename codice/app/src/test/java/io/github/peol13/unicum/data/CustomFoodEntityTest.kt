@@ -12,7 +12,8 @@ class CustomFoodEntityTest {
     fun `un alimento personale torna uguale dopo il salvataggio`() {
         val food = Food(
             "Torta della nonna", 380, 6f, 52f, 17f, category = "Dolci", brand = "Casa", barcode = "123",
-            fiberPer100g = 1.5f, sugarsPer100g = 30f, saltPer100g = 0.2f
+            fiberPer100g = 1.5f, sugarsPer100g = 30f, saltPer100g = 0.2f,
+            micros = Micros(ironMg = 1.2f, calciumMg = 40f, vitaminAUg = 90f)
         )
         assertEquals(food, food.toCustomEntity(1000L).toFood())
         // Senza i dati facoltativi

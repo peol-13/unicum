@@ -8,6 +8,8 @@ package io.github.peol13.unicum.data
  * crediti dell'app). Per aggiungerne altre: stessi valori della scheda CREA (energia, proteine, carboidrati disponibili,
  * lipidi) e nome italiano semplice, con traduzioni in foods.psv.
  *
+ * Fibre, zuccheri, sale, vitamine e minerali stanno a parte, in [FoodNutrients] (stesse schede CREA, per nome).
+ *
  * Ogni riga: nome | kcal | proteine | carboidrati | grassi | categoria
  * Per cibi cotti il nome lo indica esplicitamente ("cotto/a"); altrimenti il valore è a crudo/secco.
  */
@@ -436,13 +438,19 @@ Riso soffiato|354|6|85.1|1|Carboidrati
             .filter { it.isNotEmpty() }
             .map { line ->
                 val p = line.split("|")
+                // Fibre, zuccheri, sale, vitamine e minerali dalle schede CREA, se l'alimento ne ha una (FoodNutrients)
+                val extra = FoodNutrients.byName[p[0]]
                 Food(
                     name = p[0],
                     caloriesPer100g = p[1].toFloat().let { kotlin.math.round(it).toInt() },
                     proteinPer100g = p[2].toFloat(),
                     carbsPer100g = p[3].toFloat(),
                     fatsPer100g = p[4].toFloat(),
-                    category = p[5]
+                    category = p[5],
+                    fiberPer100g = extra?.fiber,
+                    sugarsPer100g = extra?.sugars,
+                    saltPer100g = extra?.salt,
+                    micros = extra?.micros
                 )
             }
             .toList()

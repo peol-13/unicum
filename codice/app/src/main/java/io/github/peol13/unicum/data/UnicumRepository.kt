@@ -31,6 +31,7 @@ object UnicumRepository {
     private const val KEY_MEALS = "key_persisted_meals"
     private const val KEY_ACTIVITIES = "key_persisted_activities"
     private const val KEY_MIGRATED = "key_migrated_to_room"
+    private const val KEY_NUTRIENT_BACKFILL = "key_catalog_nutrients_backfill"
 
     fun today(): String = DateUtils.today().toString()
 
@@ -61,7 +62,13 @@ object UnicumRepository {
             fiber = meal.fiber,
             sugars = meal.sugars,
             salt = meal.salt,
-            time = MealTime.toMillis(date, meal.minuteOfDay ?: MealTime.now())
+            time = MealTime.toMillis(date, meal.minuteOfDay ?: MealTime.now()),
+            ironMg = meal.micros?.ironMg,
+            calciumMg = meal.micros?.calciumMg,
+            potassiumMg = meal.micros?.potassiumMg,
+            magnesiumMg = meal.micros?.magnesiumMg,
+            vitaminCMg = meal.micros?.vitaminCMg,
+            vitaminAUg = meal.micros?.vitaminAUg
         )
     }
 
@@ -145,25 +152,21 @@ object UnicumRepository {
         dao(context).foodById(OpenFoodFacts.ID_PREFIX + barcode)?.toFood()
     }
 
-    suspend fun cachedFoodsByNames(context: Context, names: List<String>): List<Food> = withContext(Dispatchers.IO) {
-        if (names.isEmpty()) emptyList() else dao(context).foodsByNames(names).map { it.toFood() }
-    }
+    /** Nome, pasto e giorno di ogni voce registrata: per ordinare gli alimenti per uso ([FoodUsage]). */
+    suspend fun foodUsage(context: Context): List<UsageRow> = withContext(Dispatchers.IO) { dao(context).usageRows() }
 
     /**
-     * Gli alimenti già mangiati in questo tipo di pasto, dal più recente. Per un pasto "Altro" con nome
-     * vengono prima quelli di quel nome, poi quelli degli altri spuntini.
-     * Se l'alimento non è più nel catalogo si ricostruisce dai valori registrati.
+     * Gli alimenti con questi nomi, nello stesso ordine: catalogo e personali, poi prodotti salvati, altrimenti
+     * ricostruiti dall'ultima voce registrata (per 100 g).
      */
-    suspend fun foodsUsedIn(context: Context, mealType: String, limit: Int = 12): List<Food> = withContext(Dispatchers.IO) {
-        val d = dao(context)
-        val type = mealType.trim()
-        val rows = d.recentMealsOfType(type) + (if (MealTime.isOther(type)) d.recentOtherMeals() else emptyList())
-        val names = rows.map { it.foodName }.distinct().take(limit)
+    suspend fun foodsNamed(context: Context, names: List<String>): List<Food> = withContext(Dispatchers.IO) {
         if (names.isEmpty()) return@withContext emptyList()
-        val cached = d.foodsByNames(names).map { it.toFood() }
-        names.mapNotNull { n ->
-            UserSettings.findFood(n) ?: cached.firstOrNull { it.name == n } ?: rows.first { it.foodName == n }.toFoodGuess()
-        }
+        val d = dao(context)
+        val cached = d.foodsByNames(names).map { it.toFood() }.associateBy { it.name }
+        val missing = names.filter { UserSettings.findFood(it) == null && it !in cached }.toSet()
+        val guesses = if (missing.isEmpty()) emptyMap()
+        else d.latestEntryPerFood().filter { it.foodName in missing }.associateBy { it.foodName }
+        names.mapNotNull { n -> UserSettings.findFood(n) ?: cached[n] ?: guesses[n]?.toFoodGuess() }
     }
 
     /** Tutti gli alimenti già registrati almeno una volta, dal più recente: nella ricerca vengono per primi. */
@@ -195,7 +198,8 @@ object UnicumRepository {
             fatsPer100g = fats * k,
             fiberPer100g = fiber?.times(k),
             sugarsPer100g = sugars?.times(k),
-            saltPer100g = salt?.times(k)
+            saltPer100g = salt?.times(k),
+            micros = micros?.scaled(k)
         )
     }
 
@@ -621,6 +625,19 @@ object UnicumRepository {
     // dopo che i suoi dati sono entrati nel database; se il JSON è illeggibile la chiave
     // resta dov'è (nessun dato perso) e al prossimo avvio si riprova. Il flag di
     // migrazione completata si imposta solo quando non resta più nulla da importare.
+    /**
+     * Una volta sola (per versione di [NutrientBackfill]): i pasti già registrati da alimenti del catalogo ricevono
+     * fibre, zuccheri, sale, vitamine e minerali arrivati dopo (solo nei campi vuoti, regole in NutrientBackfill).
+     */
+    suspend fun backfillCatalogNutrients(context: Context) = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getInt(KEY_NUTRIENT_BACKFILL, 0) >= NutrientBackfill.VERSION) return@withContext
+        val dao = dao(context)
+        val changed = dao.allMeals().mapNotNull { NutrientBackfill.fill(it) }
+        if (changed.isNotEmpty()) dao.updateMeals(changed)
+        prefs.edit().putInt(KEY_NUTRIENT_BACKFILL, NutrientBackfill.VERSION).apply()
+    }
+
     suspend fun migrateLegacyPrefs(context: Context) = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_MIGRATED, false)) return@withContext
@@ -674,7 +691,8 @@ object UnicumRepository {
         minuteOfDay = MealTime.fromMillis(createdAt),
         fiber = fiber,
         sugars = sugars,
-        salt = salt
+        salt = salt,
+        micros = micros.orNullIfEmpty()
     )
 
     private fun Meal.toEntity(date: String) = MealEntity(
@@ -690,7 +708,8 @@ object UnicumRepository {
         createdAt = minuteOfDay?.let { MealTime.toMillis(date, it) } ?: System.currentTimeMillis(),
         fiber = fiber,
         sugars = sugars,
-        salt = salt
+        salt = salt,
+        micros = micros.orNullIfEmpty()
     )
 
     private fun Food.toEntity() = FoodEntity(
@@ -704,7 +723,8 @@ object UnicumRepository {
         source = OpenFoodFacts.SOURCE,
         fiberPer100g = fiberPer100g,
         sugarsPer100g = sugarsPer100g,
-        saltPer100g = saltPer100g
+        saltPer100g = saltPer100g,
+        micros = micros.orNullIfEmpty()
     )
 
     private fun FoodEntity.toFood() = Food(
@@ -718,7 +738,8 @@ object UnicumRepository {
         barcode = id.removePrefix(OpenFoodFacts.ID_PREFIX),
         fiberPer100g = fiberPer100g,
         sugarsPer100g = sugarsPer100g,
-        saltPer100g = saltPer100g
+        saltPer100g = saltPer100g,
+        micros = micros.orNullIfEmpty()
     )
 
     private fun ActivityEntity.toActivity() = Activity(

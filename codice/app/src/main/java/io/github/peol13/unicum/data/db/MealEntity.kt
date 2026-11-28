@@ -1,5 +1,6 @@
 package io.github.peol13.unicum.data.db
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -25,5 +26,7 @@ data class MealEntity(
     // Fibre, zuccheri e sale in grammi (versione 4); null se l'alimento non ha il dato
     val fiber: Float? = null,
     val sugars: Float? = null,
-    val salt: Float? = null
+    val salt: Float? = null,
+    // Vitamine e minerali della quantità mangiata (versione 12): colonne ironMg, calciumMg, …; null = non noti
+    @Embedded val micros: io.github.peol13.unicum.data.Micros? = null
 )

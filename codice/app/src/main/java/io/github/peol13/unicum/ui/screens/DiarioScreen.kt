@@ -34,6 +34,7 @@ import io.github.peol13.unicum.ui.sections.Gap
 import io.github.peol13.unicum.ui.sections.MealSection
 import io.github.peol13.unicum.ui.sections.MealsCard
 import io.github.peol13.unicum.ui.sections.OtherNutrientsCard
+import io.github.peol13.unicum.ui.sections.MicronutrientsCard
 import io.github.peol13.unicum.ui.sections.RecoveryDetailCard
 import io.github.peol13.unicum.ui.sections.SleepBigCard
 import io.github.peol13.unicum.ui.sections.WorkoutsCard
@@ -82,6 +83,8 @@ fun DiarioScreen(onNavigate: (Route) -> Unit) {
         CalorieBreakdownCard(stats)
         Gap()
         OtherNutrientsCard()
+        Gap()
+        MicronutrientsCard()
 
         // PASTI
         SectionHeader(tr("Pasti"), if (data.meals.isEmpty()) tr("nessuno") else "${fmt(stats.eaten)} kcal")

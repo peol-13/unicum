@@ -40,6 +40,7 @@ import io.github.peol13.unicum.ui.sections.Gap
 import io.github.peol13.unicum.ui.sections.MealSection
 import io.github.peol13.unicum.ui.sections.MealsCard
 import io.github.peol13.unicum.ui.sections.OtherNutrientsCard
+import io.github.peol13.unicum.ui.sections.MicronutrientsCard
 import io.github.peol13.unicum.ui.sections.RecoveryDetailCard
 import io.github.peol13.unicum.ui.sections.SleepBigCard
 import io.github.peol13.unicum.ui.sections.SectionHeader
@@ -92,6 +93,8 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
                 CalorieBreakdownCard(stats)
                 Gap()
                 OtherNutrientsCard()
+                Gap()
+                MicronutrientsCard()
             }
 
             DetailTopic.ATTIVITA -> {

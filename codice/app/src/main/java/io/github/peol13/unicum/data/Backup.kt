@@ -27,7 +27,8 @@ data class BackupMeal(
     val foodId: String? = null,
     val fiber: Float? = null,
     val sugars: Float? = null,
-    val salt: Float? = null
+    val salt: Float? = null,
+    val micros: Micros? = null
 )
 
 @Serializable
@@ -54,7 +55,8 @@ data class BackupFood(
     val fetchedAt: Long = 0L,
     val fiberPer100g: Float? = null,
     val sugarsPer100g: Float? = null,
-    val saltPer100g: Float? = null
+    val saltPer100g: Float? = null,
+    val micros: Micros? = null
 )
 
 /** Token e database di Notion. Il token è una chiave in chiaro: entra nel file solo su richiesta. */
@@ -213,7 +215,7 @@ object BackupCodec {
         meals = meals.map {
             BackupMeal(
                 it.date, it.createdAt, it.mealType, it.foodName, it.grams, it.kcal, it.protein, it.carbs, it.fats, it.foodId,
-                it.fiber, it.sugars, it.salt
+                it.fiber, it.sugars, it.salt, it.micros.orNullIfEmpty()
             )
         },
         // Solo gli allenamenti inseriti a mano: gli altri tornano da Health Connect
@@ -223,7 +225,7 @@ object BackupCodec {
         foods = foods.map {
             BackupFood(
                 it.id, it.name, it.brand, it.kcalPer100g, it.proteinPer100g, it.carbsPer100g, it.fatsPer100g, it.source, it.fetchedAt,
-                it.fiberPer100g, it.sugarsPer100g, it.saltPer100g
+                it.fiberPer100g, it.sugarsPer100g, it.saltPer100g, it.micros.orNullIfEmpty()
             )
         },
         settings = settings,
@@ -370,7 +372,7 @@ object BackupCodec {
     fun BackupMeal.toEntity() = MealEntity(
         date = date, mealType = mealType, foodId = foodId, foodName = foodName,
         grams = grams, kcal = kcal, protein = protein, carbs = carbs, fats = fats, createdAt = createdAt,
-        fiber = fiber, sugars = sugars, salt = salt
+        fiber = fiber, sugars = sugars, salt = salt, micros = micros.orNullIfEmpty()
     )
 
     fun BackupActivity.toEntity() = ActivityEntity(
@@ -381,7 +383,7 @@ object BackupCodec {
     fun BackupFood.toEntity() = FoodEntity(
         id = id, name = name, brand = brand, kcalPer100g = kcalPer100g, proteinPer100g = proteinPer100g,
         carbsPer100g = carbsPer100g, fatsPer100g = fatsPer100g, source = source, fetchedAt = fetchedAt,
-        fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g
+        fiberPer100g = fiberPer100g, sugarsPer100g = sugarsPer100g, saltPer100g = saltPer100g, micros = micros.orNullIfEmpty()
     )
 
     /** Alimenti personali: quelli già presenti (stesso nome) restano; i recenti: prima i già presenti. */
