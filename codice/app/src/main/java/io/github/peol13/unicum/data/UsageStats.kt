@@ -120,6 +120,10 @@ object UsageStats {
      */
     suspend fun sendIfDue(features: List<String>, today: LocalDate = LocalDate.now()) {
         if (!active) return
+        // Oggi è un giorno d'uso anche se non si cambia schermata: tornando all'app rimasta aperta in
+        // secondo piano la schermata non cambia e [screen] non viene chiamata. Senza questa riga chi guarda
+        // solo la Home non risultava mai usarla e, senza giorni passati, non partiva più nessun invio.
+        prefs.edit().putString(K_DAYS, UsageCounts.addDay(prefs.getString(K_DAYS, null), today)).apply()
         // Telefono di chi sviluppa (debug) ed emulatori: mai nei numeri (vedi DevDevice)
         if (DevDevice.notCounted) return
         if (prefs.getString(K_LAST_SENT, null) == today.toString()) return
