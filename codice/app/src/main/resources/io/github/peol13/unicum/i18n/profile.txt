@@ -994,6 +994,35 @@ fr: Prêt à s'entraîner : un pourcentage à côté de la récupération, calcu
 de: Trainingsbereitschaft: ein Prozentwert neben der Erholung, berechnet aus der HRV im Vergleich zur Vornacht.
 pt: Prontidão para treinar: uma porcentagem ao lado da recuperação, calculada com a HRV em relação à noite anterior.
 
+# Novità 1.2.1 (WhatsNew.kt)
+it: Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario.
+en: Vitamins and minerals: iron, calcium, potassium, magnesium and vitamins C and A in foods, added up in the Diary.
+es: Vitaminas y minerales: hierro, calcio, potasio, magnesio y vitaminas C y A de los alimentos, sumados en el Diario.
+fr: Vitamines et minéraux : fer, calcium, potassium, magnésium et vitamines C et A des aliments, additionnés dans le Journal.
+de: Vitamine und Mineralstoffe: Eisen, Kalzium, Kalium, Magnesium sowie Vitamin C und A der Lebensmittel, zusammengezählt im Tagebuch.
+pt: Vitaminas e minerais: ferro, cálcio, potássio, magnésio e vitaminas C e A dos alimentos, somados no Diário.
+
+it: Ricerca dei prodotti di marca riparata: alimenti e prodotti online in un solo elenco, e un tuo alimento si crea con un tocco.
+en: Branded product search fixed: foods and online products in a single list, and you can create your own food with one tap.
+es: Búsqueda de productos de marca arreglada: alimentos y productos en línea en una sola lista, y creas tu propio alimento con un toque.
+fr: Recherche des produits de marque réparée : aliments et produits en ligne dans une seule liste, et tu crées ton propre aliment en un geste.
+de: Suche nach Markenprodukten repariert: Lebensmittel und Online-Produkte in einer Liste, und ein eigenes Lebensmittel legst du mit einem Tipp an.
+pt: Busca de produtos de marca corrigida: alimentos e produtos online em uma só lista, e você cria seu próprio alimento com um toque.
+
+it: Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto.
+en: When logging a meal you instantly find your saved meals and the foods you eat most often at that meal.
+es: Al registrar una comida encuentras enseguida las comidas guardadas y los alimentos que más comes en esa comida.
+fr: En enregistrant un repas, tu retrouves tout de suite tes repas enregistrés et les aliments que tu manges le plus souvent à ce repas.
+de: Beim Erfassen einer Mahlzeit findest du sofort deine gespeicherten Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
+pt: Ao registrar uma refeição você encontra na hora as refeições salvas e os alimentos que mais come nessa refeição.
+
+it: Corretta la chiusura dell'app quando si apriva la scansione del codice a barre.
+en: Fixed the app closing when opening the barcode scanner.
+es: Corregido el cierre de la app al abrir el escáner de código de barras.
+fr: Correction de la fermeture de l'app à l'ouverture du scanner de code-barres.
+de: Behoben: Die App schloss sich beim Öffnen des Barcode-Scanners.
+pt: Corrigido o fechamento do app ao abrir o leitor de código de barras.
+
 # Novità 1.2.0: database dei cibi e statistiche facoltative (WhatsNew.kt)
 
 it: Database dei cibi migliorato: ricerca più precisa, anche con errori di battitura o nomi al plurale.

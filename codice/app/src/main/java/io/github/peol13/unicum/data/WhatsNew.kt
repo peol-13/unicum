@@ -12,6 +12,14 @@ object WhatsNew {
 
     val releases = listOf(
         Release(
+            "1.2.1", listOf(
+                tk("Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario."),
+                tk("Ricerca dei prodotti di marca riparata: alimenti e prodotti online in un solo elenco, e un tuo alimento si crea con un tocco."),
+                tk("Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto."),
+                tk("Corretta la chiusura dell'app quando si apriva la scansione del codice a barre.")
+            )
+        ),
+        Release(
             "1.2.0", listOf(
                 tk("Database dei cibi migliorato: ricerca più precisa, anche con errori di battitura o nomi al plurale."),
                 tk("Nei Parziali puoi scrivere giri liberi o le ripetute: i giri seguono il programma quando il ritmo lo conferma."),

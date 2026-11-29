@@ -42,8 +42,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // versionCode: +1 a ogni APK pubblicato (Android installa sopra solo se è più alto)
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
