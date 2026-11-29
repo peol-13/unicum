@@ -654,6 +654,27 @@ fr: En attente de l'autorisation de l'appareil photo…
 de: Warte auf Kameraberechtigung…
 pt: Aguardando a permissão da câmera…
 
+it: Apri le impostazioni
+en: Open settings
+es: Abrir ajustes
+fr: Ouvrir les réglages
+de: Einstellungen öffnen
+pt: Abrir configurações
+
+it: La scansione non è disponibile su questo telefono. Cerca il prodotto per nome.
+en: Scanning isn't available on this phone. Search for the product by name.
+es: El escaneo no está disponible en este teléfono. Busca el producto por su nombre.
+fr: Le scan n'est pas disponible sur ce téléphone. Cherche le produit par son nom.
+de: Scannen ist auf diesem Handy nicht verfügbar. Suche das Produkt nach Namen.
+pt: A leitura não está disponível neste celular. Busque o produto pelo nome.
+
+it: Non trovo una fotocamera su questo dispositivo. Cerca il prodotto per nome.
+en: I can't find a camera on this device. Search for the product by name.
+es: No encuentro una cámara en este dispositivo. Busca el producto por su nombre.
+fr: Je ne trouve pas d'appareil photo sur cet appareil. Cherche le produit par son nom.
+de: Ich finde keine Kamera auf diesem Gerät. Suche das Produkt nach Namen.
+pt: Não encontro uma câmera neste dispositivo. Busque o produto pelo nome.
+
 # Categorie di alimenti
 
 it: Carboidrati
