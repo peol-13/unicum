@@ -193,8 +193,24 @@ object BackupCodec {
     /** null se il testo non è un backup di UNICUM leggibile. */
     fun decode(text: String): BackupFile? {
         val file = runCatching { json.decodeFromString(BackupFile.serializer(), text) }.getOrNull() ?: return null
-        return if (file.app == APP_ID && file.version in 1..VERSION) file else null
+        return if (file.app == APP_ID && file.version in 1..VERSION) sanitized(file) else null
     }
+
+    private fun isDay(text: String): Boolean = runCatching { java.time.LocalDate.parse(text).toString() == text }.getOrDefault(false)
+
+    private fun validGoal(g: RunGoal): Boolean = g.km > 0 && g.paceSec > 0 && isDay(g.deadline)
+
+    /**
+     * Via le voci con una data che non è un giorno (yyyy-MM-dd), di solito da un file modificato a mano: nel
+     * database farebbero chiudere l'app dove la data si legge (pagine del giorno, Health Connect, statistiche).
+     */
+    internal fun sanitized(file: BackupFile): BackupFile = file.copy(
+        meals = file.meals.filter { isDay(it.date) },
+        activities = file.activities.filter { isDay(it.date) },
+        drinks = file.drinks.filter { isDay(it.date) },
+        settings = file.settings?.let { s -> s.copy(completeDays = s.completeDays.filter(::isDay)) },
+        runGoals = file.runGoals?.let { g -> RunGoals(g.short?.takeIf(::validGoal), g.long?.takeIf(::validGoal)) }
+    )
 
     fun nameFor(dateIso: String) = "unicum-backup-$dateIso.json"
 
