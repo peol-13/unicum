@@ -277,6 +277,9 @@ private val MONTH_YEAR get() = DateTimeFormatter.ofPattern("MMM ''yy", I18n.loca
 private fun LineChart(values: Map<String, Double>, unit: String, days: Int, projection: Map<String, Double>? = null) {
     val dayList = DateUtils.lastDays(days)
     val points = dayList.mapIndexedNotNull { i, d -> values[d]?.let { i to it } }
+    // Cambiando periodo (es. da 1 anno a 30 giorni) per un attimo arrivano ancora le misure del periodo di prima: se
+    // nessuna cade nel nuovo, il grafico aspetta la rilettura (prima: crash su minOf di una lista vuota)
+    if (points.isEmpty()) return
     // Su periodi lunghi la media è più larga: con 7 giorni e misure rade la "tendenza" coincideva con le misure
     val window = trendWindow(days)
     val trendByDay = BodyTrend.movingAverage(values.mapKeys { DateUtils.parse(it.key) }, window)
