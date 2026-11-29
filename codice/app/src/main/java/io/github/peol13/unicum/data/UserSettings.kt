@@ -81,7 +81,7 @@ object UserSettings {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var appContext: Context
-    private var initialized = false
+    @Volatile private var initialized = false
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Primo avvio completato (schermata di benvenuto con i dati personali). */
@@ -255,9 +255,14 @@ object UserSettings {
         return (dailyBurnKcal * minutes / 1440f).roundToInt()
     }
 
+    /**
+     * Una volta sola. Sincronizzata e con [initialized] segnato alla fine: il lavoro in background e i widget la
+     * chiamano da altri thread, e chi arrivava mentre la prima chiamata leggeva ancora le preferenze trovava
+     * [prefs] non inizializzato (crash) o il profilo ancora ai valori di partenza.
+     */
+    @Synchronized
     fun init(context: Context) {
         if (initialized) return
-        initialized = true
         appContext = context.applicationContext
         // I valori personali di chi compila (personal.properties) vanno scritti prima di leggere qualsiasi preferenza
         PersonalSeed.apply(appContext)
@@ -314,6 +319,7 @@ object UserSettings {
         hrvFromManual = prefs.getString("hrv_from_manual", null)?.let(::parseIsoDate)
         hrvFromAuto = prefs.getString("hrv_from_auto", null)?.let(::parseIsoDate)
         HrvData.reliableFrom = hrvReliableFrom
+        initialized = true
     }
 
     private fun parseIsoDate(text: String) = runCatching { java.time.LocalDate.parse(text) }.getOrNull()

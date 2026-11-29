@@ -181,6 +181,7 @@ object RunGoalStore {
     var goals by mutableStateOf(RunGoals.DEFAULT)
         private set
 
+    @Synchronized
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

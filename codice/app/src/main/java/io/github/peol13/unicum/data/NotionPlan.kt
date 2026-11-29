@@ -123,6 +123,7 @@ object NotionPlan {
     var connected by mutableStateOf(false)
         private set
 
+    @Synchronized
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

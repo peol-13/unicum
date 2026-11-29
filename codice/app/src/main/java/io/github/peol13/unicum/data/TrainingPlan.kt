@@ -40,6 +40,7 @@ object LocalPlan {
     val runs: List<PlannedRun> get() = data.runs
     val isEmpty: Boolean get() = data.runs.isEmpty()
 
+    @Synchronized
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
