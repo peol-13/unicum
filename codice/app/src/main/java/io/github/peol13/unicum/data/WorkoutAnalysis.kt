@@ -404,8 +404,11 @@ object WorkoutAnalysis {
     }
 
     /** Media mobile su una finestra di [windowSec] secondi centrata su ogni campione. */
-    fun smooth(samples: List<WorkoutSample>, windowSec: Int): List<WorkoutSample> {
-        if (samples.size < 3 || windowSec <= 1) return samples
+    fun smooth(input: List<WorkoutSample>, windowSec: Int): List<WorkoutSample> {
+        if (input.size < 3 || windowSec <= 1) return input
+        // La finestra scorre in avanti: con i campioni fuori ordine (es. un percorso scritto così dalla fonte) l'indice
+        // di sinistra poteva superare quello di destra e uscire dall'elenco
+        val samples = if (input.zipWithNext().all { (a, b) -> a.t <= b.t }) input else input.sortedBy { it.t }
         val half = windowSec / 2
         var lo = 0
         var hi = 0
