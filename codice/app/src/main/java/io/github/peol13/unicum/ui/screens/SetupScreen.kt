@@ -53,7 +53,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,6 +113,13 @@ private object SetupDraft {
     var sexChosen by mutableStateOf(false)
     /** Statistiche dettagliate: null = non ancora scelto (serve per andare avanti). Si salvano all'ultimo passo. */
     var statsChoice by mutableStateOf<Boolean?>(null)
+    /**
+     * Il passo a cui si è arrivati: qui con le risposte, non in `rememberSaveable`. Se Android chiude l'app in secondo
+     * piano (es. mentre si concedono i permessi di Health Connect) il passo salvato tornava ma le risposte no: si
+     * ripartiva a metà con età, peso e altezza di partenza, e alla fine si salvavano quelli. Ora si riparte dall'inizio.
+     */
+    var index by mutableIntStateOf(0)
+    var forward by mutableStateOf(true)
 }
 
 /** I passi del primo avvio, uno per schermata; [PLAN_SETUP] c'è solo se si sceglie Notion o PDF. */
@@ -127,8 +133,8 @@ private enum class Step { WELCOME, SEX, AGE, WEIGHT, HEIGHT, ACTIVITY, GOAL, NEE
 @Composable
 fun SetupScreen(onDone: () -> Unit) {
     val form = SetupDraft.form
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    var forward by rememberSaveable { mutableStateOf(true) }
+    var index by SetupDraft::index
+    var forward by SetupDraft::forward
     val steps = Step.entries.filter { it != Step.PLAN_SETUP || SetupDraft.plan == PlanChoice.NOTION || SetupDraft.plan == PlanChoice.PDF }
     val step = steps[index.coerceIn(0, steps.lastIndex)]
 
