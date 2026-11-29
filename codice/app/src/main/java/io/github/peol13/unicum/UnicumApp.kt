@@ -51,6 +51,10 @@ object UnicumAppState {
     var week by mutableStateOf<List<DaySummary>>(emptyList())
         private set
 
+    /** Acqua e caffeina del giorno mostrato (con le dosi del giorno prima per la curva). */
+    var drinkDay by mutableStateOf(io.github.peol13.unicum.data.DrinkDay())
+        private set
+
     // Sonno e metriche (passi, HRV, battito a riposo...) degli ultimi 14 giorni
     var health by mutableStateOf(HealthData())
         private set
@@ -227,6 +231,41 @@ object UnicumAppState {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Aggiunge una bevanda al giorno mostrato. Oggi all'ora attuale (o a [minuteOfDay]); in un giorno passato a
+     * [minuteOfDay] o, se manca, a mezzogiorno. L'avviso in basso permette di annullare; i pulsanti rapidi della card
+     * non lo mostrano ([withUndo] false), perché coprirebbe gli altri pulsanti: si toglie dall'elenco nei Dettagli.
+     */
+    fun addDrink(context: Context, kind: String, ml: Int, caffeineMg: Float, minuteOfDay: Int? = null, withUndo: Boolean = true) {
+        val date = selectedDate
+        val at = when {
+            minuteOfDay != null -> MealTime.toMillis(date, minuteOfDay)
+            isToday -> System.currentTimeMillis()
+            else -> MealTime.toMillis(date, 12 * 60)
+        }
+        scope.launch {
+            val id = io.github.peol13.unicum.data.DrinkData.insert(
+                context, io.github.peol13.unicum.data.Drink(0, date, at, kind, ml, caffeineMg)
+            )
+            reload(context)
+            if (withUndo) withContext(Dispatchers.Main) {
+                undo = UndoAction(tr("«%s» aggiunto", io.github.peol13.unicum.data.DrinkKinds.label(kind))) {
+                    scope.launch { io.github.peol13.unicum.data.DrinkData.delete(context, id); reload(context) }
+                }
+            }
+        }
+    }
+
+    fun removeDrink(context: Context, drink: io.github.peol13.unicum.data.Drink) {
+        scope.launch {
+            io.github.peol13.unicum.data.DrinkData.delete(context, drink.id)
+            reload(context)
+        }
+        undo = UndoAction(tr("«%s» eliminato", drink.label)) {
+            scope.launch { io.github.peol13.unicum.data.DrinkData.insert(context, drink.copy(id = 0)); reload(context) }
         }
     }
 
@@ -443,6 +482,7 @@ object UnicumAppState {
         // 16 giorni: il giorno mostrato + 14 notti per le medie (come prontezza e recupero) + 1 per la media
         // delle calorie attive della prontezza, che parte dal giorno prima di ieri
         val healthData = UnicumRepository.loadHealth(context, 16, day)
+        val drinks = io.github.peol13.unicum.data.DrinkData.loadDay(context, day, healthData.sleep)
 
         withContext(Dispatchers.Main) {
             // Nel frattempo è stato scelto un altro giorno: questi dati sono vecchi, ci pensa il reload di quel giorno
@@ -455,6 +495,7 @@ object UnicumAppState {
 
             week = weekSummary
             health = healthData
+            drinkDay = drinks
         }
         // Dati di oggi aggiornati: widget ridisegnato e, se il recupero è anomalo, una notifica (al massimo una al giorno)
         if (day == UnicumRepository.today()) {

@@ -161,7 +161,7 @@ fun MealTypeInput(initialType: String, onChange: (String) -> Unit, modifier: Mod
 
 /** Pillola con l'orario del pasto: toccandola si apre l'orologio per cambiarlo. */
 @Composable
-fun MealTimePill(minuteOfDay: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun MealTimePill(minuteOfDay: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, title: String = tr("Orario del pasto")) {
     var picking by remember { mutableStateOf(false) }
     Row(
         modifier
@@ -178,6 +178,7 @@ fun MealTimePill(minuteOfDay: Int, onChange: (Int) -> Unit, modifier: Modifier =
     if (picking) {
         MealTimePickerDialog(
             initial = minuteOfDay,
+            title = title,
             onDismiss = { picking = false },
             onConfirm = { onChange(it); picking = false }
         )
@@ -186,13 +187,13 @@ fun MealTimePill(minuteOfDay: Int, onChange: (Int) -> Unit, modifier: Modifier =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MealTimePickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+fun MealTimePickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit, title: String = tr("Orario del pasto")) {
     val state = rememberTimePickerState(initialHour = initial / 60, initialMinute = initial % 60, is24Hour = true)
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(28.dp), color = UnicumBackground) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    tr("Orario del pasto"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold,
+                    title, color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(16.dp))

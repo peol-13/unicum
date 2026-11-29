@@ -1,6 +1,7 @@
 package io.github.peol13.unicum.data
 
 import io.github.peol13.unicum.data.db.ActivityEntity
+import io.github.peol13.unicum.data.db.DrinkEntity
 import io.github.peol13.unicum.data.db.FoodEntity
 import io.github.peol13.unicum.data.db.MealEntity
 import kotlinx.serialization.Serializable
@@ -8,7 +9,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Esportazione/importazione dei dati creati nell'app (pasti, allenamenti manuali, prodotti salvati,
- * profilo e alimenti personali, scarpe, sensazioni e correzioni delle corse, promemoria, obiettivi di corsa). Sonno, metriche e
+ * profilo e alimenti personali, scarpe, sensazioni e correzioni delle corse, promemoria, obiettivi di corsa, bevande). Sonno, metriche e
  * allenamenti letti da Health Connect non ci sono: tornano con la sincronizzazione. Logica pura, senza Android.
  * Il token di Notion ([BackupNotion]) entra nell'esportazione a mano solo se lo si sceglie (il file si manda in giro);
  * nel backup automatico c'è di base, perché il file sta in un posto scelto dall'utente (si spegne dalla pagina del backup).
@@ -59,6 +60,16 @@ data class BackupFood(
     val micros: Micros? = null
 )
 
+/** Una bevanda fuori dai pasti (acqua, caffè, tè...), dalla versione 1.3.0. */
+@Serializable
+data class BackupDrink(
+    val date: String,
+    val takenAt: Long,
+    val kind: String,
+    val ml: Int,
+    val caffeineMg: Float
+)
+
 /** Token e database di Notion. Il token è una chiave in chiaro: entra nel file solo su richiesta. */
 @Serializable
 data class BackupNotion(
@@ -97,7 +108,9 @@ data class BackupSettings(
     /** Giorni segnati come "giornata completa" (yyyy-MM-dd); si uniscono a quelli presenti. */
     val completeDays: List<String> = emptyList(),
     /** Unità di misura (nome di [UnitSystem]); null = file vecchio, resta quella del telefono. */
-    val unitSystem: String? = null
+    val unitSystem: String? = null,
+    /** Obiettivo dell'acqua scritto a mano (ml); null = stimato. */
+    val waterGoalMl: Int? = null
 )
 
 /**
@@ -161,7 +174,9 @@ data class BackupFile(
     /** Programma di allenamento tenuto nell'app (importato da PDF o scritto a mano). */
     val localPlan: LocalPlanData? = null,
     /** Collegamento a Notion: nell'esportazione a mano se scelto, nel backup automatico se acceso (di base sì). */
-    val notion: BackupNotion? = null
+    val notion: BackupNotion? = null,
+    /** Acqua e caffeina bevute fuori dai pasti. */
+    val drinks: List<BackupDrink> = emptyList()
 ) {
     /** Quello che va assegnato alle sessioni di Health Connect (sensazioni e scarpe). */
     val pending: BackupPending get() = BackupPending(sessions, runFeedback, shoes?.runs.orEmpty())
@@ -209,7 +224,8 @@ object BackupCodec {
         reminders: BackupReminders? = null,
         runGoals: RunGoals? = null,
         localPlan: LocalPlanData? = null,
-        notion: BackupNotion? = null
+        notion: BackupNotion? = null,
+        drinks: List<DrinkEntity> = emptyList()
     ) = BackupFile(
         exportedAt = nowMillis,
         meals = meals.map {
@@ -238,7 +254,8 @@ object BackupCodec {
         reminders = reminders,
         runGoals = runGoals,
         localPlan = localPlan?.takeIf { it.runs.isNotEmpty() },
-        notion = notion?.takeIf { it.token.isNotBlank() && it.database.isNotBlank() }
+        notion = notion?.takeIf { it.token.isNotBlank() && it.database.isNotBlank() },
+        drinks = drinks.map { BackupDrink(it.date, it.takenAt, it.kind, it.ml, it.caffeineMg) }
     )
 
     // ---- sensazioni e scarpe sulle sessioni di questo telefono ----
@@ -306,6 +323,9 @@ object BackupCodec {
     internal fun mealKey(date: String, mealType: String, name: String, createdAt: Long) =
         "$date|${mealType.trim().lowercase()}|${name.trim().lowercase()}|${createdAt / 60_000L}"
 
+    // Stessa bevanda = stesso giorno, stesso tipo e stesso minuto
+    internal fun drinkKey(date: String, kind: String, takenAt: Long) = "$date|$kind|${takenAt / 60_000L}"
+
     internal fun activityKey(date: String, type: String, minutes: Int, kcal: Int) =
         "$date|${type.trim().lowercase()}|$minutes|$kcal"
 
@@ -323,11 +343,12 @@ object BackupCodec {
         val hasGoals: Boolean = false,
         val hasPlan: Boolean = false,
         /** Il file porta il collegamento a Notion e l'app non è ancora collegata. */
-        val hasNotion: Boolean = false
+        val hasNotion: Boolean = false,
+        val newDrinks: List<BackupDrink> = emptyList()
     ) {
-        val days: Int get() = (newMeals.map { it.date } + newActivities.map { it.date }).distinct().size
+        val days: Int get() = (newMeals.map { it.date } + newActivities.map { it.date } + newDrinks.map { it.date }).distinct().size
         val isEmpty: Boolean get() = newMeals.isEmpty() && newActivities.isEmpty() && newFoods.isEmpty() && !hasSettings &&
-            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion
+            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty()
     }
 
     fun plan(
@@ -337,7 +358,8 @@ object BackupCodec {
         existingFoodIds: Set<String>,
         newRunFeedback: Int = file.runFeedback.size,
         /** L'app è già collegata a Notion: il collegamento del file non la tocca. */
-        notionConnected: Boolean = false
+        notionConnected: Boolean = false,
+        existingDrinks: List<DrinkEntity> = emptyList()
     ): Plan {
         // Si contano le copie: due voci uguali nel file (lo stesso pane inserito due volte) entrano
         // entrambe, ma solo quante ne mancano nel database, così importare due volte non aggiunge nulla.
@@ -352,6 +374,8 @@ object BackupCodec {
         }
         val meals = file.meals.filter { mealsHere.take(mealKey(it.date, it.mealType, it.foodName, it.createdAt)) }
         val acts = file.activities.filter { actsHere.take(activityKey(it.date, it.type, it.durationMinutes, it.kcal)) }
+        val drinksHere = existingDrinks.groupingBy { drinkKey(it.date, it.kind, it.takenAt) }.eachCount().toMutableMap()
+        val drinks = file.drinks.filter { drinksHere.take(drinkKey(it.date, it.kind, it.takenAt)) }
         val foodIds = existingFoodIds.toHashSet()
         val foods = file.foods.filter { foodIds.add(it.id) }
         return Plan(
@@ -365,7 +389,8 @@ object BackupCodec {
             hasReminders = file.reminders != null,
             hasGoals = file.runGoals != null,
             hasPlan = file.localPlan != null,
-            hasNotion = file.notion != null && !notionConnected
+            hasNotion = file.notion != null && !notionConnected,
+            newDrinks = drinks
         )
     }
 
@@ -374,6 +399,8 @@ object BackupCodec {
         grams = grams, kcal = kcal, protein = protein, carbs = carbs, fats = fats, createdAt = createdAt,
         fiber = fiber, sugars = sugars, salt = salt, micros = micros.orNullIfEmpty()
     )
+
+    fun BackupDrink.toEntity() = DrinkEntity(date = date, takenAt = takenAt, kind = kind, ml = ml, caffeineMg = caffeineMg)
 
     fun BackupActivity.toEntity() = ActivityEntity(
         date = date, type = type, durationMinutes = durationMinutes, kcal = kcal,

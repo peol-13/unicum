@@ -56,7 +56,8 @@ enum class DetailTopic(val route: String, private val titleIt: String) {
     SONNO("sonno", tk("Sonno")),
     RECUPERO("recupero", tk("Recupero")),
     PASTI("pasti", tk("Pasti")),
-    PESO("peso", tk("Peso e composizione"));
+    PESO("peso", tk("Peso e composizione")),
+    ACQUA("acqua", tk("Acqua e caffeina"));
 
     val title: String get() = tr(titleIt)
 }
@@ -71,6 +72,8 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
 
     val adding = rememberAddEntryState()
     AddEntryDialogs(adding)
+    var addingDrink by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (addingDrink) AddDrinkDialog(onDismiss = { addingDrink = false })
 
     UnicumScreen(
         selectedItem = Route.Home,
@@ -79,6 +82,7 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
             when (topic) {
                 DetailTopic.PASTI -> UnicumFab(onClick = { adding.addMeal() })
                 DetailTopic.ATTIVITA -> UnicumFab(onClick = adding::addActivity)
+                DetailTopic.ACQUA -> UnicumFab(onClick = { addingDrink = true })
                 else -> {}
             }
         }
@@ -121,6 +125,8 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
             }
 
             DetailTopic.PESO -> BodyCompositionCard()
+
+            DetailTopic.ACQUA -> DrinksDetail()
 
             DetailTopic.PASTI -> {
                 MealsCard(data.meals)

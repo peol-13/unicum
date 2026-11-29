@@ -125,3 +125,11 @@ val SleepLightColor: Color
 val SleepAwakeColor: Color
     @Composable @ReadOnlyComposable
     get() = if (LocalUnicumColors.current.isDark) Color(0xFF6E8588) else Color(0xFFC4BCA9)
+
+// Caffeina: un marrone caffè tenue, accanto al teal dell'acqua; terracotta quando si supera una soglia
+val CaffeineColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFFC9A27E) else Color(0xFF8A6A4A)
+val CaffeineAlertColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFFD08F82) else Color(0xFFC27A6B)

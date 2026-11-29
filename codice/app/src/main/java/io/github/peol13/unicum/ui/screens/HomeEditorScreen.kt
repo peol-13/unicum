@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonitorWeight
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Tune
@@ -81,6 +82,7 @@ internal fun homeCardIcon(card: HomeCard): ImageVector = when (card) {
     HomeCard.PASTI -> Icons.Rounded.Restaurant
     HomeCard.ALLENAMENTI -> Icons.Rounded.FitnessCenter
     HomeCard.PESO -> Icons.Rounded.MonitorWeight
+    HomeCard.ACQUA_CAFFEINA -> Icons.Rounded.WaterDrop
 }
 
 /**

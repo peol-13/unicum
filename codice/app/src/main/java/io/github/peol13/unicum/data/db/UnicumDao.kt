@@ -178,4 +178,21 @@ interface UnicumDao {
 
     @Query("SELECT * FROM foods WHERE name IN (:names)")
     fun foodsByNames(names: List<String>): List<FoodEntity>
+
+    // ---- bevande (acqua e caffeina) ----
+
+    @Insert
+    fun insertDrinks(drinks: List<DrinkEntity>): List<Long>
+
+    @Query("DELETE FROM drinks WHERE id = :id")
+    fun deleteDrinkById(id: Long): Int
+
+    @Query("SELECT * FROM drinks WHERE date BETWEEN :from AND :to ORDER BY takenAt")
+    fun drinksBetween(from: String, to: String): List<DrinkEntity>
+
+    @Query("SELECT * FROM drinks ORDER BY takenAt")
+    fun allDrinks(): List<DrinkEntity>
+
+    @Query("SELECT kind FROM drinks WHERE date >= :from AND caffeineMg > 0 GROUP BY kind ORDER BY COUNT(*) DESC, MAX(takenAt) DESC LIMIT 3")
+    fun topCaffeineKinds(from: String): List<String>
 }

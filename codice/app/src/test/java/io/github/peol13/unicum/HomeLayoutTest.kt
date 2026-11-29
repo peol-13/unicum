@@ -47,4 +47,22 @@ class HomeLayoutTest {
         assertTrue(HomeCard.SONNO in hidden)
         assertTrue(HomeCard.CALORIE !in hidden)
     }
+
+    @Test
+    fun `una card nuova entra dopo i pasti, gli allenamenti o le calorie`() {
+        val drinks = HomeCard.ACQUA_CAFFEINA
+        assertEquals(
+            listOf(HomeCard.BANNER, HomeCard.PASTI, drinks, HomeCard.PESO),
+            HomeLayout.withNewCard(listOf(HomeCard.BANNER, HomeCard.PASTI, HomeCard.PESO), drinks)
+        )
+        assertEquals(
+            listOf(HomeCard.CALORIE_COMPATTA, drinks, HomeCard.SONNO),
+            HomeLayout.withNewCard(listOf(HomeCard.CALORIE_COMPATTA, HomeCard.SONNO), drinks)
+        )
+        assertEquals(listOf(HomeCard.SONNO, drinks), HomeLayout.withNewCard(listOf(HomeCard.SONNO), drinks))
+        val already = listOf(drinks, HomeCard.PASTI)
+        assertEquals(already, HomeLayout.withNewCard(already, drinks))
+        // Nelle Home di partenza c'è già
+        DashboardMode.entries.forEach { assertTrue(drinks in HomeLayout.default(it)) }
+    }
 }

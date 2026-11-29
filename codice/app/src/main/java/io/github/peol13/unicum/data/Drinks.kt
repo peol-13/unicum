@@ -1,0 +1,193 @@
+package io.github.peol13.unicum.data
+
+import io.github.peol13.unicum.i18n.tk
+import io.github.peol13.unicum.i18n.tr
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.roundToInt
+
+/** Una bevanda registrata fuori dai pasti. [kind] = nome italiano del tipo ([DrinkKinds]). */
+data class Drink(
+    val id: Long = 0,
+    val date: String,
+    val takenAt: Long,
+    val kind: String,
+    val ml: Int,
+    val caffeineMg: Float
+) {
+    val label: String get() = DrinkKinds.label(kind)
+
+    /** Conta come acqua bevuta solo l'acqua (un espresso non è idratazione). */
+    val waterMl: Int get() = if (DrinkKinds.isWater(kind)) ml else 0
+}
+
+/** Una dose di caffeina: quando e quanti milligrammi. */
+data class CaffeineDose(val atMillis: Long, val mg: Double)
+
+/**
+ * I tipi di bevanda che si aggiungono con un tocco. Caffeina per porzione da valori medi (EFSA 2015, tabelle dei
+ * produttori): un espresso al bar ne ha 40-75 mg, una moka 60-100, una lattina di cola 30-35. Il nome è anche la
+ * chiave salvata nel database (italiano, tradotto quando si mostra).
+ */
+object DrinkKinds {
+    enum class Group { WATER, COFFEE, TEA, OTHER }
+
+    data class Kind(val key: String, val ml: Int, val caffeineMg: Int, val group: Group) {
+        val label: String get() = tr(key)
+        /** Caffeina per una quantità diversa da quella standard (in proporzione; le compresse non hanno ml). */
+        fun caffeineFor(ml: Int): Float = if (this.ml <= 0) caffeineMg.toFloat() else caffeineMg * ml / this.ml.toFloat()
+    }
+
+    val WATER_GLASS = Kind(tk("Bicchiere d'acqua"), 200, 0, Group.WATER)
+    val WATER_BOTTLE = Kind(tk("Bottiglietta d'acqua"), 500, 0, Group.WATER)
+    val ESPRESSO = Kind(tk("Espresso"), 30, 65, Group.COFFEE)
+
+    val ALL: List<Kind> = listOf(
+        WATER_GLASS,
+        WATER_BOTTLE,
+        ESPRESSO,
+        Kind(tk("Caffè doppio"), 60, 130, Group.COFFEE),
+        Kind(tk("Caffè moka"), 50, 90, Group.COFFEE),
+        Kind(tk("Caffè americano"), 200, 80, Group.COFFEE),
+        Kind(tk("Cappuccino"), 150, 65, Group.COFFEE),
+        Kind(tk("Decaffeinato"), 30, 3, Group.COFFEE),
+        Kind(tk("Tè nero"), 250, 45, Group.TEA),
+        Kind(tk("Tè verde"), 250, 30, Group.TEA),
+        Kind(tk("Cola"), 330, 32, Group.OTHER),
+        Kind(tk("Energy drink"), 250, 80, Group.OTHER),
+        Kind(tk("Pre-allenamento"), 300, 200, Group.OTHER),
+        Kind(tk("Compressa di caffeina"), 0, 100, Group.OTHER)
+    )
+
+    /** Tipo "libero": quantità e caffeina scritte a mano. */
+    val OTHER_KEY = tk("Altra bevanda")
+
+    fun byKey(key: String): Kind? = ALL.firstOrNull { it.key == key }
+
+    fun isWater(key: String): Boolean = byKey(key)?.group == Group.WATER
+
+    fun label(key: String): String = tr(key)
+
+    /** Con caffeina: quelli che il pulsante rapido della Home può proporre. */
+    val caffeinated: List<Kind> get() = ALL.filter { it.caffeineMg > 0 && it.key != "Decaffeinato" }
+
+    /**
+     * I due tipi con caffeina proposti nella card della Home: i più bevuti di recente ([recent], dal più usato),
+     * completati con espresso e tè nero.
+     */
+    fun quickCaffeine(recent: List<String>): List<Kind> =
+        (recent.mapNotNull { byKey(it) }.filter { it.caffeineMg > 0 } + ESPRESSO + ALL.first { it.key == "Tè nero" })
+            .distinctBy { it.key }.take(2)
+}
+
+/**
+ * Acqua e caffeina che arrivano dai pasti registrati: l'"Acqua" del catalogo conta come acqua bevuta, e caffè,
+ * cappuccino, tè, cola e cioccolato fondente portano caffeina (mg per 100 g, valori medi).
+ */
+object MealDrinks {
+    private val caffeinePer100g = mapOf(
+        "Caffè espresso" to 217.0,
+        "Cappuccino" to 43.0,
+        "Tè senza zucchero" to 18.0,
+        "Coca Cola" to 10.0,
+        "Coca Cola Zero" to 10.0,
+        "Cioccolato fondente 70%" to 80.0,
+        "Cioccolato al latte" to 20.0,
+        "Gelato al caffè" to 40.0
+    )
+
+    fun caffeineMg(foodName: String, grams: Int): Double = (caffeinePer100g[foodName] ?: 0.0) * grams / 100.0
+
+    fun waterMl(foodName: String, grams: Int): Int = if (foodName == "Acqua") grams else 0
+
+    /** Dosi di caffeina dei pasti di [date]. */
+    fun doses(date: String, meals: List<Meal>): List<CaffeineDose> = meals.mapNotNull { m ->
+        val mg = caffeineMg(m.name, m.quantityGrams)
+        if (mg <= 0) null else CaffeineDose(MealTime.toMillis(date, m.minuteOfDay ?: MealTime.typical(m.mealType)), mg)
+    }
+
+    fun waterMl(meals: List<Meal>): Int = meals.sumOf { waterMl(it.name, it.quantityGrams) }
+}
+
+/**
+ * Quanta caffeina c'è nel corpo durante la giornata. Modello a un compartimento con assorbimento: dopo un caffè il
+ * livello sale per circa 45-60 minuti, poi scende dimezzandosi ogni [HALF_LIFE_H] ore (media degli adulti: 3-7 ore,
+ * più lenta con la pillola o in gravidanza, più veloce per chi fuma). È una stima, non una misura. Logica pura, con test.
+ */
+object Caffeine {
+    const val HALF_LIFE_H = 5.0
+    const val ABSORPTION_HALF_LIFE_MIN = 12.0
+    /** Fino a 400 mg al giorno per un adulto sano (EFSA 2015). */
+    const val DAILY_LIMIT_MG = 400
+    /** Sopra questa quantità all'ora di dormire la caffeina può accorciare il sonno profondo: soglia prudente. */
+    const val SLEEP_THRESHOLD_MG = 50
+    /** Dopo l'ora di dormire si guardano le prime 2 ore: un caffè preso tardi ha il picco già a letto. */
+    private const val SLEEP_WINDOW_MIN = 120L
+
+    private val ke = ln(2.0) / (HALF_LIFE_H * 60)            // al minuto
+    private val ka = ln(2.0) / ABSORPTION_HALF_LIFE_MIN      // al minuto
+
+    /** Milligrammi in corpo all'istante [at]. */
+    fun level(doses: List<CaffeineDose>, at: Long): Double = doses.sumOf { d ->
+        val t = (at - d.atMillis) / 60_000.0
+        if (t <= 0) 0.0 else d.mg * ka / (ka - ke) * (exp(-ke * t) - exp(-ka * t))
+    }
+
+    /** Il livello ogni [stepMin] minuti tra [from] e [to] (estremi compresi). */
+    fun curve(doses: List<CaffeineDose>, from: Long, to: Long, stepMin: Int = 5): List<Pair<Long, Double>> {
+        val step = stepMin * 60_000L
+        val out = ArrayList<Pair<Long, Double>>()
+        var t = from
+        while (t < to) { out += t to level(doses, t); t += step }
+        out += to to level(doses, to)
+        return out
+    }
+
+    /** Il massimo nelle prime 2 ore dopo [bedtime]: quanta caffeina c'è mentre ti addormenti. */
+    fun atSleep(doses: List<CaffeineDose>, bedtime: Long): Double =
+        (0..SLEEP_WINDOW_MIN step 5).maxOf { level(doses, bedtime + it * 60_000L) }
+
+    /**
+     * Fino a che ora si può prendere ancora [extraMg] di caffeina restando sotto la soglia del sonno, cercando da
+     * [now] all'ora di dormire. null = già adesso sarebbe troppo.
+     */
+    fun lastOkTime(doses: List<CaffeineDose>, bedtime: Long, extraMg: Double, now: Long): Long? {
+        fun ok(t: Long) = atSleep(doses + CaffeineDose(t, extraMg), bedtime) <= SLEEP_THRESHOLD_MG
+        if (now >= bedtime || !ok(now)) return null
+        // Più il caffè è tardi, più ne resta a letto: si cerca il confine a passi di 5 minuti
+        var lo = now
+        var hi = bedtime
+        while (hi - lo > 5 * 60_000L) {
+            val mid = lo + (hi - lo) / 2
+            if (ok(mid)) lo = mid else hi = mid
+        }
+        return lo - lo % (5 * 60_000L)
+    }
+
+    /** Ora abituale di andare a letto (minuto della notte, vedi [SleepRegularity]); 23:00 se non ci sono notti. */
+    fun usualBedMinute(nights: List<SleepNight>, zone: ZoneId = ZoneId.systemDefault()): Int =
+        SleepRegularity.summarize(nights.takeLast(14).map { it.startMillis to it.endMillis }, zone)?.avgBed ?: (23 * 60)
+
+    /** L'istante di andare a letto la sera di [date], con l'orario abituale [bedMinute] (oltre le 24 = dopo mezzanotte). */
+    fun bedtimeOf(date: LocalDate, bedMinute: Int, zone: ZoneId = ZoneId.systemDefault()): Long =
+        date.atStartOfDay(zone).toInstant().toEpochMilli() + bedMinute * 60_000L
+
+    fun minuteOfDay(millis: Long, zone: ZoneId = ZoneId.systemDefault()): Int =
+        Instant.ofEpochMilli(millis).atZone(zone).let { it.hour * 60 + it.minute }
+}
+
+/** Quanta acqua bere in un giorno. Logica pura, con test. */
+object Hydration {
+    /**
+     * EFSA (2010): 2 litri d'acqua al giorno per le donne e 2,5 per gli uomini, contando anche quella del cibo (circa
+     * un quinto): da bere restano circa 1,6 e 2 litri. Negli allenamenti si aggiunge mezzo litro per ora.
+     */
+    fun goalMl(isMale: Boolean, workoutMinutes: Int): Int {
+        val base = if (isMale) 2000 else 1600
+        val extra = workoutMinutes.coerceAtLeast(0) * 500 / 60
+        return ((base + extra) / 50.0).roundToInt() * 50
+    }
+}

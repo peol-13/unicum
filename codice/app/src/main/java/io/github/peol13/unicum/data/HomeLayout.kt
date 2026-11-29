@@ -16,7 +16,8 @@ enum class HomeCard(private val labelIt: String, private val descriptionIt: Stri
     RECUPERO_ATTIVITA(tk("Recupero e attività"), tk("HRV e attività affiancati")),
     PASTI(tk("Pasti"), tk("Calorie di colazione, pranzo e cena")),
     ALLENAMENTI(tk("Allenamenti"), tk("Gli allenamenti del giorno")),
-    PESO(tk("Peso e composizione"), tk("Ultima misura e tendenza"));
+    PESO(tk("Peso e composizione"), tk("Ultima misura e tendenza")),
+    ACQUA_CAFFEINA(tk("Acqua e caffeina"), tk("Acqua bevuta, caffeina in corpo e sonno"));
 
     val label: String get() = tr(labelIt)
     val description: String get() = tr(descriptionIt)
@@ -30,15 +31,16 @@ object HomeLayout {
 
     fun default(mode: DashboardMode): List<HomeCard> = when (mode) {
         DashboardMode.NUTRIZIONE -> listOf(
-            HomeCard.BANNER, HomeCard.CALORIE, HomeCard.ATTIVITA_SONNO, HomeCard.PASTI, HomeCard.PESO
+            HomeCard.BANNER, HomeCard.CALORIE, HomeCard.ATTIVITA_SONNO, HomeCard.PASTI, HomeCard.ACQUA_CAFFEINA,
+            HomeCard.PESO
         )
         DashboardMode.ATTIVITA -> listOf(
             HomeCard.BANNER, HomeCard.ATTIVITA, HomeCard.RECUPERO_SONNO, HomeCard.CALORIE_COMPATTA,
-            HomeCard.ALLENAMENTI, HomeCard.PESO
+            HomeCard.ALLENAMENTI, HomeCard.ACQUA_CAFFEINA, HomeCard.PESO
         )
         DashboardMode.RECUPERO -> listOf(
             HomeCard.BANNER, HomeCard.SONNO, HomeCard.RECUPERO_ATTIVITA, HomeCard.CALORIE_COMPATTA,
-            HomeCard.PASTI, HomeCard.PESO
+            HomeCard.PASTI, HomeCard.ACQUA_CAFFEINA, HomeCard.PESO
         )
     }
 
@@ -55,6 +57,17 @@ object HomeLayout {
     fun move(cards: List<HomeCard>, from: Int, to: Int): List<HomeCard> {
         if (from !in cards.indices || to !in cards.indices || from == to) return cards
         return cards.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
+    /**
+     * Aggiunge una card nuova a una Home già personalizzata: dopo i Pasti o gli Allenamenti, altrimenti dopo le
+     * Calorie, altrimenti in fondo. Se c'è già non cambia niente.
+     */
+    fun withNewCard(cards: List<HomeCard>, card: HomeCard): List<HomeCard> {
+        if (card in cards) return cards
+        val after = listOf(HomeCard.PASTI, HomeCard.ALLENAMENTI, HomeCard.CALORIE, HomeCard.CALORIE_COMPATTA)
+            .map { cards.indexOf(it) }.firstOrNull { it >= 0 }
+        return cards.toMutableList().apply { add(if (after == null) size else after + 1, card) }
     }
 
     /** Le card che non sono nella Home, nell'ordine dell'elenco. */

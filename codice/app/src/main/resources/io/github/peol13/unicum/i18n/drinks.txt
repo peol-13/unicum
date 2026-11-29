@@ -1,0 +1,672 @@
+# Traduzioni di UNICUM (vedi common.txt per il formato).
+
+# Acqua e caffeina: card della Home, pagina di dettaglio, tipi di bevanda e incroci
+
+it: Acqua e caffeina
+en: Water and caffeine
+es: Agua y cafeína
+fr: Eau et caféine
+de: Wasser und Koffein
+pt: Água e cafeína
+
+it: Acqua bevuta, caffeina in corpo e sonno
+en: Water you drank, caffeine in your body and sleep
+es: Agua bebida, cafeína en el cuerpo y sueño
+fr: Eau bue, caféine dans le corps et sommeil
+de: Getrunkenes Wasser, Koffein im Körper und Schlaf
+pt: Água bebida, cafeína no corpo e sono
+
+it: Acqua
+en: Water
+es: Agua
+fr: Eau
+de: Wasser
+pt: Água
+
+it: Caffeina
+en: Caffeine
+es: Cafeína
+fr: Caféine
+de: Koffein
+pt: Cafeína
+
+it: acqua
+en: water
+es: agua
+fr: eau
+de: Wasser
+pt: água
+
+it: caffeina
+en: caffeine
+es: cafeína
+fr: caféine
+de: Koffein
+pt: cafeína
+
+it: + bicchiere
+en: + glass
+es: + vaso
+fr: + verre
+de: + Glas
+pt: + copo
+
+it: + bottiglietta
+en: + bottle
+es: + botella
+fr: + bouteille
+de: + Flasche
+pt: + garrafa
+
+it: Altro…
+en: Other…
+es: Otro…
+fr: Autre…
+de: Andere…
+pt: Outro…
+
+it: A letto (%s) circa %d mg: sopra la soglia del sonno
+en: At bedtime (%s) about %d mg: above the sleep threshold
+es: Al acostarte (%s) unos %d mg: por encima del umbral del sueño
+fr: Au coucher (%s) environ %d mg : au-dessus du seuil du sommeil
+de: Beim Schlafengehen (%s) etwa %d mg: über der Schlafschwelle
+pt: Na hora de dormir (%s) cerca de %d mg: acima do limite do sono
+
+it: A letto (%s) circa %d mg: sotto la soglia del sonno
+en: At bedtime (%s) about %d mg: below the sleep threshold
+es: Al acostarte (%s) unos %d mg: por debajo del umbral del sueño
+fr: Au coucher (%s) environ %d mg : sous le seuil du sommeil
+de: Beim Schlafengehen (%s) etwa %d mg: unter der Schlafschwelle
+pt: Na hora de dormir (%s) cerca de %d mg: abaixo do limite do sono
+
+it: Caffeina in corpo
+en: Caffeine in your body
+es: Cafeína en el cuerpo
+fr: Caféine dans le corps
+de: Koffein im Körper
+pt: Cafeína no corpo
+
+it: adesso
+en: now
+es: ahora
+fr: maintenant
+de: jetzt
+pt: agora
+
+it: Alle %s circa %d mg: sopra la soglia del sonno (%d mg). Potrebbe accorciare il sonno profondo.
+en: At %s about %d mg: above the sleep threshold (%d mg). It may shorten your deep sleep.
+es: A las %s unos %d mg: por encima del umbral del sueño (%d mg). Podría acortar el sueño profundo.
+fr: À %s environ %d mg : au-dessus du seuil du sommeil (%d mg). Cela peut raccourcir le sommeil profond.
+de: Um %s etwa %d mg: über der Schlafschwelle (%d mg). Das kann den Tiefschlaf verkürzen.
+pt: Às %s cerca de %d mg: acima do limite do sono (%d mg). Pode encurtar o sono profundo.
+
+it: Alle %s circa %d mg: sotto la soglia del sonno (%d mg).
+en: At %s about %d mg: below the sleep threshold (%d mg).
+es: A las %s unos %d mg: por debajo del umbral del sueño (%d mg).
+fr: À %s environ %d mg : sous le seuil du sommeil (%d mg).
+de: Um %s etwa %d mg: unter der Schlafschwelle (%d mg).
+pt: Às %s cerca de %d mg: abaixo do limite do sono (%d mg).
+
+it: soglia del sonno
+en: sleep threshold
+es: umbral del sueño
+fr: seuil du sommeil
+de: Schlafschwelle
+pt: limite do sono
+
+it: a letto
+en: bedtime
+es: hora de dormir
+fr: coucher
+de: Schlafenszeit
+pt: hora de dormir
+
+it: Hai superato i %d mg consigliati in un giorno.
+en: You went over the %d mg recommended in a day.
+es: Has superado los %d mg recomendados al día.
+fr: Tu as dépassé les %d mg conseillés par jour.
+de: Du hast die empfohlenen %d mg pro Tag überschritten.
+pt: Você passou dos %d mg recomendados por dia.
+
+it: Per stare sotto la soglia del sonno, oggi meglio niente altra caffeina.
+en: To stay below the sleep threshold, better no more caffeine today.
+es: Para seguir por debajo del umbral del sueño, mejor no tomar más cafeína hoy.
+fr: Pour rester sous le seuil du sommeil, mieux vaut ne plus prendre de caféine aujourd'hui.
+de: Um unter der Schlafschwelle zu bleiben, heute besser kein Koffein mehr.
+pt: Para ficar abaixo do limite do sono, melhor não tomar mais cafeína hoje.
+
+it: Un altro espresso va ancora bene fino alle %s.
+en: Another espresso is still fine until %s.
+es: Otro expreso todavía está bien hasta las %s.
+fr: Un autre expresso, ça va encore jusqu'à %s.
+de: Ein weiterer Espresso ist noch bis %s in Ordnung.
+pt: Mais um expresso ainda está ok até as %s.
+
+it: Stima: la caffeina sale in circa un'ora e si dimezza in circa %d ore, ma da persona a persona va da 3 a 7.
+en: Estimate: caffeine rises within about an hour and halves in about %d hours, but from person to person it ranges from 3 to 7.
+es: Estimación: la cafeína sube en aproximadamente una hora y se reduce a la mitad en unas %d horas, aunque según la persona va de 3 a 7.
+fr: Estimation : la caféine monte en une heure environ et diminue de moitié en %d heures environ, mais selon les personnes cela va de 3 à 7.
+de: Schätzung: Koffein steigt in etwa einer Stunde an und halbiert sich in etwa %d Stunden, je nach Person aber in 3 bis 7.
+pt: Estimativa: a cafeína sobe em cerca de uma hora e cai pela metade em cerca de %d horas, mas de pessoa para pessoa vai de 3 a 7.
+
+it: L'ora di dormire è la media delle tue ultime notti.
+en: Bedtime is the average of your last nights.
+es: La hora de dormir es la media de tus últimas noches.
+fr: L'heure du coucher est la moyenne de tes dernières nuits.
+de: Die Schlafenszeit ist der Durchschnitt deiner letzten Nächte.
+pt: A hora de dormir é a média das suas últimas noites.
+
+it: Ora di dormire: 23:00, finché non ci sono notti registrate.
+en: Bedtime: 23:00, until some nights are recorded.
+es: Hora de dormir: 23:00, hasta que haya noches registradas.
+fr: Heure du coucher : 23:00, tant qu'aucune nuit n'est enregistrée.
+de: Schlafenszeit: 23:00, bis Nächte aufgezeichnet sind.
+pt: Hora de dormir: 23:00, até haver noites registradas.
+
+it: Tocca il grafico per leggere un orario
+en: Tap the chart to read a time
+es: Toca el gráfico para leer una hora
+fr: Touche le graphique pour lire une heure
+de: Tippe auf das Diagramm, um eine Uhrzeit abzulesen
+pt: Toque no gráfico para ler um horário
+
+it: Di cui %s registrati nei pasti.
+en: Of which %s logged in meals.
+es: De los cuales %s registrados en las comidas.
+fr: Dont %s enregistrés dans les repas.
+de: Davon %s in den Mahlzeiten erfasst.
+pt: Dos quais %s registrados nas refeições.
+
+it: Obiettivo scelto da te.
+en: Goal set by you.
+es: Objetivo elegido por ti.
+fr: Objectif choisi par toi.
+de: Von dir festgelegtes Ziel.
+pt: Meta escolhida por você.
+
+it: Obiettivo stimato: 2 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).
+en: Estimated goal: 2 L a day (EFSA, counting that a fifth of your water comes from food).
+es: Objetivo estimado: 2 L al día (EFSA, contando que una quinta parte del agua llega de la comida).
+fr: Objectif estimé : 2 L par jour (EFSA, sachant qu'un cinquième de l'eau vient de l'alimentation).
+de: Geschätztes Ziel: 2 L pro Tag (EFSA, wobei ein Fünftel des Wassers aus der Nahrung kommt).
+pt: Meta estimada: 2 L por dia (EFSA, contando que um quinto da água vem da comida).
+
+it: Obiettivo stimato: 1,6 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).
+en: Estimated goal: 1.6 L a day (EFSA, counting that a fifth of your water comes from food).
+es: Objetivo estimado: 1,6 L al día (EFSA, contando que una quinta parte del agua llega de la comida).
+fr: Objectif estimé : 1,6 L par jour (EFSA, sachant qu'un cinquième de l'eau vient de l'alimentation).
+de: Geschätztes Ziel: 1,6 L pro Tag (EFSA, wobei ein Fünftel des Wassers aus der Nahrung kommt).
+pt: Meta estimada: 1,6 L por dia (EFSA, contando que um quinto da água vem da comida).
+
+it: Più mezzo litro per ogni ora di allenamento: oggi %d min.
+en: Plus half a liter for every hour of training: today %d min.
+es: Más medio litro por cada hora de entrenamiento: hoy %d min.
+fr: Plus un demi-litre par heure d'entraînement : aujourd'hui %d min.
+de: Plus ein halber Liter pro Trainingsstunde: heute %d Min.
+pt: Mais meio litro por hora de treino: hoje %d min.
+
+it: Cambia obiettivo
+en: Change goal
+es: Cambiar objetivo
+fr: Changer l'objectif
+de: Ziel ändern
+pt: Mudar meta
+
+it: Obiettivo dell'acqua
+en: Water goal
+es: Objetivo de agua
+fr: Objectif d'eau
+de: Wasserziel
+pt: Meta de água
+
+it: Al giorno
+en: Per day
+es: Al día
+fr: Par jour
+de: Pro Tag
+pt: Por dia
+
+it: Usa la stima
+en: Use the estimate
+es: Usar la estimación
+fr: Utiliser l'estimation
+de: Schätzung verwenden
+pt: Usar a estimativa
+
+it: Bevande del giorno
+en: Drinks of the day
+es: Bebidas del día
+fr: Boissons du jour
+de: Getränke des Tages
+pt: Bebidas do dia
+
+it: Nessuna bevanda registrata: usa i pulsanti qui sopra o il +.
+en: No drinks logged: use the buttons above or the +.
+es: Ninguna bebida registrada: usa los botones de arriba o el +.
+fr: Aucune boisson enregistrée : utilise les boutons ci-dessus ou le +.
+de: Keine Getränke erfasst: nutze die Tasten oben oder das +.
+pt: Nenhuma bebida registrada: use os botões acima ou o +.
+
+it: Dai pasti: %s
+en: From meals: %s
+es: De las comidas: %s
+fr: Des repas : %s
+de: Aus den Mahlzeiten: %s
+pt: Das refeições: %s
+
+it: %s d'acqua
+en: %s of water
+es: %s de agua
+fr: %s d'eau
+de: %s Wasser
+pt: %s de água
+
+it: %d mg di caffeina
+en: %d mg of caffeine
+es: %d mg de cafeína
+fr: %d mg de caféine
+de: %d mg Koffein
+pt: %d mg de cafeína
+
+it: Andamento
+en: Trend
+es: Evolución
+fr: Évolution
+de: Verlauf
+pt: Evolução
+
+it: 7 giorni
+en: 7 days
+es: 7 días
+fr: 7 jours
+de: 7 Tage
+pt: 7 dias
+
+it: Acqua · media %s nei giorni registrati
+en: Water · average %s on logged days
+es: Agua · media %s en los días registrados
+fr: Eau · moyenne %s les jours enregistrés
+de: Wasser · Durchschnitt %s an erfassten Tagen
+pt: Água · média %s nos dias registrados
+
+it: Caffeina · media %d mg nei giorni registrati
+en: Caffeine · average %d mg on logged days
+es: Cafeína · media %d mg en los días registrados
+fr: Caféine · moyenne %d mg les jours enregistrés
+de: Koffein · Durchschnitt %d mg an erfassten Tagen
+pt: Cafeína · média %d mg nos dias registrados
+
+it: Cosa dicono i tuoi dati
+en: What your data says
+es: Qué dicen tus datos
+fr: Ce que disent tes données
+de: Was deine Daten sagen
+pt: O que seus dados dizem
+
+it: Sto confrontando i giorni…
+en: Comparing your days…
+es: Comparando los días…
+fr: Comparaison des jours…
+de: Tage werden verglichen…
+pt: Comparando os dias…
+
+it: Su %d casi contro %d.
+en: Based on %d cases versus %d.
+es: Sobre %d casos frente a %d.
+fr: Sur %d cas contre %d.
+de: Auf Basis von %d gegenüber %d Fällen.
+pt: Com base em %d casos contra %d.
+
+it: Contano solo i giorni con almeno una bevanda registrata. Sono confronti tra i tuoi giorni, non cause: più giorni registri, più sono affidabili.
+en: Only days with at least one logged drink count. These are comparisons between your days, not causes: the more days you log, the more reliable they are.
+es: Solo cuentan los días con al menos una bebida registrada. Son comparaciones entre tus días, no causas: cuantos más días registres, más fiables serán.
+fr: Seuls les jours avec au moins une boisson enregistrée comptent. Ce sont des comparaisons entre tes jours, pas des causes : plus tu enregistres de jours, plus elles sont fiables.
+de: Es zählen nur Tage mit mindestens einem erfassten Getränk. Das sind Vergleiche zwischen deinen Tagen, keine Ursachen: Je mehr Tage du erfasst, desto verlässlicher sind sie.
+pt: Só contam os dias com pelo menos uma bebida registrada. São comparações entre os seus dias, não causas: quanto mais dias você registrar, mais confiáveis elas ficam.
+
+it: Aggiungi una bevanda
+en: Add a drink
+es: Añadir una bebida
+fr: Ajouter une boisson
+de: Getränk hinzufügen
+pt: Adicionar uma bebida
+
+it: Orario della bevanda
+en: Drink time
+es: Hora de la bebida
+fr: Heure de la boisson
+de: Uhrzeit des Getränks
+pt: Horário da bebida
+
+it: Quantità
+en: Amount
+es: Cantidad
+fr: Quantité
+de: Menge
+pt: Quantidade
+
+it: Valore medio per questa quantità: puoi cambiarlo se conosci quello esatto.
+en: Average value for this amount: you can change it if you know the exact one.
+es: Valor medio para esta cantidad: puedes cambiarlo si conoces el exacto.
+fr: Valeur moyenne pour cette quantité : tu peux la modifier si tu connais la valeur exacte.
+de: Durchschnittswert für diese Menge: Du kannst ihn ändern, wenn du den genauen kennst.
+pt: Valor médio para esta quantidade: você pode mudar se souber o exato.
+
+it: «%s» aggiunto
+en: “%s” added
+es: «%s» añadido
+fr: « %s » ajouté
+de: „%s“ hinzugefügt
+pt: “%s” adicionado
+
+it: %d bevanda
+en: %d drink
+es: %d bebida
+fr: %d boisson
+de: %d Getränk
+pt: %d bebida
+
+it: %d bevande
+en: %d drinks
+es: %d bebidas
+fr: %d boissons
+de: %d Getränke
+pt: %d bebidas
+
+# Tipi di bevanda
+
+it: Bicchiere d'acqua
+en: Glass of water
+es: Vaso de agua
+fr: Verre d'eau
+de: Glas Wasser
+pt: Copo de água
+
+it: Bottiglietta d'acqua
+en: Bottle of water
+es: Botella de agua
+fr: Bouteille d'eau
+de: Flasche Wasser
+pt: Garrafa de água
+
+it: Espresso
+en: Espresso
+es: Expreso
+fr: Expresso
+de: Espresso
+pt: Expresso
+
+it: Caffè doppio
+en: Double espresso
+es: Café doble
+fr: Double expresso
+de: Doppelter Espresso
+pt: Café duplo
+
+it: Caffè moka
+en: Moka coffee
+es: Café de moka
+fr: Café moka
+de: Mokka aus der Kanne
+pt: Café de moka
+
+it: Caffè americano
+en: Americano
+es: Café americano
+fr: Café américain
+de: Americano
+pt: Café americano
+
+it: Cappuccino
+en: Cappuccino
+es: Capuchino
+fr: Cappuccino
+de: Cappuccino
+pt: Cappuccino
+
+it: Decaffeinato
+en: Decaf
+es: Descafeinado
+fr: Déca
+de: Entkoffeiniert
+pt: Descafeinado
+
+it: Tè nero
+en: Black tea
+es: Té negro
+fr: Thé noir
+de: Schwarztee
+pt: Chá preto
+
+it: Tè verde
+en: Green tea
+es: Té verde
+fr: Thé vert
+de: Grüner Tee
+pt: Chá verde
+
+it: Cola
+en: Cola
+es: Cola
+fr: Cola
+de: Cola
+pt: Refrigerante de cola
+
+it: Energy drink
+en: Energy drink
+es: Bebida energética
+fr: Boisson énergisante
+de: Energydrink
+pt: Energético
+
+it: Pre-allenamento
+en: Pre-workout
+es: Preentreno
+fr: Pré-entraînement
+de: Pre-Workout
+pt: Pré-treino
+
+it: Compressa di caffeina
+en: Caffeine tablet
+es: Pastilla de cafeína
+fr: Comprimé de caféine
+de: Koffeintablette
+pt: Comprimido de cafeína
+
+it: Altra bevanda
+en: Other drink
+es: Otra bebida
+fr: Autre boisson
+de: Anderes Getränk
+pt: Outra bebida
+
+# Incroci
+
+it: Caffeina e sonno
+en: Caffeine and sleep
+es: Cafeína y sueño
+fr: Caféine et sommeil
+de: Koffein und Schlaf
+pt: Cafeína e sono
+
+it: Servono almeno %d notti per gruppo con le bevande registrate il giorno prima: ora %d con più di %d mg a letto e %d con meno.
+en: At least %d nights per group are needed, with drinks logged the day before: now %d with more than %d mg at bedtime and %d with less.
+es: Se necesitan al menos %d noches por grupo con las bebidas registradas el día anterior: ahora %d con más de %d mg al acostarte y %d con menos.
+fr: Il faut au moins %d nuits par groupe avec les boissons enregistrées la veille : pour l'instant %d avec plus de %d mg au coucher et %d avec moins.
+de: Es braucht mindestens %d Nächte pro Gruppe mit am Vortag erfassten Getränken: bisher %d mit mehr als %d mg beim Schlafengehen und %d mit weniger.
+pt: São necessárias pelo menos %d noites por grupo com as bebidas registradas no dia anterior: agora %d com mais de %d mg na hora de dormir e %d com menos.
+
+it: di sonno profondo e REM
+en: of deep and REM sleep
+es: de sueño profundo y REM
+fr: de sommeil profond et paradoxal
+de: Tief- und REM-Schlaf
+pt: de sono profundo e REM
+
+it: Finora andare a letto con più di %d mg di caffeina in corpo non sembra cambiare il tuo sonno.
+en: So far, going to bed with more than %d mg of caffeine in your body doesn't seem to change your sleep.
+es: Por ahora, acostarte con más de %d mg de cafeína en el cuerpo no parece cambiar tu sueño.
+fr: Pour l'instant, te coucher avec plus de %d mg de caféine dans le corps ne semble pas changer ton sommeil.
+de: Bisher scheint es deinen Schlaf nicht zu verändern, mit mehr als %d mg Koffein im Körper ins Bett zu gehen.
+pt: Até agora, ir dormir com mais de %d mg de cafeína no corpo não parece mudar o seu sono.
+
+it: Nelle notti con più di %d mg di caffeina in corpo all'ora di dormire: %s.
+en: On nights with more than %d mg of caffeine in your body at bedtime: %s.
+es: En las noches con más de %d mg de cafeína en el cuerpo a la hora de dormir: %s.
+fr: Les nuits avec plus de %d mg de caféine dans le corps au coucher : %s.
+de: In Nächten mit mehr als %d mg Koffein im Körper zur Schlafenszeit: %s.
+pt: Nas noites com mais de %d mg de cafeína no corpo na hora de dormir: %s.
+
+it: Caffeina e corsa
+en: Caffeine and running
+es: Cafeína y carrera
+fr: Caféine et course
+de: Koffein und Laufen
+pt: Cafeína e corrida
+
+it: Servono almeno %d corse con caffeina in corpo e %d senza, nei giorni con le bevande registrate: ora %d e %d.
+en: At least %d runs with caffeine in your body and %d without are needed, on days with logged drinks: now %d and %d.
+es: Se necesitan al menos %d carreras con cafeína en el cuerpo y %d sin ella, en días con las bebidas registradas: ahora %d y %d.
+fr: Il faut au moins %d sorties avec de la caféine dans le corps et %d sans, les jours avec les boissons enregistrées : pour l'instant %d et %d.
+de: Es braucht mindestens %d Läufe mit Koffein im Körper und %d ohne, an Tagen mit erfassten Getränken: bisher %d und %d.
+pt: São necessárias pelo menos %d corridas com cafeína no corpo e %d sem, nos dias com bebidas registradas: agora %d e %d.
+
+it: il %d%% più veloce a parità di battito
+en: %d%% faster at the same heart rate
+es: un %d%% más rápido con el mismo pulso
+fr: %d%% plus vite à fréquence cardiaque égale
+de: %d%% schneller bei gleichem Puls
+pt: %d%% mais rápido com o mesmo batimento
+
+it: il %d%% più lento a parità di battito
+en: %d%% slower at the same heart rate
+es: un %d%% más lento con el mismo pulso
+fr: %d%% plus lentement à fréquence cardiaque égale
+de: %d%% langsamer bei gleichem Puls
+pt: %d%% mais lento com o mesmo batimento
+
+it: sforzo percepito più basso di %s
+en: perceived effort %s lower
+es: esfuerzo percibido %s más bajo
+fr: effort perçu plus bas de %s
+de: gefühlte Anstrengung %s niedriger
+pt: esforço percebido %s mais baixo
+
+it: sforzo percepito più alto di %s
+en: perceived effort %s higher
+es: esfuerzo percibido %s más alto
+fr: effort perçu plus élevé de %s
+de: gefühlte Anstrengung %s höher
+pt: esforço percebido %s mais alto
+
+it: Con caffeina in corpo (in media %d mg) le tue corse finora sono simili a quelle senza.
+en: With caffeine in your body (%d mg on average) your runs so far are similar to those without.
+es: Con cafeína en el cuerpo (de media %d mg) tus carreras hasta ahora son parecidas a las que haces sin ella.
+fr: Avec de la caféine dans le corps (%d mg en moyenne), tes sorties sont pour l'instant semblables à celles sans.
+de: Mit Koffein im Körper (im Schnitt %d mg) sind deine Läufe bisher ähnlich wie ohne.
+pt: Com cafeína no corpo (em média %d mg) suas corridas até agora são parecidas com as sem.
+
+it: Con caffeina in corpo (in media %d mg) hai corso %s.
+en: With caffeine in your body (%d mg on average) you ran %s.
+es: Con cafeína en el cuerpo (de media %d mg) has corrido %s.
+fr: Avec de la caféine dans le corps (%d mg en moyenne), tu as couru %s.
+de: Mit Koffein im Körper (im Schnitt %d mg) bist du so gelaufen: %s.
+pt: Com cafeína no corpo (em média %d mg) você correu %s.
+
+it: L'ultima caffeina era in media %d minuti prima della partenza.
+en: Your last caffeine was on average %d minutes before the start.
+es: La última cafeína fue de media %d minutos antes de salir.
+fr: Ta dernière caféine était en moyenne %d minutes avant le départ.
+de: Das letzte Koffein war im Schnitt %d Minuten vor dem Start.
+pt: A última cafeína foi em média %d minutos antes da largada.
+
+it: Il risultato migliore quando la prendevi %s prima.
+en: Best results when you had it %s before.
+es: El mejor resultado cuando la tomabas %s antes.
+fr: Meilleur résultat quand tu la prenais %s avant.
+de: Am besten, wenn du es %s vorher genommen hast.
+pt: O melhor resultado quando você tomava %s antes.
+
+it: meno di 30 minuti
+en: less than 30 minutes
+es: menos de 30 minutos
+fr: moins de 30 minutes
+de: weniger als 30 Minuten
+pt: menos de 30 minutos
+
+it: 30-60 minuti
+en: 30-60 minutes
+es: 30-60 minutos
+fr: 30 à 60 minutes
+de: 30-60 Minuten
+pt: 30-60 minutos
+
+it: 1-2 ore
+en: 1-2 hours
+es: 1-2 horas
+fr: 1 à 2 heures
+de: 1-2 Stunden
+pt: 1-2 horas
+
+it: più di 2 ore
+en: more than 2 hours
+es: más de 2 horas
+fr: plus de 2 heures
+de: mehr als 2 Stunden
+pt: mais de 2 horas
+
+it: Acqua e recupero
+en: Water and recovery
+es: Agua y recuperación
+fr: Eau et récupération
+de: Wasser und Erholung
+pt: Água e recuperação
+
+it: Servono almeno %d giorni in cui raggiungi l'obiettivo dell'acqua e %d in cui resti sotto, con la notte dopo registrata: ora %d e %d.
+en: At least %d days where you reach your water goal and %d where you stay below are needed, with the following night recorded: now %d and %d.
+es: Se necesitan al menos %d días en los que alcanzas el objetivo de agua y %d en los que te quedas por debajo, con la noche siguiente registrada: ahora %d y %d.
+fr: Il faut au moins %d jours où tu atteins ton objectif d'eau et %d où tu restes en dessous, avec la nuit suivante enregistrée : pour l'instant %d et %d.
+de: Es braucht mindestens %d Tage, an denen du dein Wasserziel erreichst, und %d, an denen du darunter bleibst, jeweils mit erfasster Nacht danach: bisher %d und %d.
+pt: São necessários pelo menos %d dias em que você atinge a meta de água e %d em que fica abaixo, com a noite seguinte registrada: agora %d e %d.
+
+it: Finora bere di più o di meno non sembra cambiare la notte dopo.
+en: So far, drinking more or less doesn't seem to change the following night.
+es: Por ahora, beber más o menos no parece cambiar la noche siguiente.
+fr: Pour l'instant, boire plus ou moins ne semble pas changer la nuit suivante.
+de: Bisher scheint mehr oder weniger Trinken die Nacht danach nicht zu verändern.
+pt: Até agora, beber mais ou menos não parece mudar a noite seguinte.
+
+it: Nella notte dopo i giorni in cui hai bevuto almeno l'obiettivo: %s.
+en: On the night after days when you drank at least your goal: %s.
+es: En la noche después de los días en que bebiste al menos el objetivo: %s.
+fr: La nuit après les jours où tu as bu au moins ton objectif : %s.
+de: In der Nacht nach Tagen, an denen du mindestens dein Ziel getrunken hast: %s.
+pt: Na noite depois dos dias em que você bebeu pelo menos a meta: %s.
+
+it: HRV più alta del %d%%
+en: HRV %d%% higher
+es: HRV un %d%% más alta
+fr: HRV plus élevée de %d%%
+de: HRV %d%% höher
+pt: HRV %d%% mais alta
+
+it: HRV più bassa del %d%%
+en: HRV %d%% lower
+es: HRV un %d%% más baja
+fr: HRV plus basse de %d%%
+de: HRV %d%% niedriger
+pt: HRV %d%% mais baixa
+
+it: %d minuti in più %s
+en: %d more minutes %s
+es: %d minutos más %s
+fr: %d minutes de plus %s
+de: %d Minuten mehr %s
+pt: %d minutos a mais %s
+
+it: %d minuti in meno %s
+en: %d fewer minutes %s
+es: %d minutos menos %s
+fr: %d minutes de moins %s
+de: %d Minuten weniger %s
+pt: %d minutos a menos %s

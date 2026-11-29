@@ -255,7 +255,7 @@ object UnicumRepository {
                 UserSettings.exportSettings().copy(customFoods = d.allCustomFoods().map { it.toFood() }),
                 System.currentTimeMillis(),
                 Shoes.data, loadWorkoutFeedback(context), localSessions(context), exportReminders(context),
-                RunGoalStore.load(context), LocalPlan.load(context), notion
+                RunGoalStore.load(context), LocalPlan.load(context), notion, d.allDrinks()
             )
         )
     }
@@ -265,7 +265,7 @@ object UnicumRepository {
         val d = dao(context)
         val feedback = BackupCodec.feedbackChanges(file.pending, localSessions(context), loadWorkoutFeedback(context))
         NotionPlan.init(context)
-        BackupCodec.plan(file, d.allMeals(), d.allActivities(), d.allFoods().map { it.id }.toSet(), feedback, NotionPlan.connected)
+        BackupCodec.plan(file, d.allMeals(), d.allActivities(), d.allFoods().map { it.id }.toSet(), feedback, NotionPlan.connected, d.allDrinks())
     }
 
     /** Le sessioni di Health Connect salvate, per abbinare sensazioni e scarpe di un backup. */
@@ -314,6 +314,7 @@ object UnicumRepository {
             if (plan.newMeals.isNotEmpty()) d.insertMeals(plan.newMeals.map { it.toEntity() })
             if (plan.newActivities.isNotEmpty()) d.insertActivities(plan.newActivities.map { it.toEntity() })
             if (plan.newFoods.isNotEmpty()) d.upsertFoods(plan.newFoods.map { it.toEntity() })
+            if (plan.newDrinks.isNotEmpty()) d.insertDrinks(plan.newDrinks.map { it.toEntity() })
         }
         file.settings?.let { withContext(Dispatchers.Main) { UserSettings.importSettings(it) } }
         // Le scarpe; le corse in cui sono state usate passano dall'abbinamento delle sessioni (qui sotto)

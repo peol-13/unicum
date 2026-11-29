@@ -160,6 +160,7 @@ private fun HomeCardContent(card: HomeCard, stats: DayStats, weekMinutes: List<I
         HomeCard.PASTI -> MealsCard(data.meals, onDetails = { onNavigate(Route.Detail(DetailTopic.PASTI)) })
         HomeCard.ALLENAMENTI -> WorkoutsCard(data.activities, onAll = { onNavigate(Route.Detail(DetailTopic.ATTIVITA)) })
         HomeCard.PESO -> BodyCompositionCard(onDetails = { onNavigate(Route.Detail(DetailTopic.PESO)) })
+        HomeCard.ACQUA_CAFFEINA -> DrinksHomeCard(onDetails = { onNavigate(Route.Detail(DetailTopic.ACQUA)) })
     }
 }
 
