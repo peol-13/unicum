@@ -825,7 +825,7 @@ internal fun OtherNutrientsCard() {
             when {
                 meals.isEmpty() -> tr("Nessun pasto registrato.")
                 withData == meals.size -> tr("Dato presente per tutti gli alimenti del giorno.")
-                else -> tr("Dato presente per %d alimenti su %d: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.", withData, meals.size)
+                else -> tr("Dato presente per %d su %d alimenti: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.", withData, meals.size)
                     
             },
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption, lineHeight = 17.sp
@@ -877,7 +877,7 @@ internal fun MicronutrientsCard() {
         Text(
             when {
                 withData == 0 -> tr("Nessun alimento del giorno ha questi valori: li hanno gli alimenti dell'app presi dalle tabelle CREA, alcuni prodotti con marca e i tuoi alimenti, se li inserisci.")
-                withData < meals.size -> tr("Valori presenti per %d alimenti su %d: i totali sono più bassi del vero, non indicano una carenza.", withData, meals.size)
+                withData < meals.size -> tr("Valori presenti per %d su %d alimenti: i totali sono più bassi del vero, non indicano una carenza.", withData, meals.size)
                 else -> tr("Valori presenti per tutti gli alimenti del giorno (dove un nutriente manca, la riga lo dice).")
             },
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption, lineHeight = 17.sp
@@ -899,7 +899,7 @@ private fun MicronutrientRow(n: Micronutrient, total: MicroTotal, reference: Flo
             Column(Modifier.weight(1f)) {
                 Text(tr(n.label), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium)
                 Text(
-                    if (total.known in 1 until total.items) tr("riferimento %s · dato per %d alimenti su %d", "${value(reference)} ${n.unit}", total.known, total.items)
+                    if (total.known in 1 until total.items) tr("riferimento %s · dato per %d su %d alimenti", "${value(reference)} ${n.unit}", total.known, total.items)
                     else tr("riferimento %s", "${value(reference)} ${n.unit}"),
                     color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
                 )

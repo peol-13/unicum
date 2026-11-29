@@ -515,10 +515,10 @@ fr: Donnée présente pour tous les aliments du jour.
 de: Wert für alle Lebensmittel des Tages vorhanden.
 pt: Dado presente para todos os alimentos do dia.
 
-it: Dato presente per %d alimenti su %d: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.
+it: Dato presente per %d su %d alimenti: lo hanno gli alimenti dell'app presi dalle tabelle CREA, i prodotti con marca che lo dichiarano e i tuoi alimenti, se lo inserisci.
 en: Data available for %d of %d foods: the app's foods taken from the CREA tables have it, as do branded products that declare it and your own foods, if you enter it.
 es: Dato disponible para %d de %d alimentos: lo tienen los alimentos de la app tomados de las tablas CREA, los productos de marca que lo declaran y tus alimentos, si lo escribes.
-fr: Donnée présente pour %d aliments sur %d : les aliments de l'app issus des tables CREA l'ont, ainsi que les produits de marque qui la déclarent et tes aliments, si tu la saisis.
+fr: Donnée présente pour %d sur %d aliments : les aliments de l'app issus des tables CREA l'ont, ainsi que les produits de marque qui la déclarent et tes aliments, si tu la saisis.
 de: Wert für %d von %d Lebensmitteln vorhanden: Die Lebensmittel der App aus den CREA-Tabellen haben ihn, ebenso Markenprodukte, die ihn angeben, und deine eigenen Lebensmittel, wenn du ihn einträgst.
 pt: Dado presente para %d de %d alimentos: os alimentos do app tirados das tabelas CREA têm, assim como os produtos de marca que o declaram e os seus alimentos, se você o informar.
 
@@ -1061,10 +1061,10 @@ fr: référence %s
 de: Referenz %s
 pt: referência %s
 
-it: riferimento %s · dato per %d alimenti su %d
+it: riferimento %s · dato per %d su %d alimenti
 en: reference %s · data for %d of %d foods
 es: referencia %s · dato para %d de %d alimentos
-fr: référence %s · donnée pour %d aliments sur %d
+fr: référence %s · donnée pour %d sur %d aliments
 de: Referenz %s · Wert für %d von %d Lebensmitteln
 pt: referência %s · dado para %d de %d alimentos
 
@@ -1075,10 +1075,10 @@ fr: Aucun aliment du jour n'a ces valeurs : les aliments de l'app issus des tabl
 de: Kein Lebensmittel des Tages hat diese Werte: Die Lebensmittel der App aus den CREA-Tabellen haben sie, ebenso manche Markenprodukte und deine eigenen Lebensmittel, wenn du sie einträgst.
 pt: Nenhum alimento do dia tem esses valores: os alimentos do app tirados das tabelas CREA têm, assim como alguns produtos de marca e os seus alimentos, se você os informar.
 
-it: Valori presenti per %d alimenti su %d: i totali sono più bassi del vero, non indicano una carenza.
+it: Valori presenti per %d su %d alimenti: i totali sono più bassi del vero, non indicano una carenza.
 en: Values available for %d of %d foods: the totals are lower than the real ones and don't indicate a deficiency.
 es: Valores disponibles para %d de %d alimentos: los totales son más bajos que los reales y no indican una carencia.
-fr: Valeurs présentes pour %d aliments sur %d : les totaux sont plus bas que la réalité et n'indiquent pas une carence.
+fr: Valeurs présentes pour %d sur %d aliments : les totaux sont plus bas que la réalité et n'indiquent pas une carence.
 de: Werte für %d von %d Lebensmitteln vorhanden: Die Summen sind niedriger als die echten und zeigen keinen Mangel an.
 pt: Valores presentes para %d de %d alimentos: os totais são mais baixos que os reais e não indicam uma carência.
 
