@@ -45,6 +45,9 @@ object PdfText {
             Outcome.Error(tr("Il PDF è protetto da password: toglila e riprova."))
         } catch (e: OutOfMemoryError) {
             Outcome.Error(tr("Il PDF è troppo grande da leggere sul telefono."))
+        } catch (e: StackOverflowError) {
+            // PdfBox legge alcuni PDF rovinati (riferimenti circolari) ricorsivamente: è un Error, non un'eccezione
+            Outcome.Error(tr("Il file non sembra un PDF leggibile (%s).", e.javaClass.simpleName))
         } catch (e: Exception) {
             Outcome.Error(tr("Il file non sembra un PDF leggibile (%s).", e.javaClass.simpleName))
         }
