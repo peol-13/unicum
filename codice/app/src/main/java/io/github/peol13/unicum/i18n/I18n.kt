@@ -126,7 +126,21 @@ object I18n {
 /** Testo tradotto nella lingua dell'app. Con argomenti è un formato di `String.format`. */
 fun tr(key: String): String = I18n.translate(key)
 
-fun tr(key: String, vararg args: Any?): String = String.format(I18n.locale, I18n.translate(key), *args)
+fun tr(key: String, vararg args: Any?): String = safeFormat(I18n.translate(key), args) {
+    // Traduzione con un segnaposto sbagliato: meglio il testo italiano che chiudere l'app
+    safeFormat(key, args) { key }
+}
+
+/**
+ * `String.format` che non chiude l'app per un segnaposto che non va con il suo argomento (es. %d con un numero con la
+ * virgola): nella build di debug (e nei test) l'errore resta, così si vede; per chi usa l'app c'è [fallback].
+ */
+private inline fun safeFormat(format: String, args: Array<out Any?>, fallback: () -> String): String = try {
+    String.format(I18n.locale, format, *args)
+} catch (e: java.util.IllegalFormatException) {
+    if (io.github.peol13.unicum.BuildConfig.DEBUG) throw e
+    fallback()
+}
 
 /**
  * Segna un testo da tradurre più tardi con [tr] (etichette degli enum, nomi salvati come i tipi di pasto):
@@ -144,4 +158,4 @@ fun trp(n: Int, one: String, other: String): String {
 fun lnum(v: Int): String = java.text.NumberFormat.getIntegerInstance(I18n.locale).format(v)
 
 /** Formatta un numero con la lingua dell'app (es. "%.1f"). */
-fun lfmt(format: String, vararg args: Any?): String = String.format(I18n.locale, format, *args)
+fun lfmt(format: String, vararg args: Any?): String = safeFormat(format, args) { args.joinToString(" ") }
