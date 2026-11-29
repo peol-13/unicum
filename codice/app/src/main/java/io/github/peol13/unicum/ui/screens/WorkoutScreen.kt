@@ -219,7 +219,7 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
             d.route.size >= 2 -> UnicumCard(padding = 8.dp) { RouteMap(d.route, selectedT) }
             d.routeStatus == RouteStatus.CONSENT -> EmptyState(
                 tr("Percorso da autorizzare"), tr("Health Connect chiede il permesso per mostrare il percorso GPS di questo allenamento."),
-                action = tr("Mostra percorso"), onAction = { routeLauncher.launch(d.externalId) }
+                action = tr("Mostra percorso"), onAction = { runCatching { routeLauncher.launch(d.externalId) } }
             )
             strength -> Unit
             else -> EmptyState(

@@ -192,7 +192,7 @@ internal fun LocalPlanPage() {
                 Text(tr("Lettura del PDF…"), color = UnicumDark.copy(alpha = .7f), style = UnicumType.Detail)
             }
         } else {
-            UnicumButton(tr("Importa da PDF"), onClick = { picker.launch(arrayOf("application/pdf")) })
+            UnicumButton(tr("Importa da PDF"), onClick = { runCatching { picker.launch(arrayOf("application/pdf")) } })
         }
         error?.let {
             Spacer(Modifier.height(8.dp))

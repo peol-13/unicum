@@ -534,7 +534,8 @@ internal fun HealthConnectCard() {
                     Text(tr("Non ancora collegato."), color = UnicumDark, style = UnicumType.Detail)
                     Spacer(Modifier.height(10.dp))
                     UnicumButton(tr("Collega Health Connect"), onClick = {
-                        permissionLauncher.launch(s.wanted)
+                        // Health Connect può essere stato disinstallato nel frattempo: niente crash
+                        runCatching { permissionLauncher.launch(s.wanted) }
                     })
                 } else {
                     val busy = UnicumAppState.syncing || NotionPlan.syncing
@@ -574,7 +575,7 @@ internal fun HealthConnectCard() {
                     )
                     if (!s.allGranted) {
                         TextButton(
-                            onClick = { permissionLauncher.launch(s.wanted) },
+                            onClick = { runCatching { permissionLauncher.launch(s.wanted) } },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(tr("Concedi i permessi mancanti"), color = UnicumPrimary) }
                     }

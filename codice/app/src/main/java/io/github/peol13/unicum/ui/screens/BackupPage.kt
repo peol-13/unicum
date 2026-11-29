@@ -156,7 +156,7 @@ fun BackupPage() {
         Spacer(Modifier.height(12.dp))
         UnicumButton(
             tr("Esporta i dati"), enabled = !busy,
-            onClick = { exportLauncher.launch(BackupCodec.nameFor(UnicumRepository.today())) }
+            onClick = { runCatching { exportLauncher.launch(BackupCodec.nameFor(UnicumRepository.today())) }.onFailure { message = NO_FILE_PICKER } }
         )
     }
     Spacer(Modifier.height(14.dp))
@@ -171,7 +171,7 @@ fun BackupPage() {
         Spacer(Modifier.height(12.dp))
         UnicumButton(
             tr("Scegli il file"), enabled = !busy,
-            onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*")) }
+            onClick = { runCatching { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*")) }.onFailure { message = NO_FILE_PICKER } }
         )
     }
     message?.let {
@@ -252,7 +252,7 @@ private fun AutoBackupCard(onMessage: (String) -> Unit) {
                 color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
             )
             Spacer(Modifier.height(12.dp))
-            UnicumButton(tr("Scegli dove salvarlo"), enabled = !busy, onClick = { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) })
+            UnicumButton(tr("Scegli dove salvarlo"), enabled = !busy, onClick = { runCatching { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) }.onFailure { onMessage(NO_FILE_PICKER) } })
         } else {
             Text(tr("Salvato in: %s", place ?: "—"), color = UnicumDark, style = UnicumType.Detail)
             val last = if (state.lastSuccessMillis > 0)
@@ -303,7 +303,7 @@ private fun AutoBackupCard(onMessage: (String) -> Unit) {
             }
             UnicumButton(if (busy) tr("Salvo...") else tr("Salva ora"), enabled = !busy, onClick = { runNow(overrideHold = false) })
             Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) }, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = { runCatching { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) }.onFailure { onMessage(NO_FILE_PICKER) } }, modifier = Modifier.weight(1f)) {
                     Text(tr("Cambia posto"), color = UnicumPrimary)
                 }
                 TextButton(onClick = { AutoBackup.disable(context) }, modifier = Modifier.weight(1f)) {
@@ -394,3 +394,6 @@ private fun ImportConfirmDialog(p: PendingImport, onCancel: () -> Unit, onConfir
         }
     }
 }
+
+/** Il selettore dei file di Android manca (telefoni senza l'app File o con i documenti disattivati). */
+private val NO_FILE_PICKER: String get() = tr("Su questo telefono non c'è un'app per scegliere dove salvare o aprire i file.")

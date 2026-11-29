@@ -9,6 +9,13 @@ fr: Impossible d'enregistrer le fichier.
 de: Die Datei konnte nicht gespeichert werden.
 pt: Não consegui salvar o arquivo.
 
+it: Su questo telefono non c'è un'app per scegliere dove salvare o aprire i file.
+en: This phone has no app to choose where to save or open files.
+es: En este teléfono no hay una app para elegir dónde guardar o abrir archivos.
+fr: Ce téléphone n'a pas d'app pour choisir où enregistrer ou ouvrir les fichiers.
+de: Auf diesem Handy gibt es keine App, um auszuwählen, wo Dateien gespeichert oder geöffnet werden.
+pt: Este celular não tem um app para escolher onde salvar ou abrir arquivos.
+
 it: Backup salvato, con il token di Notion: non condividere il file e tienilo in un posto sicuro.
 en: Backup saved, with the Notion token: don't share the file and keep it somewhere safe.
 es: Copia guardada, con el token de Notion: no compartas el archivo y guárdalo en un lugar seguro.
