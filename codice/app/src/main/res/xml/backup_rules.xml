@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
    Backup automatico di Google (Android 11 e precedenti): database Room (con i file -wal/-shm, perché Room usa il WAL)
-   e le preferenze dell'app: profilo, scarpe, promemoria, corse in attesa di un backup importato.
+   e le preferenze dell'app: profilo, scarpe, promemoria, corse in attesa di un backup importato, programma
+   di allenamento tenuto nell'app. Quello che vale solo per il telefono di prima lo toglie RestoreGuard.
    Non c'è notion.xml: contiene il token di Notion, da reinserire (la lista del programma si rilegge da sola).
    Non c'è autobackup.xml: il permesso sul file scelto non passa a un altro telefono.
 -->
@@ -13,4 +14,5 @@
     <include domain="sharedpref" path="run_goals.xml" />
     <include domain="sharedpref" path="unicum_reminders.xml" />
     <include domain="sharedpref" path="backup_pending.xml" />
+        <include domain="sharedpref" path="local_plan.xml" />
 </full-backup-content>

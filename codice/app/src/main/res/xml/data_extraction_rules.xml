@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
    Android 12+: cosa entra nel backup cloud di Google e nel trasferimento da telefono a telefono.
-   Database Room e preferenze dell'app (profilo, obiettivi, scarpe, promemoria, alimenti personali).
+   Database Room e preferenze dell'app (profilo, obiettivi, scarpe, promemoria, alimenti personali, programma
+   di allenamento tenuto nell'app). Quello che vale solo per il telefono di prima lo toglie RestoreGuard.
    Il token di Notion (notion.xml) passa solo nel trasferimento diretto tra telefoni, non nel cloud.
 -->
 <data-extraction-rules>
@@ -13,6 +14,7 @@
         <include domain="sharedpref" path="run_goals.xml" />
         <include domain="sharedpref" path="unicum_reminders.xml" />
         <include domain="sharedpref" path="backup_pending.xml" />
+        <include domain="sharedpref" path="local_plan.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
@@ -22,6 +24,7 @@
         <include domain="sharedpref" path="run_goals.xml" />
         <include domain="sharedpref" path="unicum_reminders.xml" />
         <include domain="sharedpref" path="backup_pending.xml" />
+        <include domain="sharedpref" path="local_plan.xml" />
         <include domain="sharedpref" path="notion.xml" />
     </device-transfer>
 </data-extraction-rules>
