@@ -310,7 +310,7 @@ object UserSettings {
             homeLayout?.let { if (HomeCard.ACQUA_CAFFEINA !in it) saveHomeLayout(HomeLayout.withNewCard(it, HomeCard.ACQUA_CAFFEINA)) }
             prefs.edit().putBoolean("home_card_drinks_added", true).apply()
         }
-        waterGoalManual = prefs.getInt("water_goal_ml", 0).takeIf { it > 0 }
+        waterMinManual = prefs.getInt("water_min_ml", 0).takeIf { it > 0 }
         hrvFromManual = prefs.getString("hrv_from_manual", null)?.let(::parseIsoDate)
         hrvFromAuto = prefs.getString("hrv_from_auto", null)?.let(::parseIsoDate)
         HrvData.reliableFrom = hrvReliableFrom
@@ -342,17 +342,20 @@ object UserSettings {
         prefs.edit().putString("hrv_from_auto", date?.toString()).apply()
     }
 
-    /** Obiettivo dell'acqua scritto a mano (ml); null = stimato da [Hydration.goalMl]. */
-    var waterGoalManual by mutableStateOf<Int?>(null)
+    /** Minimo dell'acqua scelto a mano (ml); null = 2 litri. Negli allenamenti l'obiettivo sale da qui. */
+    var waterMinManual by mutableStateOf<Int?>(null)
         private set
 
-    /** L'obiettivo dell'acqua di un giorno con [workoutMinutes] di allenamento: quello a mano o la stima. */
-    fun waterGoalMl(workoutMinutes: Int): Int = waterGoalManual ?: Hydration.goalMl(isMale, workoutMinutes)
+    /** Il minimo dell'acqua che vale (a mano o 2 litri). */
+    val waterMinMl: Int get() = waterMinManual ?: Hydration.DEFAULT_MIN_ML
 
-    /** [ml] null = torna alla stima. */
-    fun chooseWaterGoal(ml: Int?) {
-        waterGoalManual = ml?.takeIf { it > 0 }
-        prefs.edit().putInt("water_goal_ml", waterGoalManual ?: 0).apply()
+    /** L'obiettivo dell'acqua di un giorno con [workoutKcal] di allenamenti: il minimo più l'aggiunta per lo sforzo. */
+    fun waterGoalMl(workoutKcal: Int): Int = Hydration.goalMl(waterMinManual, workoutKcal)
+
+    /** [ml] null = torna a 2 litri. */
+    fun chooseWaterMin(ml: Int?) {
+        waterMinManual = ml?.takeIf { it > 0 }
+        prefs.edit().putInt("water_min_ml", waterMinManual ?: 0).apply()
     }
 
     /** Salva l'ordine delle card della Home; null = torna a quello della modalità. */
@@ -532,7 +535,7 @@ object UserSettings {
         themeMode = themeMode.name, dashboardMode = dashboardMode.name, homeLayout = homeLayout?.let { HomeLayout.encode(it) },
         customFoods = customFoods, recentFoods = recentFoodNames, savedMeals = savedMeals,
         hrvFrom = hrvFromManual?.toString(), completeDays = completeDays.sorted(), unitSystem = unitSystem.name,
-        waterGoalMl = waterGoalManual
+        waterMinMl = waterMinManual
     )
 
     /** Ripristina profilo e preferenze dal backup; alimenti personali e recenti si uniscono a quelli presenti. */
@@ -550,7 +553,7 @@ object UserSettings {
         HomeLayout.decode(s.homeLayout)?.let { saveHomeLayout(it) }
         s.hrvFrom?.let(::parseIsoDate)?.let { chooseHrvFrom(it) }
         s.unitSystem?.let { runCatching { UnitSystem.valueOf(it) }.getOrNull() }?.let { chooseUnitSystem(it) }
-        s.waterGoalMl?.let { chooseWaterGoal(it) }
+        s.waterMinMl?.let { chooseWaterMin(it) }
         if (s.onboarded) completeOnboarding()
         val mergedFoods = BackupCodec.mergeCustomFoods(customFoods, s.customFoods)
         persistCustomFoods(mergedFoods.filter { f -> customFoods.none { it.name.equals(f.name, true) } })

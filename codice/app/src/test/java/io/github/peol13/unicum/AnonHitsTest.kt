@@ -55,8 +55,8 @@ class AnonHitsTest {
         )
         assertEquals(listOf("2026-11-26"), b.sentDays)
         assertEquals(listOf("2026-11-25"), b.sentScreenDays)
-        // Oggi con l'ora vera, i giorni passati a mezzogiorno UTC
-        assertEquals(now, b.hits.first().createdAt)
+        // Oggi senza ora (la mette GoatCounter), i giorni passati a mezzogiorno UTC
+        assertEquals(null, b.hits.first().createdAt)
         assertEquals(Instant.parse("2026-11-25T12:00:00Z"), b.hits.last().createdAt)
     }
 
@@ -86,8 +86,8 @@ class AnonHitsTest {
         val json = Json.parseToJsonElement(AnonHits.body(b.hits)).jsonObject
         assertFalse("no_sessions" in json.keys)
         val hits = json["hits"]!!.jsonArray.map { it.jsonObject }
-        assertEquals(setOf("path", "title", "created_at", "session"), hits.first().keys)
-        assertEquals("2026-11-26T08:15:30Z", hits.first()["created_at"]!!.jsonPrimitive.content)
+        // Oggi senza created_at: un telefono con l'orologio avanti non fa rifiutare il conteggio
+        assertEquals(setOf("path", "title", "session"), hits.first().keys)
         // Una sessione diversa per ogni conteggio: nessuna lega due voci tra loro
         assertEquals(hits.size, hits.map { it["session"]!!.jsonPrimitive.content }.toSet().size)
         // E cambia a ogni invio
@@ -100,5 +100,40 @@ class AnonHitsTest {
         val b = AnonHits.build("2026-11-26", null, today, info.copy(version = "1.2.0 beta/2", language = "", features = emptyList()), now)
         assertTrue(b.hits.any { it.path == "/versione/1.2.0-beta-2" })
         assertTrue(b.hits.any { it.path == "/lingua/sistema" })
+    }
+
+    @Test
+    fun pastDaysKeepTheirDateInTheBody() {
+        val b = AnonHits.build("2026-11-25,2026-11-26", null, today, info, now)
+        val hits = Json.parseToJsonElement(AnonHits.body(b.hits)).jsonObject["hits"]!!.jsonArray.map { it.jsonObject }
+        assertEquals("2026-11-25T12:00:00Z", hits.first()["created_at"]!!.jsonPrimitive.content)
+        assertFalse("created_at" in hits.last().keys)
+    }
+
+    @Test
+    fun aRequestNeverGoesOverTheLimitAndTheRestWaits() {
+        val days = (0L..6L).map { today.minusDays(it).toString() }.sorted().joinToString(",")
+        var screens: String? = null
+        for (d in 1L..6L) for (n in 1..12) screens = AnonHits.addScreen(screens, today.minusDays(d), "S$n")
+        // 7 giorni x 9 voci = 63, più 6 giorni x 12 schermate = 72: non stanno in 100
+        val first = AnonHits.build(days, screens, today, info, now, maxHits = 100)
+        assertTrue(first.hits.size <= 100)
+        assertEquals(7, first.sentDays.size)
+        assertEquals(3, first.sentScreenDays.size)
+        // Tolto quello inviato, la richiesta dopo porta il resto
+        val second = AnonHits.build(
+            AnonHits.without(days, first.sentDays), AnonHits.screensWithout(screens, first.sentScreenDays),
+            today, info, now, maxHits = 100,
+        )
+        assertEquals(emptyList<String>(), second.sentDays)
+        assertEquals(3, second.sentScreenDays.size)
+        assertEquals(36, second.hits.size)
+    }
+
+    @Test
+    fun aBlockBiggerThanTheLimitStillGoesAlone() {
+        val b = AnonHits.build("2026-11-26", null, today, info, now, maxHits = 3)
+        assertEquals(listOf("2026-11-26"), b.sentDays)
+        assertEquals(9, b.hits.size)
     }
 }

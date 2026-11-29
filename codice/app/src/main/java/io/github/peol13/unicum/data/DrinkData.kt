@@ -78,8 +78,8 @@ object DrinkData {
         val from = end.minusDays(days - 1L)
         val drinks = d.drinksBetween(from.toString(), end.toString()).groupBy { it.date }
         val meals = d.mealsBetween(from.toString(), end.toString()).first().groupBy { it.date }
-        val minutes = d.activitiesBetween(from.toString(), end.toString()).first().groupBy { it.date }
-            .mapValues { (_, a) -> a.sumOf { it.durationMinutes } }
+        val kcal = d.activitiesBetween(from.toString(), end.toString()).first().groupBy { it.date }
+            .mapValues { (_, a) -> a.sumOf { it.kcal } }
         (0 until days).map { i ->
             val day = from.plusDays(i.toLong())
             val key = day.toString()
@@ -89,7 +89,7 @@ object DrinkData {
                 date = day,
                 waterMl = dr.sumOf { if (DrinkKinds.isWater(it.kind)) it.ml else 0 } + ml.sumOf { MealDrinks.waterMl(it.foodName, it.grams.roundToInt()) },
                 caffeineMg = (dr.sumOf { it.caffeineMg.toDouble() } + mealDoses(ml).sumOf { it.mg }).roundToInt(),
-                goalMl = UserSettings.waterGoalMl(minutes[key] ?: 0),
+                goalMl = UserSettings.waterGoalMl(kcal[key] ?: 0),
                 tracked = dr.isNotEmpty()
             )
         }

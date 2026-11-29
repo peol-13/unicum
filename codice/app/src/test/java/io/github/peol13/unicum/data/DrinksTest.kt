@@ -89,11 +89,21 @@ class DrinksTest {
 
     @Test
     fun `obiettivo dell'acqua`() {
-        assertEquals(2000, Hydration.goalMl(isMale = true, workoutMinutes = 0))
-        assertEquals(1600, Hydration.goalMl(isMale = false, workoutMinutes = 0))
-        assertEquals(2500, Hydration.goalMl(isMale = true, workoutMinutes = 60))
-        assertEquals(2400, Hydration.goalMl(isMale = true, workoutMinutes = 45))
-        assertEquals(2000, Hydration.goalMl(isMale = true, workoutMinutes = -5))
+        // Minimo di 2 litri, che sale con lo sforzo: circa 1 ml di sudore per kcal, reintegrato al 125%
+        assertEquals(2000, Hydration.goalMl(null, workoutKcal = 0))
+        assertEquals(2750, Hydration.goalMl(null, workoutKcal = 600))   // corsa di un'ora
+        assertEquals(2200, Hydration.goalMl(null, workoutKcal = 150))   // camminata
+        assertEquals(2000, Hydration.goalMl(null, workoutKcal = -5))
+        // Un minimo scelto a mano sale anche lui con l'allenamento
+        assertEquals(2500, Hydration.goalMl(2500, workoutKcal = 0))
+        assertEquals(3250, Hydration.goalMl(2500, workoutKcal = 600))
+        // Dopo l'allenamento: stesso conto, al massimo 3 litri per seduta e 4 al giorno
+        assertEquals(750, Hydration.afterWorkoutMl(600.0))
+        assertEquals(3000, Hydration.afterWorkoutMl(5000.0))
+        assertEquals(4000, Hydration.extraMl(5000))
+        // Senza calorie dalla fonte: stima da durata e peso (8 MET)
+        assertEquals(560.0, Hydration.workoutKcal(null, 60.0, 70), 0.01)
+        assertEquals(420.0, Hydration.workoutKcal(420.0, 60.0, 70), 0.01)
     }
 
     @Test

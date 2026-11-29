@@ -82,8 +82,9 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Statistiche anonime (solo se l'utente ha detto sì): riepilogo dei giorni passati, max una volta al giorno
                 launch { UsageStats.sendIfDue(usageFeatures()) }
-                // Conteggio anonimo delle aperture (per tutti, senza codice; spento solo sui dispositivi di sviluppo): max una volta al giorno
-                launch { io.github.peol13.unicum.data.AnonCount.sendIfDue(usageFeatures()) }
+                // Conteggio anonimo delle aperture (per tutti, senza codice; spento solo sui dispositivi di sviluppo):
+                // il giorno si segna subito, l'invio (max una volta al giorno) continua anche se l'app si chiude
+                io.github.peol13.unicum.data.AnonCount.opened(usageFeatures())
                 // Nuova versione su GitHub? Max una volta al giorno; il banner compare nella Home
                 launch { io.github.peol13.unicum.data.UpdateCheck.checkIfDue() }
                 // Giorni d'uso per la card "Come ti trovi?" (una volta al giorno)

@@ -5,7 +5,13 @@ import android.content.SharedPreferences
 import android.os.Build
 import io.github.peol13.unicum.BuildConfig
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -37,12 +43,25 @@ import java.util.UUID
  * - Le build di debug (telefono di chi sviluppa) e gli emulatori non inviano niente ([DevDevice]), salvo
  *   [BuildConfig.ANON_COUNT_DEBUG] per le prove.
  * - Senza indirizzo o chiave (chi compila il codice per sé) il conteggio è spento.
+ *
+ * Perché ogni apertura arrivi davvero (29/11/2026): il giorno si segna subito, all'apertura, senza aspettare la rete;
+ * l'invio gira fuori dalla schermata (un'occhiata di due secondi non lo annulla), e se non riesce lo riprova il
+ * lavoro in background ([BackgroundSync]) con le informazioni salvate all'apertura. L'ora di oggi la mette
+ * GoatCounter: con quella del telefono un orologio avanti di pochi secondi faceva rifiutare il conteggio ("nel futuro").
  */
 object AnonCount {
     private const val PREFS = "anon_count"
     private const val K_OPEN_DAYS = "open_days"
     private const val K_SCREENS = "screens"
     private const val K_LAST_SENT = "last_sent"
+    private const val K_FEATURES = "features"
+    private const val K_LANGUAGE = "language"
+    /** Invii per volta al massimo: oltre, il resto parte il giorno dopo. */
+    private const val MAX_REQUESTS = 5
+
+    /** L'invio non dipende dalla schermata: se l'app si chiude subito, finisce lo stesso. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val sending = Mutex()
 
     private lateinit var prefs: SharedPreferences
     private var installDay: LocalDate? = null
@@ -68,36 +87,58 @@ object AnonCount {
     }
 
     /**
-     * Alla prima apertura del giorno: segna oggi tra i giorni d'uso e invia quello che manca
-     * (i giorni d'uso non ancora inviati, oggi compreso, e le schermate dei giorni passati).
-     * Se l'invio non riesce resta tutto e si riprova alla prossima apertura.
+     * L'app è stata aperta: segna oggi tra i giorni d'uso (subito, senza rete) con le informazioni da inviare,
+     * poi prova a inviare quello che manca, fuori dalla schermata.
      */
-    suspend fun sendIfDue(features: List<String>, today: LocalDate = LocalDate.now()) {
+    fun opened(features: List<String>, today: LocalDate = LocalDate.now()) {
         if (!active) return
-        val openDays = UsageCounts.addDay(prefs.getString(K_OPEN_DAYS, null), today)
-        prefs.edit().putString(K_OPEN_DAYS, openDays).apply()
-        if (prefs.getString(K_LAST_SENT, null) == today.toString()) return
-        val batch = AnonHits.build(
-            openDays = openDays,
-            screens = prefs.getString(K_SCREENS, null),
-            today = today,
-            info = AnonHits.Info(
+        prefs.edit()
+            .putString(K_OPEN_DAYS, UsageCounts.addDay(prefs.getString(K_OPEN_DAYS, null), today))
+            .putString(K_FEATURES, features.distinct().joinToString(","))
+            .putString(K_LANGUAGE, io.github.peol13.unicum.i18n.I18n.language.code)
+            .apply()
+        scope.launch { sendIfDue(today) }
+    }
+
+    /**
+     * Invia i giorni d'uso non ancora inviati (oggi compreso) e le schermate dei giorni passati, al massimo una volta
+     * al giorno. Lo chiama [opened] e, ad app chiusa, [BackgroundSync] (che non segna nessun giorno: manda solo
+     * quelli già segnati da un'apertura vera). Se l'invio non riesce resta tutto e si riprova.
+     */
+    suspend fun sendIfDue(today: LocalDate = LocalDate.now()) {
+        if (!active) return
+        sending.withLock {
+            if (prefs.getString(K_LAST_SENT, null) == today.toString()) return
+            val info = AnonHits.Info(
                 version = BuildConfig.VERSION_NAME,
                 androidSdk = Build.VERSION.SDK_INT,
-                language = io.github.peol13.unicum.i18n.I18n.language.code,
-                features = features,
+                language = prefs.getString(K_LANGUAGE, null).orEmpty(),
+                features = prefs.getString(K_FEATURES, null)?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
                 installDay = installDay,
-            ),
-            now = Instant.now(),
-        )
-        if (batch.hits.isEmpty()) return
-        if (post(AnonHits.body(batch.hits))) {
-            // Si tolgono solo le cose inviate: un'apertura arrivata nel frattempo resta per il prossimo invio
-            prefs.edit()
-                .putString(K_OPEN_DAYS, AnonHits.without(prefs.getString(K_OPEN_DAYS, null), batch.sentDays))
-                .putString(K_SCREENS, AnonHits.screensWithout(prefs.getString(K_SCREENS, null), batch.sentScreenDays))
-                .putString(K_LAST_SENT, today.toString())
-                .apply()
+            )
+            var sentSomething = false
+            repeat(MAX_REQUESTS) {
+                val batch = AnonHits.build(
+                    openDays = prefs.getString(K_OPEN_DAYS, null),
+                    screens = prefs.getString(K_SCREENS, null),
+                    today = today,
+                    info = info,
+                    now = Instant.now(),
+                )
+                if (batch.hits.isEmpty()) {
+                    if (sentSomething) prefs.edit().putString(K_LAST_SENT, today.toString()).apply()
+                    return
+                }
+                if (!post(AnonHits.body(batch.hits))) return
+                sentSomething = true
+                // Si tolgono solo le cose inviate: un'apertura arrivata nel frattempo resta per il prossimo invio
+                prefs.edit()
+                    .putString(K_OPEN_DAYS, AnonHits.without(prefs.getString(K_OPEN_DAYS, null), batch.sentDays))
+                    .putString(K_SCREENS, AnonHits.screensWithout(prefs.getString(K_SCREENS, null), batch.sentScreenDays))
+                    .apply()
+                delay(400) // GoatCounter: al massimo 4 richieste al secondo
+            }
+            prefs.edit().putString(K_LAST_SENT, today.toString()).apply()
         }
     }
 
@@ -131,6 +172,8 @@ object AnonCount {
 object AnonHits {
     /** Al massimo tanti giorni arretrati per invio (un telefono rimasto a lungo senza rete non manda una valanga). */
     const val MAX_DAYS = 7
+    /** GoatCounter accetta al massimo 100 conteggi per richiesta: oltre, il resto va nella richiesta dopo. */
+    const val MAX_HITS = 100
 
     data class Info(
         val version: String,
@@ -140,7 +183,8 @@ object AnonHits {
         val installDay: LocalDate?,
     )
 
-    data class Hit(val path: String, val title: String, val createdAt: Instant)
+    /** [createdAt] null = adesso, con l'ora di GoatCounter (solo per oggi). */
+    data class Hit(val path: String, val title: String, val createdAt: Instant?)
 
     /** I conteggi e i giorni che contengono (da togliere dal telefono se l'invio riesce). */
     data class Batch(val hits: List<Hit>, val sentDays: List<String>, val sentScreenDays: List<String>)
@@ -178,37 +222,52 @@ object AnonHits {
     fun screensWithout(text: String?, sentDays: List<String>): String =
         text?.split(";")?.filter { it.isNotBlank() && it.substringBefore("|") !in sentDays }?.joinToString(";").orEmpty()
 
-    /** Mezzogiorno UTC di un giorno passato; per oggi l'ora vera. */
-    private fun at(day: LocalDate, today: LocalDate, now: Instant): Instant =
-        if (day == today) now else day.atTime(12, 0).toInstant(ZoneOffset.UTC)
+    /**
+     * Mezzogiorno UTC di un giorno passato; per oggi niente, così l'ora la mette GoatCounter: GoatCounter rifiuta
+     * i conteggi "nel futuro", e un telefono con l'orologio avanti anche di pochi secondi non sarebbe mai contato.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun at(day: LocalDate, today: LocalDate, now: Instant): Instant? =
+        if (day == today) null else day.atTime(12, 0).toInstant(ZoneOffset.UTC)
 
-    fun build(openDays: String?, screens: String?, today: LocalDate, info: Info, now: Instant): Batch {
+    fun build(openDays: String?, screens: String?, today: LocalDate, info: Info, now: Instant, maxHits: Int = MAX_HITS): Batch {
         val days = openDays?.split(",")?.filter { it.length == 10 && it <= today.toString() }?.distinct()?.sorted()
             ?.takeLast(MAX_DAYS) ?: emptyList()
         val byDay = screensByDay(screens).filterKeys { it < today.toString() }
         val screenDays = byDay.keys.sorted().takeLast(MAX_DAYS)
         val hits = mutableListOf<Hit>()
+        val sentDays = mutableListOf<String>()
+        val sentScreenDays = mutableListOf<String>()
+        // Un giorno alla volta, tutto intero: se non ci sta più, resta per la richiesta dopo (il primo entra sempre)
+        fun fits(block: List<Hit>) = hits.isEmpty() || hits.size + block.size <= maxHits
         for (d in days) {
             val day = LocalDate.parse(d)
             val t = at(day, today, now)
-            hits += Hit("/aperta", "Aperta (installazioni attive)", t)
-            hits += Hit("/versione/" + clean(info.version), "Versione " + info.version, t)
-            hits += Hit("/anzianita/" + ageBand(info.installDay, day), "Anzianità dell'installazione", t)
-            hits += Hit("/lingua/" + clean(info.language.ifBlank { "sistema" }), "Lingua dell'app", t)
-            hits += Hit("/android/" + info.androidSdk, "Versione di Android (API)", t)
+            val block = mutableListOf<Hit>()
+            block += Hit("/aperta", "Aperta (installazioni attive)", t)
+            block += Hit("/versione/" + clean(info.version), "Versione " + info.version, t)
+            block += Hit("/anzianita/" + ageBand(info.installDay, day), "Anzianità dell'installazione", t)
+            block += Hit("/lingua/" + clean(info.language.ifBlank { "sistema" }), "Lingua dell'app", t)
+            block += Hit("/android/" + info.androidSdk, "Versione di Android (API)", t)
             for (f in info.features.distinct()) {
-                hits += when {
+                block += when {
                     f.startsWith("home_") -> Hit("/schermata-principale/" + clean(f.removePrefix("home_")), "Schermata principale", t)
                     f.startsWith("tema_") -> Hit("/tema/" + clean(f.removePrefix("tema_")), "Tema", t)
                     else -> Hit("/funzione/" + clean(f), "Funzione collegata", t)
                 }
             }
+            if (!fits(block)) break
+            hits += block
+            sentDays += d
         }
         for (d in screenDays) {
             val t = at(LocalDate.parse(d), today, now)
-            for (s in byDay.getValue(d).distinct()) hits += Hit("/schermata/" + clean(s), "Schermata aperta", t)
+            val block = byDay.getValue(d).distinct().map { Hit("/schermata/" + clean(it), "Schermata aperta", t) }
+            if (!fits(block)) break
+            hits += block
+            sentScreenDays += d
         }
-        return Batch(hits, days, screenDays)
+        return Batch(hits, sentDays, sentScreenDays)
     }
 
     /**
@@ -221,7 +280,7 @@ object AnonHits {
             for (h in hits) add(buildJsonObject {
                 put("path", h.path)
                 put("title", h.title)
-                put("created_at", JsonPrimitive(h.createdAt.truncatedTo(ChronoUnit.SECONDS).toString()))
+                h.createdAt?.let { put("created_at", JsonPrimitive(it.truncatedTo(ChronoUnit.SECONDS).toString())) }
                 put("session", newSession())
             })
         })

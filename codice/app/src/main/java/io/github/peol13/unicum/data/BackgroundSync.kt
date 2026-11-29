@@ -24,7 +24,7 @@ import java.util.Locale
 /**
  * Aggiornamenti ad app chiusa: ogni circa 3 ore Android avvia [BackgroundJobService], che sincronizza Health Connect
  * (se il telefono lo permette), rilegge Notion, fa il backup automatico se è il momento, manda l'avviso sul recupero,
- * controlla se c'è una nuova versione (con notifica) e ridisegna il widget. Usa JobScheduler di Android (lo stesso meccanismo di WorkManager, senza altre librerie):
+ * controlla se c'è una nuova versione (con notifica), riprova il conteggio anonimo non inviato e ridisegna il widget. Usa JobScheduler di Android (lo stesso meccanismo di WorkManager, senza altre librerie):
  * i lavori sopravvivono al riavvio del telefono e Android sceglie il momento giusto per la batteria.
  */
 object BackgroundSync {
@@ -98,6 +98,12 @@ object BackgroundSync {
         step("Aggiornamenti") {
             UpdateCheck.init(app)
             UpdateCheck.checkIfDue(context = app)
+        }
+        step("Conteggio anonimo") {
+            // Solo i giorni già segnati da un'apertura vera e non ancora inviati (es. app chiusa subito o senza rete)
+            DevDevice.init(app)
+            AnonCount.init(app)
+            AnonCount.sendIfDue()
         }
         step("Widget") { UnicumWidget.refresh(app) }
 

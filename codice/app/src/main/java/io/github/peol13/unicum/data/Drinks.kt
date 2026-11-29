@@ -43,11 +43,13 @@ object DrinkKinds {
 
     val WATER_GLASS = Kind(tk("Bicchiere d'acqua"), 200, 0, Group.WATER)
     val WATER_BOTTLE = Kind(tk("Bottiglietta d'acqua"), 500, 0, Group.WATER)
+    val WATER_FLASK = Kind(tk("Borraccia"), 850, 0, Group.WATER)
     val ESPRESSO = Kind(tk("Espresso"), 30, 65, Group.COFFEE)
 
     val ALL: List<Kind> = listOf(
         WATER_GLASS,
         WATER_BOTTLE,
+        WATER_FLASK,
         ESPRESSO,
         Kind(tk("Caffè doppio"), 60, 130, Group.COFFEE),
         Kind(tk("Caffè moka"), 50, 90, Group.COFFEE),
@@ -98,6 +100,14 @@ object MealDrinks {
         "Cioccolato al latte" to 20.0,
         "Gelato al caffè" to 40.0
     )
+
+    /** Gli alimenti del catalogo che si bevono (quantità in ml); gli altri (cioccolato, gelato) sono in grammi. */
+    private val liquids = setOf("Acqua", "Caffè espresso", "Cappuccino", "Tè senza zucchero", "Coca Cola", "Coca Cola Zero")
+
+    fun isLiquid(foodName: String): Boolean = foodName in liquids
+
+    /** true se l'alimento porta acqua o caffeina: compare tra le bevande del giorno. */
+    fun counts(foodName: String): Boolean = foodName == "Acqua" || caffeinePer100g.containsKey(foodName)
 
     fun caffeineMg(foodName: String, grams: Int): Double = (caffeinePer100g[foodName] ?: 0.0) * grams / 100.0
 
@@ -179,15 +189,31 @@ object Caffeine {
         Instant.ofEpochMilli(millis).atZone(zone).let { it.hour * 60 + it.minute }
 }
 
-/** Quanta acqua bere in un giorno. Logica pura, con test. */
+/**
+ * Quanta acqua bere in un giorno: un minimo (2 litri, o quello scelto dall'utente) che sale con lo sforzo degli
+ * allenamenti. Il sudore si stima dalle calorie (circa 1 ml per kcal: quasi tutta l'energia diventa calore, e
+ * ogni ml di sudore che evapora ne porta via circa 0,6 kcal); da reintegrare al 125%, come consigliano ACSM e ISSN
+ * (125-150% di quanto perso). Le calorie contengono già durata, intensità e peso. Logica pura, con test.
+ */
 object Hydration {
-    /**
-     * EFSA (2010): 2 litri d'acqua al giorno per le donne e 2,5 per gli uomini, contando anche quella del cibo (circa
-     * un quinto): da bere restano circa 1,6 e 2 litri. Negli allenamenti si aggiunge mezzo litro per ora.
-     */
-    fun goalMl(isMale: Boolean, workoutMinutes: Int): Int {
-        val base = if (isMale) 2000 else 1600
-        val extra = workoutMinutes.coerceAtLeast(0) * 500 / 60
-        return ((base + extra) / 50.0).roundToInt() * 50
-    }
+    const val DEFAULT_MIN_ML = 2000
+    const val SWEAT_ML_PER_KCAL = 1.0
+    const val REPLACE_FACTOR = 1.25
+    /** MET di riserva quando la fonte non dà le calorie (attività moderata-intensa). */
+    private const val FALLBACK_MET = 8.0
+
+    /** Acqua consigliata dopo un allenamento da [kcal] (a passi di 50 ml, al massimo 3 litri). */
+    fun afterWorkoutMl(kcal: Double): Int = round50(kcal.coerceAtLeast(0.0) * SWEAT_ML_PER_KCAL * REPLACE_FACTOR).coerceAtMost(3000)
+
+    /** Le calorie di un allenamento: quelle della fonte o, se mancano, una stima da durata e peso. */
+    fun workoutKcal(kcal: Double?, minutes: Double, weightKg: Int): Double =
+        kcal?.takeIf { it > 0 } ?: (FALLBACK_MET * weightKg * minutes.coerceAtLeast(0.0) / 60.0)
+
+    /** Quanto aggiungere al minimo per gli allenamenti del giorno ([workoutKcal] in totale), al massimo 4 litri. */
+    fun extraMl(workoutKcal: Int): Int = round50(workoutKcal.coerceAtLeast(0) * SWEAT_ML_PER_KCAL * REPLACE_FACTOR).coerceAtMost(4000)
+
+    /** Obiettivo del giorno: il minimo ([minMl], null = 2 litri) più l'aggiunta per gli allenamenti. */
+    fun goalMl(minMl: Int?, workoutKcal: Int): Int = round50((minMl ?: DEFAULT_MIN_ML).toDouble()) + extraMl(workoutKcal)
+
+    private fun round50(ml: Double): Int = (ml / 50.0).roundToInt() * 50
 }

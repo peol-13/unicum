@@ -130,7 +130,7 @@ fun DrinksHomeCard(onDetails: () -> Unit) {
 
 /** Obiettivo dell'acqua del giorno mostrato (a mano o stimato con gli allenamenti del giorno). */
 @Composable
-private fun waterGoal(): Int = UserSettings.waterGoalMl(UnicumAppState.dayData.activities.sumOf { it.durationMinutes })
+private fun waterGoal(): Int = UserSettings.waterGoalMl(UnicumAppState.dayData.activities.sumOf { it.calories })
 
 @Composable
 private fun WaterBlock(waterMl: Int, goalMl: Int, withChips: Boolean = true) {
@@ -142,7 +142,11 @@ private fun WaterBlock(waterMl: Int, goalMl: Int, withChips: Boolean = true) {
     if (withChips) {
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(DrinkKinds.WATER_GLASS to tr("+ bicchiere"), DrinkKinds.WATER_BOTTLE to tr("+ bottiglietta")).forEach { (k, label) ->
+            listOf(
+                DrinkKinds.WATER_GLASS to tr("+ bicchiere"),
+                DrinkKinds.WATER_BOTTLE to tr("+ bottiglietta"),
+                DrinkKinds.WATER_FLASK to tr("+ borraccia")
+            ).forEach { (k, label) ->
                 UnicumChip(label, selected = false, compact = true, onClick = {
                     haptics.tick()
                     UnicumAppState.addDrink(context, k.key, k.ml, 0f, withUndo = false)
@@ -215,7 +219,7 @@ fun DrinksDetail() {
     Gap()
     WaterDetailCard(day.waterMl, day.mealWaterMl)
     Gap()
-    DrinkListCard(day.drinks, day.mealCaffeine.sumOf { it.mg }.roundToInt(), day.mealWaterMl)
+    DrinkListCard(day.drinks, UnicumAppState.dayData.meals.filter { io.github.peol13.unicum.data.MealDrinks.counts(it.name) })
     Gap()
     DrinkHistoryCard()
     Gap()
@@ -441,7 +445,7 @@ private fun CaffeineChart(
 private fun WaterDetailCard(waterMl: Int, mealWaterMl: Int) {
     var editing by remember { mutableStateOf(false) }
     if (editing) WaterGoalDialog(onDismiss = { editing = false })
-    val minutes = UnicumAppState.dayData.activities.sumOf { it.durationMinutes }
+    val workoutKcal = UnicumAppState.dayData.activities.sumOf { it.calories }
     val goal = waterGoal()
     UnicumCard {
         CardHeader(Icons.Rounded.WaterDrop, tr("Acqua"))
@@ -452,82 +456,86 @@ private fun WaterDetailCard(waterMl: Int, mealWaterMl: Int) {
             Text(tr("Di cui %s registrati nei pasti.", waterText(mealWaterMl)), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption)
         }
         Spacer(Modifier.height(10.dp))
+        val extra = io.github.peol13.unicum.data.Hydration.extraMl(workoutKcal)
         Text(
-            if (UserSettings.waterGoalManual != null) tr("Obiettivo scelto da te.")
-            else (if (UserSettings.isMale) tr("Obiettivo stimato: 2 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).")
-                  else tr("Obiettivo stimato: 1,6 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).")) +
-                (if (minutes > 0) " " + tr("Più mezzo litro per ogni ora di allenamento: oggi %d min.", minutes) else ""),
+            tr("Minimo %s al giorno.", waterText(UserSettings.waterMinMl)) + " " +
+                (if (extra > 0) tr("Oggi %s in più per lo sforzo degli allenamenti (%d kcal).", waterText(extra), workoutKcal)
+                 else tr("Nei giorni di allenamento sale in base allo sforzo.")),
             color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
         )
         TextButton(onClick = { editing = true }) {
-            Text(tr("Cambia obiettivo"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+            Text(tr("Cambia il minimo"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
 @Composable
 private fun WaterGoalDialog(onDismiss: () -> Unit) {
-    var text by remember { mutableStateOf((UserSettings.waterGoalManual ?: UserSettings.waterGoalMl(0)).toString()) }
+    var text by remember { mutableStateOf(UserSettings.waterMinMl.toString()) }
     val value = text.toIntOrNull()
     val valid = value != null && value in 500..8000
     UnicumDialog(onDismiss) {
-        Text(tr("Obiettivo dell'acqua"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+        Text(tr("Minimo dell'acqua"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             textStyle = unicumFieldTextStyle(),
             value = text,
             onValueChange = { text = it.filter(Char::isDigit).take(4) },
             label = { Text(tr("Al giorno")) },
             suffix = { Text("ml") },
+            supportingText = { Text(tr("Nei giorni di allenamento l'obiettivo sale da solo in base allo sforzo.")) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             shape = RoundedCornerShape(14.dp),
             colors = unicumFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
-        UnicumButton(tr("Salva"), enabled = valid, onClick = { UserSettings.chooseWaterGoal(value); onDismiss() })
-        TextButton(onClick = { UserSettings.chooseWaterGoal(null); onDismiss() }, modifier = Modifier.fillMaxWidth()) {
-            Text(tr("Usa la stima"), color = UnicumPrimary)
+        UnicumButton(tr("Salva"), enabled = valid, onClick = { UserSettings.chooseWaterMin(value); onDismiss() })
+        TextButton(onClick = { UserSettings.chooseWaterMin(null); onDismiss() }, modifier = Modifier.fillMaxWidth()) {
+            Text(tr("Torna a 2 L"), color = UnicumPrimary)
         }
     }
 }
 
 @Composable
-private fun DrinkListCard(drinks: List<Drink>, mealCaffeineMg: Int, mealWaterMl: Int) {
+private fun DrinkListCard(drinks: List<Drink>, meals: List<io.github.peol13.unicum.data.Meal>) {
     val context = LocalContext.current
+    // Una riga per bevanda e per alimento dei pasti che porta acqua o caffeina, tutte in ordine di orario;
+    // la X toglie la bevanda, o l'alimento dal suo pasto (con "Ripristina" in entrambi i casi)
+    class Line(val minute: Int, val title: String, val detail: String, val onDelete: () -> Unit)
+    val lines = drinks.map { d ->
+        Line(
+            Caffeine.minuteOfDay(d.takenAt), d.label,
+            listOfNotNull(d.ml.takeIf { it > 0 }?.let { "$it ml" }, d.caffeineMg.roundToInt().takeIf { it > 0 }?.let { "$it mg" }).joinToString(" · ")
+        ) { UnicumAppState.removeDrink(context, d) }
+    } + meals.map { m ->
+        val mg = io.github.peol13.unicum.data.MealDrinks.caffeineMg(m.name, m.quantityGrams).roundToInt()
+        val unit = if (io.github.peol13.unicum.data.MealDrinks.isLiquid(m.name)) "ml" else "g"
+        Line(
+            m.minuteOfDay ?: MealTime.typical(m.mealType), io.github.peol13.unicum.data.FoodNames.label(m.name),
+            listOfNotNull("${m.quantityGrams} $unit", mg.takeIf { it > 0 }?.let { "$it mg" }, MealTime.label(m.mealType)).joinToString(" · ")
+        ) { UnicumAppState.removeMeal(context, m) }
+    }
     UnicumCard {
         Text(tr("Bevande del giorno"), color = UnicumDark, style = UnicumType.Card, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
-        if (drinks.isEmpty()) {
+        if (lines.isEmpty()) {
             Text(
                 tr("Nessuna bevanda registrata: usa i pulsanti qui sopra o il +."),
                 color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail
             )
         }
-        drinks.forEach { d ->
+        lines.sortedBy { it.minute }.forEach { l ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(clock(d.takenAt), color = UnicumDark.copy(alpha = .55f), style = UnicumType.Detail, modifier = Modifier.width(52.dp))
+                Text(MealTime.format(l.minute), color = UnicumDark.copy(alpha = .55f), style = UnicumType.Detail, modifier = Modifier.width(52.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(d.label, color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium)
-                    Text(
-                        listOfNotNull(d.ml.takeIf { it > 0 }?.let { "$it ml" }, d.caffeineMg.roundToInt().takeIf { it > 0 }?.let { "$it mg" }).joinToString(" · "),
-                        color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
-                    )
+                    Text(l.title, color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium)
+                    Text(l.detail, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption)
                 }
                 Icon(
                     Icons.Rounded.Close, tr("Elimina"), tint = UnicumDark.copy(alpha = .45f),
-                    modifier = Modifier.size(36.dp).clickable { UnicumAppState.removeDrink(context, d) }.padding(8.dp)
+                    modifier = Modifier.size(36.dp).clickable(onClick = l.onDelete).padding(8.dp)
                 )
             }
-        }
-        if (mealCaffeineMg > 0 || mealWaterMl > 0) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                tr("Dai pasti: %s", listOfNotNull(
-                    mealWaterMl.takeIf { it > 0 }?.let { tr("%s d'acqua", waterText(it)) },
-                    mealCaffeineMg.takeIf { it > 0 }?.let { tr("%d mg di caffeina", it) }
-                ).joinToString(", ")),
-                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
-            )
         }
     }
 }

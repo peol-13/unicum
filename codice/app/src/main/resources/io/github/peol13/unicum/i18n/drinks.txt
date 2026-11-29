@@ -52,11 +52,11 @@ de: + Glas
 pt: + copo
 
 it: + bottiglietta
-en: + bottle
-es: + botella
-fr: + bouteille
-de: + Flasche
-pt: + garrafa
+en: + small bottle
+es: + botellín
+fr: + petite bouteille
+de: + Fläschchen
+pt: + garrafinha
 
 it: Altro…
 en: Other…
@@ -177,61 +177,12 @@ fr: Dont %s enregistrés dans les repas.
 de: Davon %s in den Mahlzeiten erfasst.
 pt: Dos quais %s registrados nas refeições.
 
-it: Obiettivo scelto da te.
-en: Goal set by you.
-es: Objetivo elegido por ti.
-fr: Objectif choisi par toi.
-de: Von dir festgelegtes Ziel.
-pt: Meta escolhida por você.
-
-it: Obiettivo stimato: 2 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).
-en: Estimated goal: 2 L a day (EFSA, counting that a fifth of your water comes from food).
-es: Objetivo estimado: 2 L al día (EFSA, contando que una quinta parte del agua llega de la comida).
-fr: Objectif estimé : 2 L par jour (EFSA, sachant qu'un cinquième de l'eau vient de l'alimentation).
-de: Geschätztes Ziel: 2 L pro Tag (EFSA, wobei ein Fünftel des Wassers aus der Nahrung kommt).
-pt: Meta estimada: 2 L por dia (EFSA, contando que um quinto da água vem da comida).
-
-it: Obiettivo stimato: 1,6 L al giorno (EFSA, contando che un quinto dell'acqua arriva dal cibo).
-en: Estimated goal: 1.6 L a day (EFSA, counting that a fifth of your water comes from food).
-es: Objetivo estimado: 1,6 L al día (EFSA, contando que una quinta parte del agua llega de la comida).
-fr: Objectif estimé : 1,6 L par jour (EFSA, sachant qu'un cinquième de l'eau vient de l'alimentation).
-de: Geschätztes Ziel: 1,6 L pro Tag (EFSA, wobei ein Fünftel des Wassers aus der Nahrung kommt).
-pt: Meta estimada: 1,6 L por dia (EFSA, contando que um quinto da água vem da comida).
-
-it: Più mezzo litro per ogni ora di allenamento: oggi %d min.
-en: Plus half a liter for every hour of training: today %d min.
-es: Más medio litro por cada hora de entrenamiento: hoy %d min.
-fr: Plus un demi-litre par heure d'entraînement : aujourd'hui %d min.
-de: Plus ein halber Liter pro Trainingsstunde: heute %d Min.
-pt: Mais meio litro por hora de treino: hoje %d min.
-
-it: Cambia obiettivo
-en: Change goal
-es: Cambiar objetivo
-fr: Changer l'objectif
-de: Ziel ändern
-pt: Mudar meta
-
-it: Obiettivo dell'acqua
-en: Water goal
-es: Objetivo de agua
-fr: Objectif d'eau
-de: Wasserziel
-pt: Meta de água
-
 it: Al giorno
 en: Per day
 es: Al día
 fr: Par jour
 de: Pro Tag
 pt: Por dia
-
-it: Usa la stima
-en: Use the estimate
-es: Usar la estimación
-fr: Utiliser l'estimation
-de: Schätzung verwenden
-pt: Usar a estimativa
 
 it: Bevande del giorno
 en: Drinks of the day
@@ -246,27 +197,6 @@ es: Ninguna bebida registrada: usa los botones de arriba o el +.
 fr: Aucune boisson enregistrée : utilise les boutons ci-dessus ou le +.
 de: Keine Getränke erfasst: nutze die Tasten oben oder das +.
 pt: Nenhuma bebida registrada: use os botões acima ou o +.
-
-it: Dai pasti: %s
-en: From meals: %s
-es: De las comidas: %s
-fr: Des repas : %s
-de: Aus den Mahlzeiten: %s
-pt: Das refeições: %s
-
-it: %s d'acqua
-en: %s of water
-es: %s de agua
-fr: %s d'eau
-de: %s Wasser
-pt: %s de água
-
-it: %d mg di caffeina
-en: %d mg of caffeine
-es: %d mg de cafeína
-fr: %d mg de caféine
-de: %d mg Koffein
-pt: %d mg de cafeína
 
 it: Andamento
 en: Trend
@@ -383,11 +313,11 @@ de: Glas Wasser
 pt: Copo de água
 
 it: Bottiglietta d'acqua
-en: Bottle of water
-es: Botella de agua
-fr: Bouteille d'eau
-de: Flasche Wasser
-pt: Garrafa de água
+en: Small bottle of water
+es: Botellín de agua
+fr: Petite bouteille d'eau
+de: Fläschchen Wasser
+pt: Garrafinha de água
 
 it: Espresso
 en: Espresso
@@ -670,3 +600,103 @@ es: %d minutos menos %s
 fr: %d minutes de moins %s
 de: %d Minuten weniger %s
 pt: %d minutos a menos %s
+
+# Minimo dell'acqua e borraccia
+
+it: + borraccia
+en: + water bottle
+es: + cantimplora
+fr: + gourde
+de: + Trinkflasche
+pt: + squeeze
+
+it: Borraccia
+en: Water bottle
+es: Cantimplora
+fr: Gourde
+de: Trinkflasche
+pt: Squeeze
+
+it: Minimo %s al giorno.
+en: Minimum %s a day.
+es: Mínimo %s al día.
+fr: Minimum %s par jour.
+de: Mindestens %s pro Tag.
+pt: Mínimo de %s por dia.
+
+it: Cambia il minimo
+en: Change the minimum
+es: Cambiar el mínimo
+fr: Changer le minimum
+de: Minimum ändern
+pt: Mudar o mínimo
+
+it: Minimo dell'acqua
+en: Minimum water
+es: Mínimo de agua
+fr: Minimum d'eau
+de: Wasser-Minimum
+pt: Mínimo de água
+
+it: Torna a 2 L
+en: Back to 2 L
+es: Volver a 2 L
+fr: Revenir à 2 L
+de: Zurück zu 2 L
+pt: Voltar para 2 L
+
+it: Oggi %s in più per lo sforzo degli allenamenti (%d kcal).
+en: Today %s more for the effort of your workouts (%d kcal).
+es: Hoy %s más por el esfuerzo de los entrenamientos (%d kcal).
+fr: Aujourd'hui %s de plus pour l'effort de tes entraînements (%d kcal).
+de: Heute %s mehr für die Anstrengung deiner Trainings (%d kcal).
+pt: Hoje %s a mais pelo esforço dos treinos (%d kcal).
+
+it: Nei giorni di allenamento sale in base allo sforzo.
+en: On training days it rises with the effort.
+es: Los días de entrenamiento sube según el esfuerzo.
+fr: Les jours d'entraînement, il augmente selon l'effort.
+de: An Trainingstagen steigt es je nach Anstrengung.
+pt: Nos dias de treino aumenta conforme o esforço.
+
+it: Nei giorni di allenamento l'obiettivo sale da solo in base allo sforzo.
+en: On training days the goal rises by itself with the effort.
+es: Los días de entrenamiento el objetivo sube solo según el esfuerzo.
+fr: Les jours d'entraînement, l'objectif augmente tout seul selon l'effort.
+de: An Trainingstagen steigt das Ziel von selbst je nach Anstrengung.
+pt: Nos dias de treino a meta aumenta sozinha conforme o esforço.
+
+it: Idratazione
+en: Hydration
+es: Hidratación
+fr: Hydratation
+de: Flüssigkeit
+pt: Hidratação
+
+it: Consigliata dopo l'allenamento
+en: Recommended after the workout
+es: Recomendada después del entrenamiento
+fr: Conseillée après l'entraînement
+de: Empfohlen nach dem Training
+pt: Recomendada depois do treino
+
+it: Stima da %d kcal: circa 1 ml di sudore per kcal, da reintegrare al 125%%.
+en: Estimated from %d kcal: about 1 ml of sweat per kcal, to be replaced at 125%%.
+es: Estimación a partir de %d kcal: aproximadamente 1 ml de sudor por kcal, a reponer al 125%%.
+fr: Estimation à partir de %d kcal : environ 1 ml de sueur par kcal, à compenser à 125%%.
+de: Geschätzt aus %d kcal: etwa 1 ml Schweiß pro kcal, zu 125%% auszugleichen.
+pt: Estimativa a partir de %d kcal: cerca de 1 ml de suor por kcal, a repor em 125%%.
+
+it: Stima da durata e peso (circa %d kcal): circa 1 ml di sudore per kcal, da reintegrare al 125%%.
+en: Estimated from duration and weight (about %d kcal): about 1 ml of sweat per kcal, to be replaced at 125%%.
+es: Estimación a partir de la duración y el peso (unas %d kcal): aproximadamente 1 ml de sudor por kcal, a reponer al 125%%.
+fr: Estimation à partir de la durée et du poids (environ %d kcal) : environ 1 ml de sueur par kcal, à compenser à 125%%.
+de: Geschätzt aus Dauer und Gewicht (etwa %d kcal): etwa 1 ml Schweiß pro kcal, zu 125%% auszugleichen.
+pt: Estimativa a partir da duração e do peso (cerca de %d kcal): cerca de 1 ml de suor por kcal, a repor em 125%%.
+
+it: Se hai bevuto durante, togli quello che hai già bevuto; con il caldo ne serve di più.
+en: If you drank during it, subtract what you already drank; in the heat you need more.
+es: Si bebiste durante, resta lo que ya has bebido; con calor hace falta más.
+fr: Si tu as bu pendant, enlève ce que tu as déjà bu ; par forte chaleur, il en faut plus.
+de: Wenn du währenddessen getrunken hast, zieh das ab; bei Hitze brauchst du mehr.
+pt: Se você bebeu durante, desconte o que já bebeu; no calor é preciso mais.

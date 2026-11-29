@@ -1,5 +1,7 @@
 package io.github.peol13.unicum.ui.screens
 
+import androidx.compose.material.icons.rounded.WaterDrop
+import io.github.peol13.unicum.data.Hydration
 import io.github.peol13.unicum.i18n.lfmt
 
 import io.github.peol13.unicum.i18n.tr
@@ -372,6 +374,8 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
         val recoveryHours = effort?.takeIf { counts }?.let { RecoveryEstimate.modelHours(it) * (recovery?.result?.personalFactor ?: 1.0) }
         FeedbackCard(feedback, notion?.logged, notion?.planned, isRun = isRun, effort = effort,
             recoveryHours = recoveryHours, countsForRecovery = counts, onChange = ::saveFeedback)
+        Spacer(Modifier.height(14.dp))
+        HydrationCard(d)
         if (isRun) {
             Spacer(Modifier.height(14.dp))
             ShoePickerCard(d, onManage = { onNavigate(Route.Shoes) }, onOpenShoe = { onNavigate(Route.Shoe(it)) })
@@ -643,6 +647,29 @@ private fun ChartCard(
         CardHeader(icon, title, action = action, onAction = onAction)
         Spacer(Modifier.height(12.dp))
         content()
+    }
+}
+
+/**
+ * Quanta acqua bere dopo l'allenamento: dal sudore stimato con le calorie (o con durata e peso se la fonte non le dà),
+ * da reintegrare al 125%. È lo stesso numero che fa salire l'obiettivo dell'acqua del giorno.
+ */
+@Composable
+private fun HydrationCard(d: WorkoutDetail) {
+    val minutes = d.movingSeconds / 60.0
+    val kcal = Hydration.workoutKcal(d.kcal, minutes, UserSettings.weightKg)
+    val ml = Hydration.afterWorkoutMl(kcal)
+    if (ml <= 0) return
+    ChartCard(Icons.Rounded.WaterDrop, tr("Idratazione")) {
+        Text(tr("Consigliata dopo l'allenamento"), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption)
+        Text(waterText(ml), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            (if (d.kcal != null && d.kcal > 0) tr("Stima da %d kcal: circa 1 ml di sudore per kcal, da reintegrare al 125%%.", kcal.roundToInt())
+             else tr("Stima da durata e peso (circa %d kcal): circa 1 ml di sudore per kcal, da reintegrare al 125%%.", kcal.roundToInt())) + " " +
+                tr("Se hai bevuto durante, togli quello che hai già bevuto; con il caldo ne serve di più."),
+            color = UnicumDark.copy(alpha = .55f), style = UnicumType.Note, lineHeight = 15.sp
+        )
     }
 }
 

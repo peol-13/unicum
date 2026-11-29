@@ -109,8 +109,8 @@ data class BackupSettings(
     val completeDays: List<String> = emptyList(),
     /** Unità di misura (nome di [UnitSystem]); null = file vecchio, resta quella del telefono. */
     val unitSystem: String? = null,
-    /** Obiettivo dell'acqua scritto a mano (ml); null = stimato. */
-    val waterGoalMl: Int? = null
+    /** Minimo dell'acqua scelto a mano (ml); null = 2 litri. */
+    val waterMinMl: Int? = null
 )
 
 /**
