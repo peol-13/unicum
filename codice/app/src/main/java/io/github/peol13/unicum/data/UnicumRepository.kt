@@ -326,7 +326,7 @@ object UnicumRepository {
             if (error == null) NotionPlan.sync(context)
         }
         file.reminders?.let { r ->
-            r.minutes.forEach { (type, minute) -> if (type in MealReminders.types) MealReminders.set(context, type, minute.takeIf { it >= 0 }) }
+            r.minutes.forEach { (type, minute) -> if (type in MealReminders.types) MealReminders.set(context, type, minute.takeIf { it in 0 until 24 * 60 }) }
             RecoveryAlertNotifier.setEnabled(context, r.recoveryAlerts)
             WeeklySummary.setEnabled(context, r.weeklySummary)
         }

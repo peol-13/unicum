@@ -46,7 +46,8 @@ object MealReminders {
 
     /** Minuto del giorno in cui suona il promemoria, oppure null se è spento. */
     fun minuteOf(context: Context, type: String): Int? =
-        prefs(context).getInt("min_$type", default(type)).takeIf { it >= 0 }
+        // Fuori dalla giornata (es. da un backup modificato a mano) = spento: LocalTime.of chiuderebbe l'app all'avvio
+        prefs(context).getInt("min_$type", default(type)).takeIf { it in 0 until 24 * 60 }
 
     fun set(context: Context, type: String, minute: Int?) {
         prefs(context).edit().putInt("min_$type", minute ?: -1).apply()
