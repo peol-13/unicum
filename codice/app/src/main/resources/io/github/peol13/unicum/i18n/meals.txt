@@ -626,6 +626,13 @@ fr: Enregistrer l'aliment
 de: Lebensmittel speichern
 pt: Salvar alimento
 
+it: Per 100 g i valori non possono superare 100 g, né %d kcal: controlla i numeri.
+en: Per 100 g, values can't exceed 100 g or %d kcal: check the numbers.
+es: Por 100 g los valores no pueden superar 100 g ni %d kcal: revisa los números.
+fr: Pour 100 g, les valeurs ne peuvent pas dépasser 100 g ni %d kcal : vérifie les chiffres.
+de: Pro 100 g dürfen die Werte nicht über 100 g oder %d kcal liegen: prüfe die Zahlen.
+pt: Por 100 g os valores não podem passar de 100 g nem de %d kcal: confira os números.
+
 it: Scansiona il codice a barre
 en: Scan the barcode
 es: Escanea el código de barras

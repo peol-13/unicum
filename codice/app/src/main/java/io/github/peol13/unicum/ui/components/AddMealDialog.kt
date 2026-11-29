@@ -1143,7 +1143,12 @@ private fun CreateFoodForm(
     // Se l'utente conosce solo i macro, le calorie si ricavano da quelli
     val macroKcal = ((protein.toFloatOrNull() ?: 0f) * 4 + (carbs.toFloatOrNull() ?: 0f) * 4 + (fats.toFloatOrNull() ?: 0f) * 9).roundToInt()
     val finalKcal = if (kcalValue > 0) kcalValue else macroKcal
-    val valid = name.isNotBlank() && finalKcal > 0
+    // Per 100 g nessun valore può superare 100 g (né le kcal quelle dell'olio): un numero scritto per sbaglio, es. 1000 g
+    // di grassi, darebbe pasti da centinaia di migliaia di kcal (che Health Connect rifiuta)
+    val grams = listOf(protein, carbs, fats).map { it.toFloatOrNull() ?: 0f }
+    val impossible = finalKcal > MAX_KCAL_PER_100G || grams.sum() > 105f ||
+        (grams + listOf(fiber, sugars, salt).map { it.toFloatOrNull() ?: 0f }).any { it > 100f }
+    val valid = name.isNotBlank() && finalKcal > 0 && !impossible
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(tr("Nuovo alimento"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
@@ -1205,6 +1210,11 @@ private fun CreateFoodForm(
         }
 
         Spacer(Modifier.height(8.dp))
+
+        if (impossible) Text(
+            tr("Per 100 g i valori non possono superare 100 g, né %d kcal: controlla i numeri.", MAX_KCAL_PER_100G),
+            color = DeleteRed, style = UnicumType.Caption
+        )
 
         UnicumButton(
             tr("Salva alimento"),
@@ -1300,6 +1310,9 @@ private fun DecimalField(label: String, value: String, onChange: (String) -> Uni
         modifier = modifier
     )
 }
+
+/** Le kcal più alte possibili per 100 g (olio e grassi puri sono circa 900). */
+private const val MAX_KCAL_PER_100G = 950
 
 /** Quanti alimenti più usati si propongono a ricerca vuota (scelta dell'utente). */
 private const val TOP_FOODS = 6
