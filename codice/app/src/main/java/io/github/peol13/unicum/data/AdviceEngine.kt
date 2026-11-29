@@ -346,5 +346,5 @@ object AdviceEngine {
 
     private fun clock(minutes: Int): String = SleepRegularity.clock(minutes)
 
-    private fun duration(minutes: Int): String = "${minutes / 60} h ${"%02d".format(abs(minutes) % 60)}"
+    private fun duration(minutes: Int): String = "${minutes / 60} h ${"%02d".format(java.util.Locale.ROOT, abs(minutes) % 60)}"
 }

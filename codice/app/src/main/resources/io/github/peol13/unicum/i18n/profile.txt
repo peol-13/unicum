@@ -431,6 +431,13 @@ fr: Health Connect n'est pas installé sur ce téléphone.
 de: Health Connect ist auf diesem Telefon nicht installiert.
 pt: O Health Connect não está instalado neste telefone.
 
+it: Health Connect funziona da Android 9 in poi: su questo telefono UNICUM si usa senza i dati di orologio, anello e bilancia.
+en: Health Connect works from Android 9 onwards: on this phone UNICUM works without data from your watch, ring and scale.
+es: Health Connect funciona a partir de Android 9: en este teléfono UNICUM se usa sin los datos del reloj, el anillo y la báscula.
+fr: Health Connect fonctionne à partir d'Android 9 : sur ce téléphone, UNICUM s'utilise sans les données de la montre, de la bague et de la balance.
+de: Health Connect funktioniert ab Android 9: Auf diesem Handy nutzt du UNICUM ohne die Daten von Uhr, Ring und Waage.
+pt: O Health Connect funciona a partir do Android 9: neste celular o UNICUM é usado sem os dados do relógio, do anel e da balança.
+
 it: Apri Play Store
 en: Open Play Store
 es: Abrir Play Store

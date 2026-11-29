@@ -205,21 +205,16 @@ private fun FirstStepsCard(onAddMeal: () -> Unit) {
             tr("Collega Health Connect"),
             tr("Passi, allenamenti, sonno, recupero e peso da orologio, anello e bilancia"),
             done = connected,
-            action = when (s) {
-                is HealthConnectSource.Status.Available -> tr("Collega")
+            action = when {
+                s is HealthConnectSource.Status.Available -> tr("Collega")
+                // Android 8: Health Connect non c'è e non si installa
+                HealthConnectSource.androidTooOld && s == HealthConnectSource.Status.Unavailable -> null
                 else -> tr("Installa")
             },
             onAction = {
                 when (s) {
-                    is HealthConnectSource.Status.Available -> launcher.launch(s.wanted)
-                    else -> runCatching {
-                        context.startActivity(
-                            android.content.Intent(
-                                android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("market://details?id=com.google.android.apps.healthdata")
-                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }
+                    is HealthConnectSource.Status.Available -> runCatching { launcher.launch(s.wanted) }
+                    else -> openHealthConnectStore(context)
                 }
             }
         )
@@ -230,6 +225,14 @@ private fun FirstStepsCard(onAddMeal: () -> Unit) {
 
 @Composable
 private fun FirstStep(title: String, detail: String?, done: Boolean, action: String?, onAction: () -> Unit) {
+    // Carattere del telefono molto grande: il pulsante va sotto il testo, altrimenti il titolo resta una parola per riga
+    val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+    val button: @Composable () -> Unit = {
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(UnicumPrimary).clickable(onClick = onAction)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        ) { Text(action.orEmpty(), color = io.github.peol13.unicum.ui.theme.UnicumOnPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold) }
+    }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(26.dp).clip(androidx.compose.foundation.shape.CircleShape)
@@ -245,13 +248,14 @@ private fun FirstStep(title: String, detail: String?, done: Boolean, action: Str
                 fontWeight = FontWeight.Medium
             )
             if (detail != null && !done) Text(detail, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption)
+            if (stacked && !done && action != null) {
+                Spacer(Modifier.height(8.dp))
+                button()
+            }
         }
-        if (!done && action != null) {
+        if (!stacked && !done && action != null) {
             Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).background(UnicumPrimary).clickable(onClick = onAction)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            ) { Text(action, color = io.github.peol13.unicum.ui.theme.UnicumOnPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold) }
+            button()
         }
     }
 }

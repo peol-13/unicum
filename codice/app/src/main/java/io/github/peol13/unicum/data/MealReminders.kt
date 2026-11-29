@@ -104,9 +104,16 @@ object MealReminders {
 
 /** Suona all'orario del promemoria (e riprogramma quello del giorno dopo); dopo il riavvio riprogramma tutto. */
 class MealReminderReceiver : BroadcastReceiver() {
+    private companion object {
+        val RESCHEDULE_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED
+        )
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+        // Riavvio, fuso orario o ora cambiati, app aggiornata: gli orari in millisecondi vanno ricalcolati
+        if (intent.action in RESCHEDULE_ACTIONS) {
             MealReminders.scheduleAll(app)
             return
         }

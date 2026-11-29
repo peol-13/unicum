@@ -121,6 +121,12 @@ object HealthConnectSource {
         }
     }
 
+    /**
+     * Health Connect esiste solo da Android 9: su Android 8 l'app (minSdk 26) va usata senza, e il Play Store non
+     * lo installa. Le schermate non devono proporre "Installa".
+     */
+    val androidTooOld: Boolean get() = android.os.Build.VERSION.SDK_INT < 28
+
     /** Giorni scaricati una volta sola, alla prima sincronizzazione con il permesso dello storico. */
     const val HISTORY_DAYS = 365
 

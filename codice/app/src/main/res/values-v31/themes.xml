@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Android 12+: splash di sistema = simbolo UNICUM al centro su fondo tinta unita.
          Subito dopo l'app mostra la schermata di brand (ui/components/UnicumBrand.kt) con il nome. -->
@@ -7,5 +7,7 @@
         <item name="android:windowBackground">@color/unicum_background</item>
         <item name="android:windowSplashScreenBackground">@color/unicum_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <!-- L'app ha il suo tema scuro: Android (e MIUI/HyperOS, "scuro per tutte le app") non deve invertire i colori da solo -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 </resources>

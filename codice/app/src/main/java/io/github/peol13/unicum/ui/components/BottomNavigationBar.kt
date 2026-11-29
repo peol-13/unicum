@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.peol13.unicum.ui.theme.UnicumAccent
 import io.github.peol13.unicum.ui.theme.UnicumDark
 import io.github.peol13.unicum.ui.theme.UnicumPrimary
@@ -59,6 +60,12 @@ fun BottomNavigationBar(
             .background(UnicumSurface)
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(UnicumAccent.copy(alpha = .35f)))
+        // La barra segue il carattere grande del telefono fino al 130%: oltre, cinque etichette non ci stanno più
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides
+                androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.3f))
+        ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -81,15 +88,20 @@ fun BottomNavigationBar(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(item.icon, item.route.label, tint = tint, modifier = Modifier.size(26.dp))
-                    Text(
+                    // Con il carattere grande del telefono (o "Entrenamientos", "Entraînements") l'etichetta si
+                    // rimpicciolisce fino a stare nella sua colonna, invece di tagliarsi e toccare la vicina
+                    val style = UnicumType.Note
+                    androidx.compose.foundation.text.BasicText(
                         item.route.label, maxLines = 1,
-                        modifier = Modifier.padding(top = 3.dp),
-                        color = tint,
-                        style = UnicumType.Note,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                        modifier = Modifier.padding(top = 3.dp, start = 1.dp, end = 1.dp),
+                        style = style.copy(color = tint, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                            minFontSize = 7.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp
+                        )
                     )
                 }
             }
+        }
         }
     }
 }

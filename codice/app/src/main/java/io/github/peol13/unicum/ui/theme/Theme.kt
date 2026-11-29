@@ -53,7 +53,10 @@ fun UnicumTheme(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(
-        LocalUnicumColors provides if (darkTheme) DarkUnicumColors else LightUnicumColors
+        LocalUnicumColors provides if (darkTheme) DarkUnicumColors else LightUnicumColors,
+        // Le 6 lingue dell'app si leggono da sinistra a destra: su un telefono in arabo, ebraico o persiano l'app è in
+        // inglese e non deve girare righe, grafici e frecce (vedi anche supportsRtl="false" nel manifest)
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) UnicumDarkColorScheme else UnicumLightColorScheme,

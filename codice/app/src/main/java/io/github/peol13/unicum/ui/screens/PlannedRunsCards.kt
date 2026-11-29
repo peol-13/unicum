@@ -334,7 +334,7 @@ private fun SyncNote(onNavigate: (Route) -> Unit) {
 internal fun syncTime(millis: Long): String {
     val t = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
     val day = DateUtils.relativeLabel(t.toLocalDate()).lowercase()
-    return tr("%s alle %s", day, "%02d:%02d".format(t.hour, t.minute))
+    return tr("%s alle %s", day, "%02d:%02d".format(java.util.Locale.ROOT, t.hour, t.minute))
 }
 
 @Composable

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -544,7 +545,8 @@ fun UnicumButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().height(52.dp),
+        // Almeno 52 dp, non esattamente: con il carattere grande del telefono il testo va a capo e deve restare visibile
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = UnicumPrimary,
@@ -553,7 +555,7 @@ fun UnicumButton(
             disabledContentColor = UnicumOnPrimary.copy(alpha = .85f)
         )
     ) {
-        Text(text, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
+        Text(text, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

@@ -207,7 +207,7 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
         val strength = sport?.isStrength == true
         PageHeader(
             listOfNotNull(tr(d.type), shown.kind?.let(::runKindLabel)).joinToString(" · "),
-            "${DateUtils.relativeLabel(LocalDate.parse(d.date))} · ${"%02d:%02d".format(start.hour, start.minute)} · ${SourceInfo.label(d.source)}",
+            "${DateUtils.relativeLabel(LocalDate.parse(d.date))} · ${"%02d:%02d".format(java.util.Locale.ROOT, start.hour, start.minute)} · ${SourceInfo.label(d.source)}",
             onBack
         )
         Spacer(Modifier.height(16.dp))

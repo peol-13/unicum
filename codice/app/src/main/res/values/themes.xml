@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Prima di Android 12 il simbolo sta nello sfondo della finestra (vedi values-v31 per le versioni nuove) -->
     <style name="Theme.Unicum" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/splash_background</item>
+        <!-- L'app ha il suo tema scuro: Android (e MIUI/HyperOS, "scuro per tutte le app") non deve invertire i colori da solo -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 </resources>

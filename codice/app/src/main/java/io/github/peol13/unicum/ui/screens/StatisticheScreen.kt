@@ -221,7 +221,7 @@ private fun SleepSection(days: List<WeekDay>) {
         WeekBar(
             label = DateUtils.weekdayInitial(d.date),
             value = m?.toFloat(),
-            valueText = m?.let { "${it / 60}h${"%02d".format(it % 60)}" } ?: "–",
+            valueText = m?.let { "${it / 60}h${"%02d".format(java.util.Locale.ROOT, it % 60)}" } ?: "–",
             color = UnicumSecondary,
             highlighted = d.isToday
         )

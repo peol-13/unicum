@@ -273,7 +273,7 @@ object RecoveryEstimate {
                         val effect = ((f - 1) * 100).roundToInt()
                         if (effect > 0) {
                             scale(f)
-                            why += d to prefix + tr("dormito %s: il recupero si allunga del %d%%.", "${sleep / 60} h ${"%02d".format(sleep % 60)}", effect)
+                            why += d to prefix + tr("dormito %s: il recupero si allunga del %d%%.", "${sleep / 60} h ${"%02d".format(java.util.Locale.ROOT, sleep % 60)}", effect)
                         }
                     }
                     val temp = info.tempDelta

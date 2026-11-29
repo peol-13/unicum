@@ -68,7 +68,7 @@ internal fun readyText(millis: Long): String {
         today.plusDays(1) -> tr("domani")
         else -> DateUtils.shortLabel(t.toLocalDate())
     }
-    return tr("%s alle %s", day, "${t.hour}:${"%02d".format(t.minute)}")
+    return tr("%s alle %s", day, "${t.hour}:${"%02d".format(java.util.Locale.ROOT, t.minute)}")
 }
 
 /** "Corsa di ieri", "Allenamento di oggi", "Corsa del Ven 6 Nov". */
@@ -167,7 +167,7 @@ private fun RecoveryDetails(data: RecoveryData.Loaded) {
     val t = r.today
     val tonight = listOfNotNull(
         t.hrv?.let { "HRV ${it.roundToInt()} ms" + (t.hrvDeltaPct?.let { p -> " " + tr("(%s vs media)", signedPercent(p)) } ?: "") },
-        t.sleepMinutes?.let { tr("sonno %s", "${it / 60} h ${"%02d".format(it % 60)}") },
+        t.sleepMinutes?.let { tr("sonno %s", "${it / 60} h ${"%02d".format(java.util.Locale.ROOT, it % 60)}") },
         t.tempDelta?.let { tr("temperatura %s", lfmt("%+.1f °C", it)) }
     )
     DetailLine(tr("Stanotte"), if (tonight.isEmpty()) tr("Dati della notte non ancora arrivati.") else tonight.joinToString(" · ").replaceFirstChar { it.uppercase() })

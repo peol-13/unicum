@@ -58,7 +58,7 @@ object WeeklySummary {
             if (minutes > 0) add(tr("%d min di attività", minutes))
             if (nights.isNotEmpty()) {
                 val m = nights.average().roundToInt()
-                add(tr("sonno medio %s", "${m / 60} h ${"%02d".format(m % 60)}"))
+                add(tr("sonno medio %s", "${m / 60} h ${"%02d".format(java.util.Locale.ROOT, m % 60)}"))
             }
         }
         if (parts.isEmpty()) return null

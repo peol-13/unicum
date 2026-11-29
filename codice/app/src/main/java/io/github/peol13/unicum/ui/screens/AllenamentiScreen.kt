@@ -313,7 +313,7 @@ private fun WorkoutRow(w: WorkoutDetail, feedback: WorkoutFeedback?, exercises: 
                     color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, maxLines = 1
                 )
                 Text(
-                    "${DateUtils.relativeLabel(date)} · ${"%02d:%02d".format(time.hour, time.minute)} · ${SourceInfo.label(w.source)}",
+                    "${DateUtils.relativeLabel(date)} · ${"%02d:%02d".format(java.util.Locale.ROOT, time.hour, time.minute)} · ${SourceInfo.label(w.source)}",
                     color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, maxLines = 1
                 )
             }

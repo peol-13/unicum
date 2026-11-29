@@ -335,7 +335,7 @@ internal fun WorkoutsCard(
 }
 
 internal fun formatDuration(minutes: Int): String =
-    if (minutes < 60) "$minutes min" else "${minutes / 60} h ${"%02d".format(minutes % 60)}"
+    if (minutes < 60) "$minutes min" else "${minutes / 60} h ${"%02d".format(java.util.Locale.ROOT, minutes % 60)}"
 
 internal fun formatClock(millis: Long): String =
     SimpleDateFormat("HH:mm", I18n.locale).format(Date(millis))

@@ -102,7 +102,7 @@ object MealTime {
         return if (withEmptyOther && !hasPlainOther) all + (OTHER to emptyList()) else all
     }
 
-    fun format(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)
+    fun format(minuteOfDay: Int): String = "%02d:%02d".format(java.util.Locale.ROOT, minuteOfDay / 60, minuteOfDay % 60)
 
     fun now(): Int = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
 

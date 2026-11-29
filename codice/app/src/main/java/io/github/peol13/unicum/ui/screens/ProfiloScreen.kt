@@ -515,18 +515,18 @@ internal fun HealthConnectCard() {
             HealthConnectSource.Status.Unavailable,
             HealthConnectSource.Status.UpdateRequired -> {
                 Text(
-                    if (s == HealthConnectSource.Status.UpdateRequired)
-                        tr("Health Connect va aggiornato per poter essere usato.")
-                    else tr("Health Connect non è installato su questo telefono."),
+                    when {
+                        s == HealthConnectSource.Status.UpdateRequired -> tr("Health Connect va aggiornato per poter essere usato.")
+                        HealthConnectSource.androidTooOld ->
+                            tr("Health Connect funziona da Android 9 in poi: su questo telefono UNICUM si usa senza i dati di orologio, anello e bilancia.")
+                        else -> tr("Health Connect non è installato su questo telefono.")
+                    },
                     color = UnicumDark, style = UnicumType.Detail
                 )
-                Spacer(Modifier.height(10.dp))
-                UnicumButton(tr("Apri Play Store"), onClick = {
-                    val uri = Uri.parse("market://details?id=com.google.android.apps.healthdata")
-                    runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                })
+                if (!HealthConnectSource.androidTooOld || s == HealthConnectSource.Status.UpdateRequired) {
+                    Spacer(Modifier.height(10.dp))
+                    UnicumButton(tr("Apri Play Store"), onClick = { openHealthConnectStore(context) })
+                }
             }
 
             is HealthConnectSource.Status.Available -> {
@@ -614,10 +614,21 @@ internal fun openHealthConnectSettings(context: android.content.Context) {
     val attempts = listOf(
         { Intent(androidx.health.connect.client.HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS) },
         { androidx.health.connect.client.HealthConnectClient.getHealthConnectManageDataIntent(context) },
-        { Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata")) }
+        { Intent(Intent.ACTION_VIEW, Uri.parse(HC_MARKET)) },
+        { Intent(Intent.ACTION_VIEW, Uri.parse(HC_WEB)) }
     )
     for (make in attempts) {
         if (runCatching { context.startActivity(make().addFlags(flags)) }.isSuccess) return
+    }
+}
+
+private const val HC_MARKET = "market://details?id=com.google.android.apps.healthdata"
+private const val HC_WEB = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata"
+
+/** La pagina di Health Connect nel Play Store; senza Play Store (telefoni senza servizi Google) quella web. */
+internal fun openHealthConnectStore(context: android.content.Context) {
+    for (url in listOf(HC_MARKET, HC_WEB)) {
+        if (runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
     }
 }
 
