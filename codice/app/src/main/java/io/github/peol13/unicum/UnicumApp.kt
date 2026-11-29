@@ -200,7 +200,7 @@ object UnicumAppState {
             reload(context)
             HealthConnectWriter.deleteMeals(context, listOf(meal.id))
         }
-        // Annulla: lo stesso alimento torna con lo stesso id (e lo stesso record in Health Connect)
+        // Annulla: lo stesso alimento (quantità, tipo e orario) torna come voce nuova, con un nuovo record in Health Connect
         undo = UndoAction(tr("«%s» eliminato", io.github.peol13.unicum.data.FoodNames.label(meal.name))) {
             scope.launch {
                 val ids = UnicumRepository.insertMeals(context, date, listOf(meal))
