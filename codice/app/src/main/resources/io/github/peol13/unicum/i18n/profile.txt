@@ -1002,3 +1002,26 @@ es: Base de alimentos mejorada: búsqueda más precisa, incluso con erratas o no
 fr: Base d'aliments améliorée : recherche plus précise, même avec des fautes de frappe ou des noms au pluriel.
 de: Verbesserte Lebensmittel-Datenbank: genauere Suche, auch mit Tippfehlern oder Pluralformen.
 pt: Banco de alimentos melhorado: busca mais precisa, mesmo com erros de digitação ou nomes no plural.
+
+# Interruttore nascosto per chi sviluppa: 7 tocchi sulla versione (DevDevice)
+
+it: Questo dispositivo non conta più nelle statistiche.
+en: This device no longer counts in the statistics.
+es: Este dispositivo ya no cuenta en las estadísticas.
+fr: Cet appareil ne compte plus dans les statistiques.
+de: Dieses Gerät zählt nicht mehr in den Statistiken.
+pt: Este dispositivo não conta mais nas estatísticas.
+
+it: Questo dispositivo torna a contare nelle statistiche.
+en: This device counts in the statistics again.
+es: Este dispositivo vuelve a contar en las estadísticas.
+fr: Cet appareil compte de nouveau dans les statistiques.
+de: Dieses Gerät zählt wieder in den Statistiken.
+pt: Este dispositivo volta a contar nas estatísticas.
+
+it: Dispositivo escluso dalle statistiche
+en: Device excluded from the statistics
+es: Dispositivo excluido de las estadísticas
+fr: Appareil exclu des statistiques
+de: Gerät von den Statistiken ausgeschlossen
+pt: Dispositivo excluído das estatísticas

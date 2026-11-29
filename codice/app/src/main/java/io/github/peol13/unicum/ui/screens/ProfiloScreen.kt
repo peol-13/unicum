@@ -231,13 +231,45 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit) {
                     Icons.Rounded.Info, tr("Informazioni"), tr("Novità, privacy, licenza e crediti")
                 ) { page = "info" }
                 Spacer(Modifier.height(18.dp))
-                Text(
-                    "UNICUM ${io.github.peol13.unicum.BuildConfig.VERSION_NAME} · Your health. Unified.",
-                    color = UnicumDark.copy(alpha = .4f), style = UnicumType.Note,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                )
+                VersionLine()
             }
         }
+    }
+}
+
+/**
+ * Versione in fondo al Profilo. Interruttore nascosto per chi sviluppa: [DevDevice.TAPS] tocchi di fila
+ * escludono questo dispositivo dalle statistiche (conteggio anonimo e statistiche dettagliate), altrettanti lo riammettono.
+ */
+@Composable
+private fun VersionLine() {
+    val context = LocalContext.current
+    val dev = io.github.peol13.unicum.data.DevDevice
+    var taps by remember { mutableStateOf(0) }
+    var lastTap by remember { mutableStateOf(0L) }
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable(
+            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null
+        ) {
+            val now = System.currentTimeMillis()
+            taps = if (now - lastTap < 1500) taps + 1 else 1
+            lastTap = now
+            if (taps >= io.github.peol13.unicum.data.DevDevice.TAPS) {
+                taps = 0
+                dev.toggleExcluded()
+                android.widget.Toast.makeText(
+                    context,
+                    if (dev.excluded) tr("Questo dispositivo non conta più nelle statistiche.") else tr("Questo dispositivo torna a contare nelle statistiche."),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    ) {
+        Text(
+            "UNICUM ${io.github.peol13.unicum.BuildConfig.VERSION_NAME} · Your health. Unified.",
+            color = UnicumDark.copy(alpha = .4f), style = UnicumType.Note
+        )
+        if (dev.excluded) Text(tr("Dispositivo escluso dalle statistiche"), color = UnicumDark.copy(alpha = .4f), style = UnicumType.Note)
     }
 }
 

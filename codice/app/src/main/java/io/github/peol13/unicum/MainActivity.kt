@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         io.github.peol13.unicum.data.RunGoalStore.init(applicationContext)
         MealReminders.scheduleAll(applicationContext)
         AutoBackup.init(applicationContext)
+        io.github.peol13.unicum.data.DevDevice.init(applicationContext)
         UsageStats.init(applicationContext)
         io.github.peol13.unicum.data.AnonCount.init(applicationContext)
         io.github.peol13.unicum.data.UpdateCheck.init(applicationContext)
@@ -78,7 +79,7 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Statistiche anonime (solo se l'utente ha detto sì): riepilogo dei giorni passati, max una volta al giorno
                 launch { UsageStats.sendIfDue(usageFeatures()) }
-                // Conteggio anonimo delle aperture (per tutti, senza codice; si spegne dal Profilo): max una volta al giorno
+                // Conteggio anonimo delle aperture (per tutti, senza codice; spento solo sui dispositivi di sviluppo): max una volta al giorno
                 launch { io.github.peol13.unicum.data.AnonCount.sendIfDue(usageFeatures()) }
                 // Nuova versione su GitHub? Max una volta al giorno; il banner compare nella Home
                 launch { io.github.peol13.unicum.data.UpdateCheck.checkIfDue() }
