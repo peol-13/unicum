@@ -111,7 +111,8 @@ object PlanStructure {
         tokens.forEachIndexed { i, tok ->
             val rm = repeat.matchEntire(tok)
             if (rm != null) {
-                val n = rm.groupValues[1].toInt()
+                // toIntOrNull: un numero enorme scritto per sbaglio in Notion non deve chiudere l'app
+                val n = rm.groupValues[1].toIntOrNull() ?: return null
                 val inner = splitPlus(rm.groupValues[2])
                 val work = inner.getOrNull(0)?.let(::part) ?: return null
                 val rest = inner.getOrNull(1)?.let(::part)

@@ -68,7 +68,10 @@ class MainActivity : ComponentActivity() {
         io.github.peol13.unicum.data.UpdateCheck.init(applicationContext)
         io.github.peol13.unicum.data.FeedbackPrompt.init(applicationContext)
         BackgroundSync.schedule(applicationContext)
-        handleIntent(intent)
+        // Solo al primo avvio di questa Activity: dopo una rotazione, o riaprendo dalle app recenti un'app chiusa da
+        // Android, l'Intent del widget/promemoria torna con gli extra e riaprirebbe il pasto o gli Allenamenti
+        val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (savedInstanceState == null && !fromHistory) handleIntent(intent)
 
         lifecycleScope.launch {
             UnicumAppState.initPersistence(applicationContext)

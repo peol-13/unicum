@@ -326,7 +326,9 @@ object NotionPlan {
         val t = text.trim()
         if (t.isEmpty()) return null
         val path = t.substringBefore('?').substringBefore('#')
-        val hex = Regex("[0-9a-fA-F]{32}").findAll(path.replace("-", "")).lastOrNull()?.value
+        // L'id sta in fondo al titolo del link ("Programma-10K-2026-<id>"): tolti i trattini, le ultime lettere
+        // o cifre esadecimali del titolo ("…2026") si attaccano all'id, quindi contano le ultime 32, non le prime
+        val hex = Regex("[0-9a-fA-F]{32,}").findAll(path.replace("-", "")).lastOrNull()?.value?.takeLast(32)
         return hex?.lowercase()
     }
 

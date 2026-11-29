@@ -126,6 +126,15 @@ class NotionPlanTest {
             NotionPlan.parseDatabaseId("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9")
         )
         assertNull(NotionPlan.parseDatabaseId("non è un link"))
+        // Titolo nel link che finisce con caratteri esadecimali ("2026", "Bed"): l'id resta le ultime 32 cifre
+        assertEquals(
+            "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+            NotionPlan.parseDatabaseId("https://www.notion.so/Programma-10K-2026-0a1b2c3d4e5f60718293a4b5c6d7e8f9?v=0123456789abcdef0123456789abcdef")
+        )
+        assertEquals(
+            "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+            NotionPlan.parseDatabaseId("https://www.notion.so/workspace/Registro-Bed-0a1b2c3d4e5f60718293a4b5c6d7e8f9")
+        )
     }
 
     @Test

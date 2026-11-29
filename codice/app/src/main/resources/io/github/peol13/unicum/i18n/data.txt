@@ -557,6 +557,13 @@ fr: échec de la synchro
 de: Synchronisierung fehlgeschlagen
 pt: falha na sincronização
 
+it: nessun aggiornamento da fare
+en: nothing to update
+es: nada que actualizar
+fr: rien à mettre à jour
+de: nichts zu aktualisieren
+pt: nada para atualizar
+
 it: backup fatto
 en: backup done
 es: copia hecha

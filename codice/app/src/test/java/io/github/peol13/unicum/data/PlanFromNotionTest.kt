@@ -69,6 +69,12 @@ class PlanFromNotionTest {
     }
 
     @Test
+    fun hugeRepeatCountIsIgnoredWithoutCrashing() {
+        // Un numero di ripetute che non sta in un Int (errore di battitura in Notion): niente struttura, niente crash
+        assertNull(PlanStructure.parse("10' + 99999999999×(3' + 2') + 5'"))
+    }
+
+    @Test
     fun commentAfterTheRepeatsAndNoLastRecovery() {
         // Come nel programma del 26/11/2026: commento dopo la parentesi, l'ultima ripetuta senza recupero
         val s = PlanStructure.parse(

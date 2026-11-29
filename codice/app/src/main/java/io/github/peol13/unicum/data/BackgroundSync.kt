@@ -102,7 +102,7 @@ object BackgroundSync {
         step("Widget") { UnicumWidget.refresh(app) }
 
         prefs(app).edit().putLong("last_run", System.currentTimeMillis())
-            .putString("last_note", notes.joinToString(", ").ifEmpty { "nessun aggiornamento da fare" }).apply()
+            .putString("last_note", notes.joinToString(", ").ifEmpty { tr("nessun aggiornamento da fare") }).apply()
     }
 
     private suspend fun step(name: String, block: suspend () -> Unit) {
