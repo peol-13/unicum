@@ -231,7 +231,9 @@ fun AddMealDialog(
         // Se Open Food Facts trova un prodotto che le regole locali non riconoscono (es. nome in un'altra
         // lingua) lo si mostra lo stesso, in fondo, come corrispondenza debole
         val shown = foods.mapTo(HashSet()) { it.name }
-        val extraOnline = online.filter { it.name !in shown }
+        // Una volta per nome: Open Food Facts ha spesso lo stesso prodotto due volte (codici diversi) e due voci con lo
+        // stesso nome davano due chiavi uguali all'elenco, che chiudeva l'app
+        val extraOnline = online.filter { it.name !in shown }.distinctBy { it.name }
         Triple(r.partial, foods + extraOnline, strengths + List(extraOnline.size) { 1 })
     }
     val partialResults = search.first
