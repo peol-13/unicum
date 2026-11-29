@@ -170,9 +170,10 @@ fun AddMealDialog(
     val scope = rememberCoroutineScope()
     var online by remember { mutableStateOf<OnlineState>(OnlineState.Idle) }
 
-    // La ricerca è pronta per scrivere appena si apre il foglio (non quando si riprende una bozza)
+    // All'apertura la tastiera resta chiusa: così si vedono i pasti salvati e gli alimenti più usati.
+    // Si apre toccando la ricerca; dopo un'aggiunta da una ricerca torna sulla ricerca per il prossimo
     val searchFocus = remember { FocusRequester() }
-    var focusTick by remember { mutableStateOf(if (draft?.items.isNullOrEmpty()) 1 else 0) }
+    var focusTick by remember { mutableStateOf(0) }
     LaunchedEffect(focusTick) {
         if (focusTick == 0) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
