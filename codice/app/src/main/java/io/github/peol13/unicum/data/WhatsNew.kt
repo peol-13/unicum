@@ -12,7 +12,7 @@ object WhatsNew {
 
     val releases = listOf(
         Release(
-            "1.2.1", listOf(
+            "1.3.0", listOf(
                 tk("Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario."),
                 tk("Ricerca dei prodotti di marca riparata: alimenti e prodotti online in un solo elenco, e un tuo alimento si crea con un tocco."),
                 tk("Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto."),

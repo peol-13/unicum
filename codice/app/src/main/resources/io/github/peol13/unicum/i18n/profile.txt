@@ -1001,7 +1001,7 @@ fr: Prêt à s'entraîner : un pourcentage à côté de la récupération, calcu
 de: Trainingsbereitschaft: ein Prozentwert neben der Erholung, berechnet aus der HRV im Vergleich zur Vornacht.
 pt: Prontidão para treinar: uma porcentagem ao lado da recuperação, calculada com a HRV em relação à noite anterior.
 
-# Novità 1.2.1 (WhatsNew.kt)
+# Novità 1.3.0 (WhatsNew.kt)
 it: Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario.
 en: Vitamins and minerals: iron, calcium, potassium, magnesium and vitamins C and A in foods, added up in the Diary.
 es: Vitaminas y minerales: hierro, calcio, potasio, magnesio y vitaminas C y A de los alimentos, sumados en el Diario.
