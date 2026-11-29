@@ -82,7 +82,10 @@ fun BackupPage() {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = UnicumRepository.exportBackup(context, includeNotion)
-                    context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    // "wt" svuota il file prima di scrivere; alcuni posti (app di cloud) non lo conoscono: il file è nuovo, "w" basta
+                    val out = runCatching { context.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+                        ?: context.contentResolver.openOutputStream(uri, "w") ?: error("file non apribile")
+                    out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
             busy = false
