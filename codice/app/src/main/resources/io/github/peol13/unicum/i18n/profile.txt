@@ -1002,6 +1002,27 @@ de: Trainingsbereitschaft: ein Prozentwert neben der Erholung, berechnet aus der
 pt: Prontidão para treinar: uma porcentagem ao lado da recuperação, calculada com a HRV em relação à noite anterior.
 
 # Novità 1.3.0 (WhatsNew.kt)
+it: Acqua e caffeina: una card nella Home con i pulsanti rapidi e quanta caffeina avrai ancora in corpo all'ora di dormire.
+en: Water and caffeine: a Home card with quick buttons and how much caffeine you'll still have in your body at bedtime.
+es: Agua y cafeína: una tarjeta en Inicio con botones rápidos y cuánta cafeína tendrás aún en el cuerpo a la hora de dormir.
+fr: Eau et caféine : une carte sur l'Accueil avec des boutons rapides et la caféine qu'il te restera dans le corps à l'heure du coucher.
+de: Wasser und Koffein: eine Karte auf dem Start mit Schnelltasten und wie viel Koffein du zur Schlafenszeit noch im Körper hast.
+pt: Água e cafeína: um cartão no Início com botões rápidos e quanta cafeína você ainda terá no corpo na hora de dormir.
+
+it: Curva della caffeina nei dettagli: fino a che ora va bene un altro caffè e come caffeina e acqua si legano a sonno, HRV e corse.
+en: Caffeine curve in the details: until what time another coffee is fine, and how caffeine and water relate to sleep, HRV and runs.
+es: Curva de la cafeína en los detalles: hasta qué hora está bien otro café y cómo se relacionan la cafeína y el agua con el sueño, la HRV y las carreras.
+fr: Courbe de la caféine dans les détails : jusqu'à quelle heure un autre café passe, et le lien entre caféine, eau, sommeil, HRV et courses.
+de: Koffeinkurve in den Details: bis wann noch ein Kaffee in Ordnung ist und wie Koffein und Wasser mit Schlaf, HRV und Läufen zusammenhängen.
+pt: Curva da cafeína nos detalhes: até que horas mais um café vai bem e como cafeína e água se ligam ao sono, à HRV e às corridas.
+
+it: Obiettivo dell'acqua che sale con gli allenamenti del giorno, e nella pagina di ogni allenamento quanta acqua bere dopo.
+en: A water goal that rises with the day's workouts, and on each workout's page how much water to drink afterwards.
+es: Un objetivo de agua que sube con los entrenamientos del día y, en la página de cada entrenamiento, cuánta agua beber después.
+fr: Un objectif d'eau qui monte avec les entraînements du jour, et sur la page de chaque entraînement la quantité d'eau à boire après.
+de: Ein Wasserziel, das mit den Trainings des Tages steigt, und auf der Seite jedes Trainings, wie viel Wasser du danach trinken solltest.
+pt: Uma meta de água que sobe com os treinos do dia e, na página de cada treino, quanta água beber depois.
+
 it: Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario.
 en: Vitamins and minerals: iron, calcium, potassium, magnesium and vitamins C and A in foods, added up in the Diary.
 es: Vitaminas y minerales: hierro, calcio, potasio, magnesio y vitaminas C y A de los alimentos, sumados en el Diario.
