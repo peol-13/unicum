@@ -120,6 +120,11 @@
   .how .card p { flex: 1; margin-bottom: 20px; }
   .how .btn { text-align: center; }
   .meta { font-size: 13px; color: var(--muted); margin-top: 10px; text-align: center; }
+  /* Passo 1 dopo un tocco su "Scarica": il download è già partito, il bottone lo dice (così non si tocca due volte) */
+  .how .after { display: none; }
+  .how .started .before { display: none; }
+  .how .started .after { display: block; }
+  .how .started .btn.solid { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }
   .play { margin-top: 22px; background: #045F6A; color: #F9F6EF; border-radius: 28px; padding: 40px 44px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
   .play h3 { font-size: 24px; line-height: 1.25; margin-bottom: 10px; }
   .play p { color: #dcefed; margin: 0; max-width: 36em; }
@@ -358,8 +363,9 @@
         <div class="n">1</div>
         <h3 data-t="how1.h">Scarica l'APK</h3>
         <p data-t="how1.p">Dal telefono, tocca il bottone: il download dell'ultima versione parte subito.</p>
-        <a class="btn solid" href="https://github.com/peol-13/unicum/releases/latest/download/unicum.apk" data-download data-goatcounter-click="scarica-apk-passi" data-goatcounter-title="Scarica (passo 1)" data-t="how1.btn">Scarica l'APK</a>
-        <div class="meta" data-t="how1.meta">Ultima versione · circa 30 MB</div>
+        <a class="btn solid" href="https://github.com/peol-13/unicum/releases/latest/download/unicum.apk" data-download data-goatcounter-click="scarica-apk-passi" data-goatcounter-title="Scarica (passo 1)"><span class="before" data-t="how1.btn">Scarica l'APK</span><span class="after" data-t="how1.done">Download partito ✓</span></a>
+        <div class="meta before" data-t="how1.meta">Ultima versione · circa 30 MB</div>
+        <div class="meta after" data-t="how1.again">Lo trovi tra le notifiche. Non è partito? Tocca di nuovo.</div>
       </div>
       <div class="card reveal" style="--d:.08s">
         <div class="n">2</div>
@@ -523,7 +529,12 @@
     // "Scarica": il link scarica subito l'APK (la pagina resta aperta) e qui si scorre ai tre passi per installarlo.
     // Niente cambio di #: una navigazione interrotterebbe il download appena partito
     var dl = t.closest('[data-download]');
-    if (dl) { var pr = document.getElementById('prova'); if (pr) pr.scrollIntoView({ behavior: 'smooth' }); }
+    // Il bottone del passo 1 diventa "Download partito ✓": prima invitava a un secondo tocco (2 clic, 1 download)
+    if (dl) {
+      var pr = document.getElementById('prova'); if (pr) pr.scrollIntoView({ behavior: 'smooth' });
+      var step1 = document.querySelector('.how [data-download]');
+      if (step1) step1.closest('.card').classList.add('started');
+    }
   });
   if (canDialog) {
     dlg.addEventListener('click', function (e) {
