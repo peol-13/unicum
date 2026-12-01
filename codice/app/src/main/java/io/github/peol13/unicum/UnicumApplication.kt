@@ -10,5 +10,7 @@ class UnicumApplication : Application() {
         // Dati arrivati dal backup di Google su un telefono nuovo: via quello che valeva solo per il telefono di prima
         io.github.peol13.unicum.data.RestoreGuard.check(this)
         I18n.init(this)
+        // Chiusure per errore: tipo di errore e punto del codice, nel conteggio anonimo (inviati alla prossima apertura)
+        io.github.peol13.unicum.data.AnonCount.installCrashHandler(this)
     }
 }

@@ -137,6 +137,10 @@ fun SetupScreen(onDone: () -> Unit) {
     var forward by SetupDraft::forward
     val steps = Step.entries.filter { it != Step.PLAN_SETUP || SetupDraft.plan == PlanChoice.NOTION || SetupDraft.plan == PlanChoice.PDF }
     val step = steps[index.coerceIn(0, steps.lastIndex)]
+    // Conteggio anonimo: fin dove arriva la configurazione iniziale (solo il passo, mai le risposte)
+    androidx.compose.runtime.LaunchedEffect(step) {
+        io.github.peol13.unicum.data.AnonCount.event("/setup/" + step.ordinal.toString().padStart(2, '0') + "-" + step.name.lowercase().replace('_', '-'))
+    }
 
     fun go(delta: Int) {
         forward = delta > 0
@@ -144,6 +148,7 @@ fun SetupScreen(onDone: () -> Unit) {
     }
 
     fun finish() {
+        io.github.peol13.unicum.data.AnonCount.event("/setup/completata")
         form.save()
         SetupDraft.statsChoice?.let { UsageStats.choose(it) }
         UserSettings.chooseDashboardMode(SetupDraft.mode)

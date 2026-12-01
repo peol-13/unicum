@@ -153,6 +153,7 @@ object UnicumAppState {
     // I pasti vanno anche su Health Connect (se c'è il permesso di scrittura), dopo aver aggiornato la UI
     fun addMeals(context: Context, newMeals: List<Meal>) {
         val date = selectedDate
+        io.github.peol13.unicum.data.AnonCount.action("pasto")
         scope.launch {
             val ids = UnicumRepository.insertMeals(context, date, newMeals)
             reload(context)
@@ -241,6 +242,7 @@ object UnicumAppState {
      */
     fun addDrink(context: Context, kind: String, ml: Int, caffeineMg: Float, minuteOfDay: Int? = null, withUndo: Boolean = true) {
         val date = selectedDate
+        io.github.peol13.unicum.data.AnonCount.action("bevanda")
         val at = when {
             minuteOfDay != null -> MealTime.toMillis(date, minuteOfDay)
             isToday -> System.currentTimeMillis()
@@ -289,6 +291,7 @@ object UnicumAppState {
 
     fun addActivity(context: Context, activity: Activity) {
         val date = selectedDate
+        io.github.peol13.unicum.data.AnonCount.action("allenamento-a-mano")
         scope.launch {
             UnicumRepository.insertActivity(context, date, activity)
             reload(context)

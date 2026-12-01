@@ -136,4 +136,92 @@ class AnonHitsTest {
         assertEquals(listOf("2026-11-26"), b.sentDays)
         assertEquals(9, b.hits.size)
     }
+
+    // ---------- Eventi ----------
+
+    @Test
+    fun eventsCountOncePerDayAndOldOnesAreDropped() {
+        var e = AnonHits.addEvent(null, today, "/azione/pasto")
+        e = AnonHits.addEvent(e, today, "/azione/pasto")
+        e = AnonHits.addEvent(e, today, "/Aperta-da/Widget Calorie")
+        assertEquals("2026-11-26|/azione/pasto;2026-11-26|/aperta-da/widget-calorie", e)
+        val old = AnonHits.addEvent(null, today.minusDays(20), "/azione/pasto")
+        assertEquals("2026-11-26|/azione/bevanda", AnonHits.addEvent(old, today, "/azione/bevanda"))
+    }
+
+    @Test
+    fun eventBatchSendsTodayWithoutTimeAndPastAtNoon() {
+        var e = AnonHits.addEvent(null, today.minusDays(1), "/crash/1.3.0/IllegalStateException/Home.kt-12")
+        e = AnonHits.addEvent(e, today, "/prima-apertura")
+        e = AnonHits.addEvent(e, today.plusDays(1), "/azione/pasto") // orologio indietro dopo: nel futuro, aspetta
+        val b = AnonHits.eventBatch(e, today)
+        assertEquals(listOf("/crash/1.3.0/IllegalStateException/Home.kt-12", "/prima-apertura"), b.hits.map { it.path })
+        assertEquals(Instant.parse("2026-11-25T12:00:00Z"), b.hits[0].createdAt)
+        assertEquals(null, b.hits[1].createdAt)
+        assertEquals("Prima apertura", b.hits[1].title)
+        val left = AnonHits.eventsWithout(e, b.sent)
+        assertEquals("2026-11-27|/azione/pasto", left)
+    }
+
+    @Test
+    fun sentEventsAreNotCountedAgainTheSameDay() {
+        val done = AnonHits.markDone(null, listOf("2026-11-26" to "/azione/pasto", "2026-11-20" to "/azione/backup"), today)
+        assertEquals("2026-11-26|/azione/pasto", done)
+        assertTrue(AnonHits.isDone(done, today, "/azione/pasto"))
+        assertFalse(AnonHits.isDone(done, today.plusDays(1), "/azione/pasto"))
+    }
+
+    @Test
+    fun milestonesAreReachedOnceAndCanArriveTogether() {
+        val first = LocalDate.of(2026, 11, 1)
+        assertEquals(emptyList<Int>(), AnonHits.dueMilestones(first, first, null))
+        assertEquals(listOf(1), AnonHits.dueMilestones(first, first.plusDays(1), null))
+        // Torna dopo 20 giorni: ancora usata dopo 1, 3, 7 e 14 giorni
+        assertEquals(listOf(3, 7, 14), AnonHits.dueMilestones(first, first.plusDays(20), "1"))
+        assertEquals("1,3,7,14", AnonHits.addMilestones("1", listOf(3, 7, 14)))
+        assertEquals(emptyList<Int>(), AnonHits.dueMilestones(first, first.plusDays(20), "1,3,7,14"))
+    }
+
+    @Test
+    fun weeklyFrequencyCountsTheSevenDaysBefore() {
+        var d: String? = null
+        for (i in listOf(9, 5, 2, 1)) d = AnonHits.recentDays(d, today.minusDays(i.toLong()))
+        d = AnonHits.recentDays(d, today)
+        assertEquals(3, AnonHits.daysUsedBefore(d, today, 7)) // 1, 2, 5 giorni fa; oggi e 9 giorni fa no
+        // si tengono 35 giorni
+        val long = AnonHits.recentDays("2026-01-01,2026-11-25", today)
+        assertEquals("2026-11-25,2026-11-26", long)
+    }
+
+    @Test
+    fun updatePathHasOnlyVersions() {
+        assertEquals("/aggiornamento/da/1.2/a/1.3.0", AnonHits.updatePath("1.2", "1.3.0"))
+    }
+
+    @Test
+    fun crashPathUsesRootCauseAndFirstAppFrameNeverTheMessage() {
+        val root = IllegalStateException("dato privato 72 kg")
+        root.stackTrace = arrayOf(
+            StackTraceElement("kotlin.collections.CollectionsKt", "first", "_Collections.kt", 200),
+            StackTraceElement("io.github.peol13.unicum.ui.screens.BodyCompositionCardKt", "Chart", "BodyCompositionCard.kt", 281),
+        )
+        val wrapped = RuntimeException("Unable to start activity", root)
+        val path = AnonHits.crashPath("1.3.0-debug", wrapped)
+        assertEquals("/crash/1.3.0/IllegalStateException/BodyCompositionCard.kt-281", path)
+        assertFalse(path.contains("72"))
+        // Senza frame dell'app: il primo; senza file: classe.metodo
+        val lib = NoSuchElementException()
+        lib.stackTrace = arrayOf(StackTraceElement("a.b", "c", null, -1))
+        assertEquals("/crash/1.3.0/NoSuchElementException/b.c", AnonHits.crashPath("1.3.0", lib))
+        // Il percorso del crash resta com'è (maiuscole) anche salvato come evento
+        assertTrue(AnonHits.addEvent(null, today, path).endsWith("|$path"))
+    }
+
+    @Test
+    fun permissionsBecomeTheirOwnCounts() {
+        val i = info.copy(features = listOf("perm_health-connect/tutti", "perm_notifiche/no"))
+        val paths = AnonHits.build("2026-11-26", null, today, i, now).hits.map { it.path }
+        assertTrue("/permesso/health-connect/tutti" in paths)
+        assertTrue("/permesso/notifiche/no" in paths)
+    }
 }

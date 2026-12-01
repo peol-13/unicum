@@ -27,3 +27,8 @@
 -keep class com.google.firebase.components.** { *; }
 # CameraX carica la sua configurazione per nome dal manifest
 -keep class androidx.camera.** { *; }
+# Conteggio anonimo delle chiusure per errore (AnonCount.crashPath): nomi delle classi di UNICUM, file e righe
+# restano leggibili nello stack, così "/crash/…/BodyCompositionCard.kt-281" si ritrova nel codice senza mapping.
+# Il codice è pubblico: offuscare i nomi non protegge niente.
+-keepnames class io.github.peol13.unicum.**
+-keepattributes SourceFile,LineNumberTable

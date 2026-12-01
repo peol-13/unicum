@@ -22,7 +22,8 @@ object UpdateNotifier {
         // Apre l'app: nella Home c'è il banner che scarica e installa l'aggiornamento
         val open = PendingIntent.getActivity(
             context, NOTIFICATION_ID,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(AnonCount.EXTRA_FROM, "notifica-aggiornamento"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val text = tr("Tocca per aprire l'app e installarla: i tuoi dati restano.")

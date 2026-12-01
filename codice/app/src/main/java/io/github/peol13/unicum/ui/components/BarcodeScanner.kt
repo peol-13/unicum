@@ -63,6 +63,8 @@ import io.github.peol13.unicum.ui.theme.UnicumType
 @Composable
 fun BarcodeScannerDialog(onCode: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    // Conteggio anonimo: solo che la scansione è riuscita, mai il codice
+    val onCode: (String) -> Unit = { code -> io.github.peol13.unicum.data.AnonCount.action("codice-a-barre"); onCode(code) }
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }

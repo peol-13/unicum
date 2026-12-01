@@ -63,6 +63,7 @@ object OpenFoodFacts {
      */
     suspend fun search(query: String, limit: Int = 25): Result<List<Food>> {
         if (luceneQuery(query).isBlank()) return Result.success(emptyList())
+        AnonCount.action("ricerca-online") // solo che c'è stata una ricerca, mai cosa
         val lang = I18n.locale.language
         val country = countryTag(runCatching { AppLocales.systemLocale().country }.getOrNull(), lang)
         val key = cacheKey(query, lang, country)

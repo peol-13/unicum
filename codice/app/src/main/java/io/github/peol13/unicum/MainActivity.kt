@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
                 launch { UsageStats.sendIfDue(usageFeatures()) }
                 // Conteggio anonimo delle aperture (per tutti, senza codice; spento solo sui dispositivi di sviluppo):
                 // il giorno si segna subito, l'invio (max una volta al giorno) continua anche se l'app si chiude
-                io.github.peol13.unicum.data.AnonCount.opened(usageFeatures())
+                io.github.peol13.unicum.data.AnonCount.opened(usageFeatures(), permissions = { anonPermissions() })
                 // Nuova versione su GitHub? Max una volta al giorno; il banner compare nella Home
                 launch { io.github.peol13.unicum.data.UpdateCheck.checkIfDue() }
                 // Giorni d'uso per la card "Come ti trovi?" (una volta al giorno)
@@ -122,6 +122,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Stato dei permessi, senza valori: solo per il conteggio anonimo ("perm_health-connect/tutti"). */
+    private suspend fun anonPermissions(): List<String> {
+        val hc = when (val s = io.github.peol13.unicum.data.HealthConnectSource.status(applicationContext)) {
+            is io.github.peol13.unicum.data.HealthConnectSource.Status.Available -> when {
+                s.allGranted -> "tutti"
+                s.anyGranted -> "alcuni"
+                else -> "nessuno"
+            }
+            io.github.peol13.unicum.data.HealthConnectSource.Status.UpdateRequired -> "da-aggiornare"
+            io.github.peol13.unicum.data.HealthConnectSource.Status.Unavailable -> "non-disponibile"
+        }
+        val notifications = androidx.core.app.NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()
+        return listOf("perm_health-connect/$hc", "perm_notifiche/" + if (notifications) "si" else "no")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // In secondo piano: gli eventi di oggi (azioni, passi della configurazione) partono subito
+        io.github.peol13.unicum.data.AnonCount.flush()
+    }
+
     /** Funzioni in uso, senza valori: solo per le statistiche anonime. */
     private fun usageFeatures(): List<String> = buildList {
         if (UserSettings.lastSyncMillis > 0) add("health_connect")
@@ -143,6 +164,10 @@ class MainActivity : ComponentActivity() {
 
     /** Dal widget o da un promemoria: apre la registrazione del pasto o la sezione Allenamenti (una volta sola per Intent). */
     private fun handleIntent(intent: Intent?) {
+        intent?.getStringExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)?.let {
+            intent.removeExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)
+            io.github.peol13.unicum.data.AnonCount.event("/aperta-da/$it")
+        }
         if (intent?.getBooleanExtra(io.github.peol13.unicum.data.WeeklySummary.EXTRA_OPEN_WEEK, false) == true) {
             intent.removeExtra(io.github.peol13.unicum.data.WeeklySummary.EXTRA_OPEN_WEEK)
             UnicumAppState.pendingOpenWeek = true

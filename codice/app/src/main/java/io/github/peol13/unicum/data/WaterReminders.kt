@@ -181,7 +181,7 @@ object WaterReminders {
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(UnicumWidget.openAppIntent(context, NOTIFICATION_ID, null))
+            .setContentIntent(UnicumWidget.openAppIntent(context, NOTIFICATION_ID, null, from = "notifica-acqua"))
             .setAutoCancel(true)
             .addAction(0, "+ ${glass.ml} ml", addIntent(context, glass, 402))
             .addAction(0, "+ ${bottle.ml} ml", addIntent(context, bottle, 403))

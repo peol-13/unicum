@@ -77,6 +77,7 @@ object WeeklySummary {
         val open = PendingIntent.getActivity(
             app, NOTIFICATION_ID,
             Intent(app, MainActivity::class.java).putExtra(EXTRA_OPEN_WEEK, true)
+                .putExtra(AnonCount.EXTRA_FROM, "notifica-settimana")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

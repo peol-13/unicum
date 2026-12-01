@@ -76,9 +76,13 @@ object UnicumWidget {
     }
 
     /** Intent che apre l'app, facoltativamente sulla registrazione di un pasto o sulla sezione Allenamenti. */
-    fun openAppIntent(context: Context, requestCode: Int, addMealType: String?, openTraining: Boolean = false): PendingIntent {
+    fun openAppIntent(
+        context: Context, requestCode: Int, addMealType: String?, openTraining: Boolean = false, from: String? = null,
+    ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        // Da dove si apre l'app (widget o notifica): solo per il conteggio anonimo
+        if (from != null) intent.putExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM, from)
         if (addMealType != null) intent.putExtra(EXTRA_ADD_MEAL, addMealType)
         if (openTraining) intent.putExtra(EXTRA_OPEN_TRAINING, true)
         return PendingIntent.getActivity(
@@ -126,9 +130,9 @@ object UnicumWidget {
             )
             setRing(context, R.id.widget_ring_track, R.id.widget_ring, eaten / goal.coerceAtLeast(1).toFloat())
             setDeficitLine(context, R.id.widget_deficit_line, R.id.widget_deficit_marker, deficit, UserSettings.targetDeficitKcal)
-            setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, 400, null))
+            setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, 400, null, from = "widget-calorie"))
             setTextViewText(R.id.widget_add, tr("+ Pasto"))
-            setOnClickPendingIntent(R.id.widget_add, openAppIntent(context, 401, ""))
+            setOnClickPendingIntent(R.id.widget_add, openAppIntent(context, 401, "", from = "widget-calorie-aggiungi"))
         }
         manager.updateAppWidget(ids, views)
     }

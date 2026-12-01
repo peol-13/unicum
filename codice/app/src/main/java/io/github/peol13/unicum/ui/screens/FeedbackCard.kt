@@ -46,6 +46,7 @@ fun FeedbackCard() {
             UnicumButton(
                 tr("Rispondi"),
                 onClick = {
+                    io.github.peol13.unicum.data.AnonCount.action("parere-modulo")
                     openUrl(context, FeedbackPrompt.formUrl())
                     FeedbackPrompt.answered()
                 },

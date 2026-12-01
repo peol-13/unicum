@@ -60,6 +60,9 @@ object ApkUpdate {
                 return@launch
             }
             state = State.Ready(file)
+            // Conteggio anonimo: il prossimo avvio con questa versione arriva dall'aggiornamento nell'app
+            AnonCount.updateStarted(version)
+            AnonCount.action("aggiornamento-scaricato")
             install(app)
         }
     }

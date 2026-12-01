@@ -168,6 +168,7 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
     var editingExercises by remember { mutableStateOf(false) }
     fun saveFeedback(f: WorkoutFeedback) {
         feedback = f
+        io.github.peol13.unicum.data.AnonCount.action("dettagli-allenamento")
         scope.launch { UnicumRepository.saveWorkoutFeedback(context, externalId, f) }
     }
     detail?.let { raw ->

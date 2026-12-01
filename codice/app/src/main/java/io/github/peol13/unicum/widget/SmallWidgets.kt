@@ -65,7 +65,7 @@ class DeficitWidgetProvider : SmallWidgetProvider() {
                 setTextViewText(R.id.wd_value, "${UnicumWidget.fmt(kotlin.math.abs(today.deficit))} kcal")
                 setTextViewText(R.id.wd_goal, tr("obiettivo %s", UnicumWidget.fmt(goal)))
                 setDeficitLine(context, R.id.wd_line, R.id.wd_marker, today.deficit, goal, innerWidthDp(manager, id, paddingDp = 14))
-                setOnClickPendingIntent(R.id.wd_root, UnicumWidget.openAppIntent(context, 410, null))
+                setOnClickPendingIntent(R.id.wd_root, UnicumWidget.openAppIntent(context, 410, null, from = "widget-deficit"))
             }
             manager.updateAppWidget(id, views)
         }
@@ -150,7 +150,7 @@ class RecoveryWidgetProvider : SmallWidgetProvider() {
                 setViewVisibility(R.id.wr_label, labelVisibility)
                 setViewVisibility(R.id.wp_label, labelVisibility)
                 setViewVisibility(R.id.wr_sub, if (sub) android.view.View.VISIBLE else android.view.View.GONE)
-                setOnClickPendingIntent(R.id.wr_root, UnicumWidget.openAppIntent(context, 420, null, openTraining = true))
+                setOnClickPendingIntent(R.id.wr_root, UnicumWidget.openAppIntent(context, 420, null, openTraining = true, from = "widget-recupero"))
             }
             manager.updateAppWidget(id, views)
         }

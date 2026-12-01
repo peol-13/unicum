@@ -85,7 +85,7 @@ object MealReminders {
             NotificationChannel(CHANNEL, tr("Promemoria pasti"), NotificationManager.IMPORTANCE_DEFAULT)
         )
         // Toccandola si apre la registrazione di quel pasto
-        val open = UnicumWidget.openAppIntent(context, 100 + types.indexOf(type), type)
+        val open = UnicumWidget.openAppIntent(context, 100 + types.indexOf(type), type, from = "notifica-pasto")
         val text = when (type) {
             "Colazione" -> tr("Hai fatto colazione? Registrala in UNICUM.")
             "Pranzo" -> tr("È ora di pranzo: ricordati di registrare cosa mangi.")

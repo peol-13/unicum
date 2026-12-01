@@ -81,6 +81,7 @@ fun BackupPage() {
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
+                    io.github.peol13.unicum.data.AnonCount.action("backup")
                     val text = UnicumRepository.exportBackup(context, includeNotion)
                     // "wt" svuota il file prima di scrivere; alcuni posti (app di cloud) non lo conoscono: il file è nuovo, "w" basta
                     val out = runCatching { context.contentResolver.openOutputStream(uri, "wt") }.getOrNull()

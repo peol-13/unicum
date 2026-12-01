@@ -66,6 +66,7 @@ internal fun openUrl(context: android.content.Context, url: String) {
 
 /** Email all'autore con la riga del telefono già scritta; senza app per le email copia l'indirizzo. */
 private fun writeEmail(context: Context) {
+    io.github.peol13.unicum.data.AnonCount.action("parere-email")
     val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
         putExtra(Intent.EXTRA_EMAIL, arrayOf(ProjectLinks.EMAIL))
         putExtra(Intent.EXTRA_SUBJECT, "UNICUM")
@@ -95,6 +96,7 @@ fun FeedbackPage() {
             Icons.Rounded.EditNote, tr("In privato"),
             tr("Un modulo di un minuto, senza account. Arriva direttamente all'autore.")
         ) {
+            io.github.peol13.unicum.data.AnonCount.action("parere-modulo")
             openUrl(context, FeedbackPrompt.formUrl())
             FeedbackPrompt.answered()
         }
