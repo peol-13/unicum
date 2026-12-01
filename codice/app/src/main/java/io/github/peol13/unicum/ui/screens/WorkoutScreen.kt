@@ -573,9 +573,13 @@ private fun IntervalsTable(segments: List<WorkoutAnalysis.IntervalSegment>) {
     }
 }
 
-/** "Giro 3", "Veloce 2", "Blocco 1", "Recupero", "Riscaldamento"… */
+/** Da qui in su il pezzo prima delle ripetute è una corsa vera e propria, non un riscaldamento (scelta dell'utente, 1/12/2026). */
+private const val EASY_RUN_FROM_S = 20 * 60
+
+/** "Giro 3", "Veloce 2", "Blocco 1", "Recupero", "Riscaldamento" (o "Corsa facile" se dura almeno 20')… */
 private fun segmentName(s: WorkoutAnalysis.IntervalSegment, blocks: Boolean): String = when {
     s.lap -> tr("Giro %d", s.rep ?: 0)
+    s.kind == WorkoutAnalysis.IntervalKind.WARM_UP && s.seconds >= EASY_RUN_FROM_S -> tr("Corsa facile")
     s.kind == WorkoutAnalysis.IntervalKind.WORK -> (if (blocks) tr("Blocco") else s.kind.label) + (s.rep?.let { " $it" } ?: "")
     else -> s.kind.label
 }

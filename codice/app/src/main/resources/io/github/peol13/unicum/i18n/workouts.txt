@@ -3444,3 +3444,12 @@ es: Las vueltas superan la carrera en %s: revísalas.
 fr: Les tours dépassent la course de %s : vérifie-les.
 de: Die Runden sind %s länger als der Lauf: Prüf sie.
 pt: As voltas passam a corrida em %s: confira.
+
+# Pezzo lungo prima delle ripetute (WorkoutScreen.segmentName)
+
+it: Corsa facile
+en: Easy run
+es: Carrera suave
+fr: Course facile
+de: Lockerer Lauf
+pt: Corrida leve

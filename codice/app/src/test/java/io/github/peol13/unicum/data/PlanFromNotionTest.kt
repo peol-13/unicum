@@ -96,13 +96,18 @@ class PlanFromNotionTest {
     }
 
     @Test
-    fun onlyIntervalOrProgressiveSessionsAreSplit() {
-        val planned = PlannedRun("p", "Attivazione", "2026-11-10", "Facile", "Da fare",
-            structure = "15' di corsa facile + 3×(20'' di allungo + 40'' lento) + 5' camminata, RPE 3/10.")
-        assertNull(RunFeedback.planSteps(null, planned))
-        assertNull(RunFeedback.planSteps("Facile", planned.copy(kind = "Intervalli")))
-        assertTrue(RunFeedback.planSteps("Intervalli", planned) != null)
-        assertTrue(RunFeedback.planSteps(null, planned.copy(kind = "Intervalli")) != null)
+    fun allunghiScrittiAParole() {
+        // La seduta dell'1/12/2026: corsa facile + allunghi scritti a parole, recupero come intervallo, niente ultimo recupero
+        val s = "Blocco principale (da registrare): 50' di corsa facile a 7:45–8:15/km (FC < 160) + 4 allunghi da 20'' con " +
+            "40–60'' di camminata; chiudi la registrazione dopo l'ultimo allungo."
+        assertEquals("WA:3000s WO1:20s RE1:50s WO2:20s RE2:50s WO3:20s RE3:50s WO4:20s", kinds(PlanStructure.parse(s)))
+        // Senza recupero, a distanza, e con il recupero dopo qualche parola
+        assertEquals("WO1:100m WO2:100m WO3:100m", kinds(PlanStructure.parse("3 allunghi da 100 m")))
+        assertEquals("WA:900s WO1:20s RE1:40s WO2:20s RE2:40s CO:300s",
+            kinds(PlanStructure.parse("15' facile + 2 allunghi da 20'' veloci con 40'' di camminata + 5' defaticamento")))
+        // Il ritmo "7:45–8:15" non è una durata e una corsa continua resta senza giri
+        assertNull(PlanStructure.parse("50' di corsa facile a 7:45–8:15/km"))
+        assertEquals(50, PlanStructure.part("40–60'' di camminata")!!.seconds)
     }
 
     // ---------- collocazione sulla registrazione
@@ -146,8 +151,9 @@ class PlanFromNotionTest {
     }
 
     @Test
-    fun steadyRunKeepsKmSplitsEvenIfThePlanHasRepeats() {
-        // Programma a ripetute ma corsa tutta allo stesso ritmo: niente giri automatici, restano i km
+    fun steadyRunStillFollowsThePlanWithUncertainChanges() {
+        // Programma a ripetute ma corsa tutta allo stesso ritmo: i giri seguono comunque il programma (scelta
+        // dell'utente, 1/12/2026), con i cambi segnati come incerti; i km restano nella loro scheda
         val end = 1800
         val speed = (0..end step 2).map { WorkoutSample(it, (2.4 + 0.03 * kotlin.math.sin(it / 7.0)).toFloat()) }
         val hr = (0..end step 5).map { WorkoutSample(it, 150f) }
@@ -157,10 +163,15 @@ class PlanFromNotionTest {
         )
         val steps = PlanStructure.parse("6×(3' + 2'), senza l'ultimo recupero")!!
         val planned = PlannedRun("p", "Intervalli 6×3'", "2026-11-26", "Intervalli", "Completata")
-        assertNull(RunFeedback.autoPlan(d, steps, planned, strict = true))
-        assertNull(RunFeedback.autoPlan(d, steps, planned, strict = false))
-        // Senza serie di velocità non si può controllare il ritmo: niente durate fisse
-        assertNull(RunFeedback.autoPlan(d.copy(speed = emptyList()), steps, planned))
+        val plan = RunFeedback.autoPlan(d, steps, planned)!!
+        assertEquals(6, plan.steps().count { it.kind == StepKind.WORK })
+        assertTrue(plan.estimated)
+        assertTrue("cambi incerti: ${plan.uncertainChanges}", plan.uncertainChanges > 0)
+        // Senza serie di velocità: le durate scritte nel programma, dall'inizio
+        val written = RunFeedback.autoPlan(d.copy(speed = emptyList()), steps, planned)!!
+        assertEquals(listOf(180, 120, 180), written.steps().take(3).map { it.part.seconds })
+        assertEquals(0, written.offsetS)
+        assertTrue(written.estimated)
     }
 
     @Test

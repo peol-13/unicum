@@ -38,7 +38,15 @@ object LapDetection {
     /** Un riscaldamento non scritto più corto di così si unisce al primo pezzo. */
     private const val MIN_FREE_S = 60
 
-    private class Seg(val step: Int?, val expected: Double?, val open: Boolean)
+    /** [fast] = +1 tratto veloce, −1 recupero, 0 il resto (vedi [W_FAST]). */
+    private class Seg(val step: Int?, val expected: Double?, val open: Boolean, val fast: Int = 0)
+
+    /**
+     * Quanto conta che i tratti veloci siano più veloci della media e i recuperi più lenti. Senza, con pezzi brevi e una
+     * velocità molto lisciata (Samsung) gli allunghi da 20'' finivano nelle pause e i recuperi sui picchi (corsa
+     * dell'1/12/2026: 50' facili + 4 allunghi).
+     */
+    const val W_FAST = 1.0
 
     /** Valori ogni [STEP] secondi da 0 a [end] (interpolazione lineare). */
     private fun grid(samples: List<WorkoutSample>, end: Int): DoubleArray {
@@ -64,6 +72,7 @@ object LapDetection {
         private val s = DoubleArray(x.size + 1)
         private val q = DoubleArray(x.size + 1)
         init { for (i in x.indices) { s[i + 1] = s[i] + x[i]; q[i + 1] = q[i] + x[i] * x[i] } }
+        fun sum(i: Int, j: Int): Double = s[j] - s[i]
         /** Somma degli scarti al quadrato dalla media in [i, j). */
         fun sse(i: Int, j: Int): Double {
             val n = j - i
@@ -99,7 +108,8 @@ object LapDetection {
         placed.forEachIndexed { i, st ->
             val sec = st.part.seconds?.toDouble() ?: (st.part.meters!! / avgSpeed)
             val coolToEnd = i == placed.lastIndex && st.kind == StepKind.COOL_DOWN
-            segs += Seg(i, if (coolToEnd) null else sec / STEP, false)
+            val fast = when (st.kind) { StepKind.WORK -> 1; StepKind.REST -> -1; else -> 0 }
+            segs += Seg(i, if (coolToEnd) null else sec / STEP, false, fast)
         }
         if (placed.last().kind != StepKind.COOL_DOWN) segs += Seg(null, null, true)
         val bounds = segmentation(v, hr, if (hasHr) W_HR else 0.0, segs) ?: return null
@@ -178,6 +188,8 @@ object LapDetection {
         val pv = Prefix(v); val ph = Prefix(hr)
         val varV = (pv.sse(0, n) / n).coerceAtLeast(1e-6)
         val varH = (ph.sse(0, n) / n).coerceAtLeast(1e-6)
+        val meanV = pv.sum(0, n) / n
+        val sdV = sqrt(varV)
         val k = segs.size
         val inf = Double.MAX_VALUE
         val cost = Array(k + 1) { DoubleArray(n + 1) { inf } }
@@ -201,6 +213,8 @@ object LapDetection {
                     if (i < 0 || cost[s - 1][i] == inf) continue
                     var c = cost[s - 1][i] + pv.sse(i, j) / varV + wHr * ph.sse(i, j) / varH
                     if (e != null) { val dev = (len - e) / e; c += W_PRIOR * dev * dev * e / 10 }
+                    // Veloce sopra la media, recupero sotto: premia (costo negativo) la direzione giusta
+                    if (seg.fast != 0) c -= W_FAST * seg.fast * (pv.sum(i, j) - len * meanV) / sdV
                     if (c < best) { best = c; arg = i }
                 }
                 cost[s][j] = best; back[s][j] = arg

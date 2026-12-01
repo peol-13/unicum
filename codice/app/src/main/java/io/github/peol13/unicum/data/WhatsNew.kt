@@ -21,6 +21,7 @@ object WhatsNew {
                 tk("Prodotti di marca del tuo paese: la ricerca online mostra prima quelli venduti dove vivi, poi il resto del mondo."),
                 tk("Codice a barre non trovato? Crei tu l'alimento e la prossima scansione lo riconosce. E un prodotto con valori sbagliati si corregge."),
                 tk("Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto."),
+                tk("Parziali divisi come la seduta del giorno nel programma, anche con allunghi scritti a parole; i km restano nella loro scheda."),
                 tk("RPE, tipo e note del Registro di Notion ora si salvano anche nell'app: entrano nel backup e restano se scolleghi Notion."),
                 tk("Più stabile: corretta la chiusura dell'app all'apertura dello scanner e in altri casi rari.")
             )

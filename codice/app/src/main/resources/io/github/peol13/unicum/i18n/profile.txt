@@ -1079,6 +1079,13 @@ fr: En enregistrant un repas, tu retrouves tout de suite tes repas enregistrés 
 de: Beim Erfassen einer Mahlzeit findest du sofort deine gespeicherten Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
 pt: Ao registrar uma refeição você encontra na hora as refeições salvas e os alimentos que mais come nessa refeição.
 
+it: Parziali divisi come la seduta del giorno nel programma, anche con allunghi scritti a parole; i km restano nella loro scheda.
+en: Splits follow the day's session in your plan, even with strides written in words; kilometres stay in their own tab.
+es: Los parciales siguen la sesión del día en tu plan, incluso con progresiones escritas con palabras; los km siguen en su pestaña.
+fr: Les temps intermédiaires suivent la séance du jour dans ton programme, même avec des accélérations écrites en toutes lettres ; les km restent dans leur onglet.
+de: Die Splits folgen der Einheit des Tages aus deinem Plan, auch mit in Worten geschriebenen Steigerungen; die Kilometer bleiben in ihrem Tab.
+pt: Os parciais seguem a sessão do dia no seu plano, mesmo com tiros curtos escritos por extenso; os km continuam na aba deles.
+
 it: RPE, tipo e note del Registro di Notion ora si salvano anche nell'app: entrano nel backup e restano se scolleghi Notion.
 en: RPE, type and notes from your Notion log are now also saved in the app: they go into the backup and stay if you disconnect Notion.
 es: El RPE, el tipo y las notas del registro de Notion ahora se guardan también en la app: entran en la copia de seguridad y se quedan si desconectas Notion.

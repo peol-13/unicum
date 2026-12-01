@@ -10,7 +10,7 @@ import kotlin.math.abs
  * [TrainingPlan]: Notion, oppure importato da PDF / scritto nell'app, e allora il registro non c'è):
  * - **Registro corse** di Notion: tipo, RPE e nota. Se ci sono, **vincono** su quelli scritti nell'app, e a ogni
  *   lettura di Notion vengono copiati nelle sensazioni dell'app ([keepLog]: backup, e restano senza Notion).
- * - **Programma corse** di Notion: per le sedute a intervalli o progressive la struttura divide la corsa
+ * - **Programma corse** (Notion, PDF o scritto nell'app): se la seduta ha una struttura, questa divide la corsa in giri
  *   (se nell'app non sono state scritte le ripetute a mano, che restano più precise).
  * - Sensazioni scritte nell'app ([WorkoutFeedback]): correzioni di durata/distanza, ripetute, e tipo/RPE/nota
  *   finché in Notion mancano. Senza tipo né nel registro né nell'app vale quello della seduta programmata.
@@ -101,34 +101,17 @@ object RunFeedback {
         keep.forEach { (key, feedback) -> UnicumRepository.saveWorkoutFeedback(context, key, feedback) }
     }
 
-    /** I pezzi della struttura del programma, se la seduta è a intervalli o progressiva. */
-    fun planSteps(kind: String?, planned: PlannedRun?): List<PlanStep>? {
-        if (planned == null) return null
-        // Conta il tipo della corsa fatta (registro o app); se manca, quello previsto
-        if ((kind ?: planned.kind) !in PlanStructure.STRUCTURED_KINDS) return null
-        return PlanStructure.parse(planned.structure)
-    }
-
     /**
-     * Pezzi del programma sulla registrazione [raw] (con le serie), con la FC dei tratti veloci: i cambi si cercano nei
-     * dati veri ([LapDetection]). I giri automatici ci sono solo se **programma e ritmo sono d'accordo**: la struttura
-     * prevede dei cambi e il ritmo cambia davvero dove li mette (richiesta dell'utente, 26/11/2026). Altrimenti null e
-     * la corsa resta divisa per km (e per 5 km sopra i 10 km), anche senza serie di velocità.
-     * - [strict] = true (seduta segnata Intervalli o Progressivo): basta che almeno metà dei cambi sia sicura;
-     * - [strict] = false (altri tipi con una struttura nel programma): tutti i cambi devono essere sicuri.
+     * Giri della seduta del giorno: **la struttura del programma è la divisione predefinita** di ogni corsa che ne ha
+     * una, di qualunque tipo (richiesta dell'utente, 1/12/2026: prima, dal 26/11, solo se il ritmo confermava i cambi).
+     * I cambi si cercano nei dati veri ([LapDetection]) con la FC dei tratti veloci; quelli che il ritmo non conferma
+     * restano segnati come incerti ("controllali"). Se la struttura non si riesce a collocare (niente serie di
+     * velocità, registrazione troppo diversa) valgono le durate scritte nel programma dall'inizio della registrazione.
+     * I parziali per km restano nella scheda "1 km". Null solo se la struttura non ha pezzi veloci.
      */
-    fun autoPlan(raw: WorkoutDetail, steps: List<PlanStep>, planned: PlannedRun, strict: Boolean = true): IntervalPlan? {
-        val found = LapDetection.detect(raw, steps, planned.name) ?: return null
-        if (!paceConfirms(found, steps, strict)) return null
-        return WorkoutAnalysis.withWorkHr(raw, found)
-    }
-
-    /** Il ritmo conferma i cambi del programma: vedi [autoPlan]. */
-    fun paceConfirms(found: IntervalPlan, steps: List<PlanStep>, strict: Boolean): Boolean {
-        val changes = steps.count { it.part.isSet } - 1
-        if (changes < 1) return false
-        val sure = changes - found.uncertainChanges
-        return if (strict) sure * 2 >= changes else sure == changes
+    fun autoPlan(raw: WorkoutDetail, steps: List<PlanStep>, planned: PlannedRun): IntervalPlan? {
+        LapDetection.detect(raw, steps, planned.name)?.let { return WorkoutAnalysis.withWorkHr(raw, it) }
+        return IntervalPlan.ofSteps(steps.filter { it.part.isSet }, planned.name)?.copy(estimated = true)
     }
 
     // Le ripetute dal programma richiedono le serie complete: si calcolano una volta per corsa e struttura
@@ -147,14 +130,13 @@ object RunFeedback {
             val planned = plannedFor(w, l, plan)
             val merged = merge(app[w.externalId], l, planned)
             var auto: IntervalPlan? = null
-            if (merged.intervals == null) {
-                // Seduta a intervalli o progressiva: struttura sempre; altrimenti solo con cambi sicuri nei dati
-                val strictSteps = planSteps(merged.kind, planned)
-                val steps = strictSteps ?: planned?.let { PlanStructure.parse(it.structure) }
-                if (steps != null && planned != null) {
-                    val key = "${w.externalId}|${planned.structure}|${strictSteps != null}"
+            if (merged.intervals == null && planned != null) {
+                // Giri del programma, se la seduta del giorno ha una struttura (vedi autoPlan)
+                val steps = PlanStructure.parse(planned.structure)
+                if (steps != null) {
+                    val key = "${w.externalId}|${planned.structure}"
                     auto = if (autoCache.containsKey(key)) autoCache[key] else {
-                        UnicumRepository.loadWorkoutDetail(context, w.externalId)?.let { autoPlan(it, steps, planned, strictSteps != null) }
+                        UnicumRepository.loadWorkoutDetail(context, w.externalId)?.let { autoPlan(it, steps, planned) }
                             .also { autoCache[key] = it }
                     }
                 }
