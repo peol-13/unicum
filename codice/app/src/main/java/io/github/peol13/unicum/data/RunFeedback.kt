@@ -1,12 +1,15 @@
 package io.github.peol13.unicum.data
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
  * Quello che si sa di un allenamento (corsa o forza) oltre ai numeri di Health Connect, da tre fonti (il programma è quello di
  * [TrainingPlan]: Notion, oppure importato da PDF / scritto nell'app, e allora il registro non c'è):
- * - **Registro corse** di Notion: tipo, RPE e nota. Se ci sono, **vincono** su quelli scritti nell'app.
+ * - **Registro corse** di Notion: tipo, RPE e nota. Se ci sono, **vincono** su quelli scritti nell'app, e a ogni
+ *   lettura di Notion vengono copiati nelle sensazioni dell'app ([keepLog]: backup, e restano senza Notion).
  * - **Programma corse** di Notion: per le sedute a intervalli o progressive la struttura divide la corsa
  *   (se nell'app non sono state scritte le ripetute a mano, che restano più precise).
  * - Sensazioni scritte nell'app ([WorkoutFeedback]): correzioni di durata/distanza, ripetute, e tipo/RPE/nota
@@ -71,6 +74,31 @@ object RunFeedback {
             // Esercizi scritti nel Registro di Notion (sedute di forza): vincono su quelli corretti nell'app
             exercises = logged?.exercises?.takeIf { it.isNotEmpty() } ?: base.exercises
         )
+    }
+
+    /**
+     * Tipo, RPE, nota ed esercizi del registro da copiare nelle sensazioni salvate dall'app (chiave = externalId):
+     * solo le corse abbinate ([matchLog]) e solo dove cambia qualcosa. Così entrano nel backup e restano anche
+     * scollegando Notion o cancellando il registro (richiesta dell'utente, 1/12/2026). Mentre Notion è collegato
+     * non cambia niente di quello che si vede: il registro vince già in [merge].
+     */
+    fun logToKeep(runs: List<WorkoutDetail>, log: List<LoggedRun>, app: Map<String, WorkoutFeedback>): Map<String, WorkoutFeedback> =
+        matchLog(runs, log).mapNotNull { (id, logged) ->
+            val base = app[id] ?: WorkoutFeedback()
+            // Come la scrive e la rilegge il database: tipo con i nomi di adesso, nota vuota = nessuna nota
+            val kept = merge(base, logged).let { it.copy(kind = WorkoutFeedback.normalizeKind(it.kind), note = it.note?.takeIf { n -> n.isNotBlank() }) }
+            if (kept != base) id to kept else null
+        }.toMap()
+
+    /** Copia il registro [log] (letto ora o l'ultima lettura salvata) nelle sensazioni dell'app: vedi [logToKeep]. */
+    suspend fun keepLog(context: Context, log: List<LoggedRun>) {
+        if (log.isEmpty()) return
+        val keep = withContext(Dispatchers.Default) {
+            // Le stesse corse dell'elenco di Allenamenti (senza doppioni), così l'abbinamento è quello che si vede
+            val runs = WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context)).filter { Sport.ofWorkout(it.type) != null }
+            logToKeep(runs, log, UnicumRepository.loadWorkoutFeedback(context))
+        }
+        keep.forEach { (key, feedback) -> UnicumRepository.saveWorkoutFeedback(context, key, feedback) }
     }
 
     /** I pezzi della struttura del programma, se la seduta è a intervalli o progressiva. */

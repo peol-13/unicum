@@ -186,8 +186,20 @@ object NotionPlan {
         error = null
     }
 
-    /** Rilegge il programma se collegato; con [force] = false solo se l'ultima lettura è vecchia. */
+    /**
+     * Rilegge il programma se collegato; con [force] = false solo se l'ultima lettura è vecchia. Il registro si copia
+     * nelle sensazioni dell'app ([RunFeedback.keepLog]) prima della lettura, dall'ultima lettura salvata (che una lettura
+     * senza registro, per esempio dopo averlo cancellato da Notion, sostituirebbe con una lista vuota), e dopo, se è cambiato.
+     */
     suspend fun sync(context: Context, force: Boolean = true) {
+        init(context)
+        val before = log
+        runCatchingIo { RunFeedback.keepLog(context, before) }
+        read(context, force)
+        if (log != before) runCatchingIo { RunFeedback.keepLog(context, log) }
+    }
+
+    private suspend fun read(context: Context, force: Boolean) {
         init(context)
         val token = prefs.getString("token", null)?.takeIf { it.isNotBlank() } ?: return
         val planId = databaseId ?: run { withContext(Dispatchers.Main) { error = tr("Manca il link del database del programma.") }; return }

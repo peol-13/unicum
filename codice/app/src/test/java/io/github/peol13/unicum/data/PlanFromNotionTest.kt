@@ -242,4 +242,30 @@ class PlanFromNotionTest {
         assertEquals(3500.0, m.distanceM!!, 0.0) // la correzione resta dell'app
         assertEquals(app, RunFeedback.merge(app, null))
     }
+
+    @Test
+    fun registroCopiatoNelleSensazioniDellApp() {
+        fun w(id: String, date: String, km: Double) = WorkoutDetail(
+            externalId = id, source = "s", date = date, type = "Corsa", exerciseType = 56,
+            startMillis = 0, endMillis = 1000, movingSeconds = 1, distanceM = km * 1000
+        )
+        val runs = listOf(w("a", "2026-11-05", 5.0), w("b", "2026-11-06", 8.0), w("c", "2026-11-07", 4.0), w("d", "2026-11-09", 6.0))
+        val log = listOf(
+            LoggedRun("r1", "x", "2026-11-05", kind = "Intervalli", rpe = 7, note = "Gambe buone"),
+            LoggedRun("r2", "x", "2026-11-06", kind = "Lungo", rpe = 4), // nome vecchio: si salva come "Lungo facile"
+            LoggedRun("r3", "x", "2026-11-07", rpe = 6),
+            LoggedRun("r4", "x", "2026-11-08", rpe = 9) // nessuna corsa quel giorno: non c'è dove copiarla
+        )
+        val app = mapOf(
+            "b" to WorkoutFeedback(rpe = 4, kind = "Lungo facile", distanceM = 7800.0), // già uguale: niente da scrivere
+            "c" to WorkoutFeedback(rpe = 5, kind = "Facile", note = "app", distanceM = 3900.0)
+        )
+        val keep = RunFeedback.logToKeep(runs, log, app)
+        assertEquals(setOf("a", "c"), keep.keys)
+        assertEquals(WorkoutFeedback(rpe = 7, kind = "Intervalli", note = "Gambe buone"), keep["a"])
+        // Il registro vince su RPE; tipo, nota e correzione restano quelle dell'app
+        assertEquals(WorkoutFeedback(rpe = 6, kind = "Facile", note = "app", distanceM = 3900.0), keep["c"])
+        // Dopo la copia non resta niente da scrivere
+        assertTrue(RunFeedback.logToKeep(runs, log, app + keep).isEmpty())
+    }
 }

@@ -1079,6 +1079,13 @@ fr: En enregistrant un repas, tu retrouves tout de suite tes repas enregistrés 
 de: Beim Erfassen einer Mahlzeit findest du sofort deine gespeicherten Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
 pt: Ao registrar uma refeição você encontra na hora as refeições salvas e os alimentos que mais come nessa refeição.
 
+it: RPE, tipo e note del Registro di Notion ora si salvano anche nell'app: entrano nel backup e restano se scolleghi Notion.
+en: RPE, type and notes from your Notion log are now also saved in the app: they go into the backup and stay if you disconnect Notion.
+es: El RPE, el tipo y las notas del registro de Notion ahora se guardan también en la app: entran en la copia de seguridad y se quedan si desconectas Notion.
+fr: Le RPE, le type et les notes du journal Notion sont maintenant aussi enregistrés dans l'app : ils vont dans la sauvegarde et restent si tu déconnectes Notion.
+de: RPE, Typ und Notizen aus deinem Notion-Tagebuch werden jetzt auch in der App gespeichert: Sie kommen ins Backup und bleiben, wenn du Notion trennst.
+pt: RPE, tipo e notas do registro do Notion agora também são salvos no app: entram no backup e continuam lá se você desconectar o Notion.
+
 it: Più stabile: corretta la chiusura dell'app all'apertura dello scanner e in altri casi rari.
 en: More stable: fixed the app closing when opening the barcode scanner and in other rare cases.
 es: Más estable: corregido el cierre de la app al abrir el escáner y en otros casos raros.
