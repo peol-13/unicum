@@ -16,10 +16,12 @@ object WhatsNew {
                 tk("Acqua e caffeina: una card nella Home con i pulsanti rapidi e quanta caffeina avrai ancora in corpo all'ora di dormire."),
                 tk("Curva della caffeina nei dettagli: fino a che ora va bene un altro caffè e come caffeina e acqua si legano a sonno, HRV e corse."),
                 tk("Obiettivo dell'acqua che sale con gli allenamenti del giorno, e nella pagina di ogni allenamento quanta acqua bere dopo."),
+                tk("Promemoria acqua: se sei indietro con l'obiettivo una notifica ti ricorda di bere, e da lì segni un bicchiere o una bottiglietta."),
                 tk("Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario."),
-                tk("Ricerca dei prodotti di marca riparata: alimenti e prodotti online in un solo elenco, e un tuo alimento si crea con un tocco."),
+                tk("Prodotti di marca del tuo paese: la ricerca online mostra prima quelli venduti dove vivi, poi il resto del mondo."),
+                tk("Codice a barre non trovato? Crei tu l'alimento e la prossima scansione lo riconosce. E un prodotto con valori sbagliati si corregge."),
                 tk("Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto."),
-                tk("Corretta la chiusura dell'app quando si apriva la scansione del codice a barre.")
+                tk("Più stabile: corretta la chiusura dell'app all'apertura dello scanner e in altri casi rari.")
             )
         ),
         Release(

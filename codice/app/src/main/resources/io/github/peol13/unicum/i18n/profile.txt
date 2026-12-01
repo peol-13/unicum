@@ -1044,6 +1044,13 @@ fr: Un objectif d'eau qui monte avec les entraînements du jour, et sur la page 
 de: Ein Wasserziel, das mit den Trainings des Tages steigt, und auf der Seite jedes Trainings, wie viel Wasser du danach trinken solltest.
 pt: Uma meta de água que sobe com os treinos do dia e, na página de cada treino, quanta água beber depois.
 
+it: Promemoria acqua: se sei indietro con l'obiettivo una notifica ti ricorda di bere, e da lì segni un bicchiere o una bottiglietta.
+en: Water reminders: if you're behind on your goal a notification reminds you to drink, and you can log a glass or a bottle right from it.
+es: Recordatorios de agua: si vas por detrás del objetivo una notificación te recuerda beber, y desde ahí anotas un vaso o una botellita.
+fr: Rappels d'eau : si tu es en retard sur ton objectif, une notification te rappelle de boire, et tu notes un verre ou une petite bouteille directement.
+de: Wasser-Erinnerungen: Liegst du hinter deinem Ziel, erinnert dich eine Benachrichtigung ans Trinken, und dort trägst du direkt ein Glas oder eine Flasche ein.
+pt: Lembretes de água: se você estiver atrás da meta, uma notificação lembra de beber, e dali você registra um copo ou uma garrafinha.
+
 it: Vitamine e minerali: ferro, calcio, potassio, magnesio e vitamine C e A degli alimenti, sommati nel Diario.
 en: Vitamins and minerals: iron, calcium, potassium, magnesium and vitamins C and A in foods, added up in the Diary.
 es: Vitaminas y minerales: hierro, calcio, potasio, magnesio y vitaminas C y A de los alimentos, sumados en el Diario.
@@ -1051,12 +1058,19 @@ fr: Vitamines et minéraux : fer, calcium, potassium, magnésium et vitamines C 
 de: Vitamine und Mineralstoffe: Eisen, Kalzium, Kalium, Magnesium sowie Vitamin C und A der Lebensmittel, zusammengezählt im Tagebuch.
 pt: Vitaminas e minerais: ferro, cálcio, potássio, magnésio e vitaminas C e A dos alimentos, somados no Diário.
 
-it: Ricerca dei prodotti di marca riparata: alimenti e prodotti online in un solo elenco, e un tuo alimento si crea con un tocco.
-en: Branded product search fixed: foods and online products in a single list, and you can create your own food with one tap.
-es: Búsqueda de productos de marca arreglada: alimentos y productos en línea en una sola lista, y creas tu propio alimento con un toque.
-fr: Recherche des produits de marque réparée : aliments et produits en ligne dans une seule liste, et tu crées ton propre aliment en un geste.
-de: Suche nach Markenprodukten repariert: Lebensmittel und Online-Produkte in einer Liste, und ein eigenes Lebensmittel legst du mit einem Tipp an.
-pt: Busca de produtos de marca corrigida: alimentos e produtos online em uma só lista, e você cria seu próprio alimento com um toque.
+it: Prodotti di marca del tuo paese: la ricerca online mostra prima quelli venduti dove vivi, poi il resto del mondo.
+en: Branded products from your country: online search shows products sold where you live first, then the rest of the world.
+es: Productos de marca de tu país: la búsqueda en línea muestra primero los que se venden donde vives y luego el resto del mundo.
+fr: Produits de marque de ton pays : la recherche en ligne montre d'abord ceux vendus là où tu vis, puis le reste du monde.
+de: Markenprodukte aus deinem Land: Die Online-Suche zeigt zuerst, was dort verkauft wird, wo du lebst, dann den Rest der Welt.
+pt: Produtos de marca do seu país: a busca online mostra primeiro os vendidos onde você mora, depois o resto do mundo.
+
+it: Codice a barre non trovato? Crei tu l'alimento e la prossima scansione lo riconosce. E un prodotto con valori sbagliati si corregge.
+en: Barcode not found? Create the food yourself and the next scan will recognise it. Products with wrong values can be fixed too.
+es: ¿Código de barras no encontrado? Creas tú el alimento y el próximo escaneo lo reconoce. Y un producto con valores incorrectos se puede corregir.
+fr: Code-barres introuvable ? Tu crées l'aliment et le prochain scan le reconnaît. Et un produit aux valeurs erronées se corrige.
+de: Barcode nicht gefunden? Lege das Lebensmittel selbst an, und der nächste Scan erkennt es. Produkte mit falschen Werten lassen sich korrigieren.
+pt: Código de barras não encontrado? Você cria o alimento e o próximo escaneamento o reconhece. E um produto com valores errados pode ser corrigido.
 
 it: Registrando un pasto trovi subito i pasti salvati e gli alimenti che mangi più spesso in quel pasto.
 en: When logging a meal you instantly find your saved meals and the foods you eat most often at that meal.
@@ -1065,12 +1079,12 @@ fr: En enregistrant un repas, tu retrouves tout de suite tes repas enregistrés 
 de: Beim Erfassen einer Mahlzeit findest du sofort deine gespeicherten Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
 pt: Ao registrar uma refeição você encontra na hora as refeições salvas e os alimentos que mais come nessa refeição.
 
-it: Corretta la chiusura dell'app quando si apriva la scansione del codice a barre.
-en: Fixed the app closing when opening the barcode scanner.
-es: Corregido el cierre de la app al abrir el escáner de código de barras.
-fr: Correction de la fermeture de l'app à l'ouverture du scanner de code-barres.
-de: Behoben: Die App schloss sich beim Öffnen des Barcode-Scanners.
-pt: Corrigido o fechamento do app ao abrir o leitor de código de barras.
+it: Più stabile: corretta la chiusura dell'app all'apertura dello scanner e in altri casi rari.
+en: More stable: fixed the app closing when opening the barcode scanner and in other rare cases.
+es: Más estable: corregido el cierre de la app al abrir el escáner y en otros casos raros.
+fr: Plus stable : correction de la fermeture de l'app à l'ouverture du scanner et dans d'autres cas rares.
+de: Stabiler: Behoben, dass sich die App beim Öffnen des Scanners und in anderen seltenen Fällen schloss.
+pt: Mais estável: corrigido o fechamento do app ao abrir o leitor e em outros casos raros.
 
 # Novità 1.2.0: database dei cibi e statistiche facoltative (WhatsNew.kt)
 
