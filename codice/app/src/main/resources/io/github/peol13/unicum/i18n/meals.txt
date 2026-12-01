@@ -1204,3 +1204,31 @@ es: Busca un alimento o escanea el código de barras: aquí encontrarás las com
 fr: Cherche un aliment ou scanne le code-barres : ici tu trouveras les repas enregistrés et les aliments que tu manges le plus à ce repas.
 de: Suche ein Lebensmittel oder scanne den Barcode: Hier findest du gespeicherte Mahlzeiten und die Lebensmittel, die du bei dieser Mahlzeit am häufigsten isst.
 pt: Busque um alimento ou escaneie o código de barras: aqui você encontra as refeições salvas e os alimentos que mais come nesta refeição.
+
+it: Valori sbagliati? Correggili
+en: Wrong values? Fix them
+es: ¿Valores incorrectos? Corrígelos
+fr: Valeurs fausses ? Corrige-les
+de: Falsche Werte? Korrigiere sie
+pt: Valores errados? Corrija-os
+
+it: Correggi i valori
+en: Fix the values
+es: Corrige los valores
+fr: Corrige les valeurs
+de: Werte korrigieren
+pt: Corrija os valores
+
+it: La tua versione prende il posto di quella online: la ritrovi nella ricerca e scansionando il codice.
+en: Your version replaces the online one: you'll find it in search and when you scan the barcode.
+es: Tu versión sustituye a la de internet: la encuentras al buscar y al escanear el código.
+fr: Ta version remplace celle en ligne : tu la retrouves dans la recherche et en scannant le code.
+de: Deine Version ersetzt die aus dem Internet: Du findest sie in der Suche und beim Scannen des Codes.
+pt: A sua versão substitui a da internet: você a encontra na busca e ao escanear o código.
+
+it: Resta tra i tuoi alimenti con il codice %s: la prossima volta basta scansionarlo.
+en: It stays in your foods with barcode %s: next time just scan it.
+es: Se queda en tus alimentos con el código %s: la próxima vez basta con escanearlo.
+fr: Il reste dans tes aliments avec le code %s : la prochaine fois, il suffit de le scanner.
+de: Es bleibt bei deinen Lebensmitteln mit dem Code %s: Beim nächsten Mal reicht es, ihn zu scannen.
+pt: Fica nos seus alimentos com o código %s: da próxima vez, basta escaneá-lo.

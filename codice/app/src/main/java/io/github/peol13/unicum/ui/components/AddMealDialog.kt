@@ -126,6 +126,12 @@ private data class StagedFood(val food: Food, val grams: Int) {
 private data class QuantityTarget(val food: Food, val grams: Int, val index: Int? = null)
 
 /**
+ * Il modulo "Nuovo alimento": nome proposto, codice a barre da associare (dopo una scansione non trovata) e
+ * l'alimento da correggere, i cui valori partono già scritti ("Correggi i valori" di un prodotto con codice).
+ */
+private data class CreateRequest(val name: String, val barcode: String? = null, val from: Food? = null)
+
+/**
  * Registrazione di un pasto, pensata per tanti alimenti di fila:
  * - in alto solo tipo di pasto, orario e ricerca (che si apre già pronta per scrivere);
  * - sotto, la lista occupa tutto lo spazio: a ricerca vuota i pasti salvati per questo pasto, i 6 alimenti più
@@ -153,7 +159,7 @@ fun AddMealDialog(
     var minute by remember { mutableStateOf(draft?.minute ?: if (isToday) MealTime.now() else MealTime.typical(mealType)) }
     var minuteTouched by remember { mutableStateOf(draft?.minuteTouched ?: false) }
     var query by remember { mutableStateOf("") }
-    var creating by remember { mutableStateOf(false) }
+    var creating by remember { mutableStateOf<CreateRequest?>(null) }
     var choosingType by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<QuantityTarget?>(null) }
     var reviewing by remember { mutableStateOf(false) }
@@ -216,9 +222,12 @@ fun AddMealDialog(
         val usedPos = positions(overallNames)
         val recentPos = positions(recentNames)
         // Un prodotto online con lo stesso nome di un alimento già nell'app non lo sostituisce
-        val local = customFoods + cachedFoods + usedFoods
+        // Un prodotto che hai corretto (tuo alimento con lo stesso codice) compare solo nella tua versione
+        val ownCodes = customFoods.mapNotNullTo(HashSet()) { it.barcode }
+        fun notReplaced(f: Food) = f.barcode == null || f.barcode !in ownCodes
+        val local = customFoods + cachedFoods.filter(::notReplaced) + usedFoods.filter(::notReplaced)
         val localNames = (local.asSequence() + FoodCatalog.defaultFoods.asSequence()).map { it.name.lowercase() }.toHashSet()
-        val online = onlineFoods.filter { it.name.lowercase() !in localNames }
+        val online = onlineFoods.filter { it.name.lowercase() !in localNames && notReplaced(it) }
         val r = FoodCatalog.searchResult(query, null, local + online)
         val order = r.foods.indices.sortedWith(
             compareBy<Int> { r.strength[it] }.thenBy { i ->
@@ -299,14 +308,19 @@ fun AddMealDialog(
     var scanMessage by remember { mutableStateOf<String?>(null) }
     var scannedFood by remember { mutableStateOf<Food?>(null) }
     var scanNotFound by remember { mutableStateOf(false) }
+    // Il codice dell'ultima scansione: se il prodotto non c'è, l'alimento creato a mano lo tiene
+    var scanCode by remember { mutableStateOf<String?>(null) }
 
     fun lookupBarcode(code: String) {
         scanning = false
         scanMessage = tr("Cerco il prodotto %s…", code)
         scannedFood = null
         scanNotFound = false
+        scanCode = code
         scope.launch {
-            val local = UnicumRepository.cachedFoodByBarcode(context, code)
+            // Prima i tuoi alimenti (creati o corretti con questo codice), poi i prodotti già salvati, poi online
+            val local = UserSettings.customFoods.firstOrNull { it.barcode == code }
+                ?: UnicumRepository.cachedFoodByBarcode(context, code)
             if (local != null) {
                 scannedFood = local; scanMessage = null
                 openQuantity(local)
@@ -406,7 +420,8 @@ fun AddMealDialog(
         haptics.confirm()
         UserSettings.markFoodUsed(staged.map { it.food.name })
         // I prodotti con marca usati si salvano in locale: si ritrovano anche senza internet
-        val branded = staged.map { it.food }.filter { it.barcode != null }
+        // (non i tuoi alimenti con codice: quelli stanno già tra i personali)
+        val branded = staged.map { it.food }.filter { f -> f.barcode != null && customFoods.none { it.name == f.name } }
         if (branded.isNotEmpty()) {
             ioScope.launch { UnicumRepository.cacheOnlineFoods(context, branded) }
         }
@@ -499,7 +514,11 @@ fun AddMealDialog(
             target = target,
             onDismiss = { editing = null },
             onConfirm = { applyQuantity(target, it) },
-            onRemove = target.index?.let { i -> { if (i in staged.indices) staged.removeAt(i); editing = null } }
+            onRemove = target.index?.let { i -> { if (i in staged.indices) staged.removeAt(i); editing = null } },
+            // Prodotti con codice a barre (di Open Food Facts o tuoi): valori sbagliati sull'etichetta online si correggono
+            onCorrect = target.food.barcode?.takeIf { target.index == null }?.let { code ->
+                { editing = null; creating = CreateRequest(target.food.name, barcode = code, from = target.food) }
+            }
         )
     }
     if (reviewing && staged.isNotEmpty()) {
@@ -553,13 +572,14 @@ fun AddMealDialog(
 
                 Spacer(Modifier.height(10.dp))
 
-                if (creating) {
+                val createReq = creating
+                if (createReq != null) {
                     CreateFoodForm(
-                        initialName = query.trim(),
-                        onCancel = { creating = false },
+                        request = createReq,
+                        onCancel = { creating = null },
                         onCreated = { food ->
                             UserSettings.addCustomFood(food)
-                            creating = false
+                            creating = null
                             scanMessage = null
                             scanNotFound = false
                             editing = QuantityTarget(food, 100)
@@ -596,7 +616,7 @@ fun AddMealDialog(
 
                     Spacer(Modifier.height(8.dp))
                     // Sempre a vista sotto la ricerca: molti non trovavano la creazione in fondo alla lista
-                    CreateFoodPill(query.trim(), onClick = { creating = true })
+                    CreateFoodPill(query.trim(), onClick = { creating = CreateRequest(query.trim()) })
                     Spacer(Modifier.height(8.dp))
 
                     // La lista e, sopra il suo fondo, l'avviso "Aggiunto": l'avviso non toglie spazio alla lista
@@ -612,7 +632,7 @@ fun AddMealDialog(
                                 Text(msg, color = UnicumDark.copy(alpha = .7f), style = UnicumType.Detail, modifier = Modifier.padding(vertical = 6.dp))
                             }
                             if (scanNotFound) {
-                                item(key = "scan_create") { CreateFoodCard("", onClick = { creating = true }) }
+                                item(key = "scan_create") { CreateFoodCard("", onClick = { creating = CreateRequest("", barcode = scanCode) }) }
                             }
                         }
                         scannedFood?.let { f ->
@@ -695,7 +715,7 @@ fun AddMealDialog(
                         // La card grande che propone di crearlo solo quando i risultati sono pochi (al massimo 5) e
                         // nessuno corrisponde bene, a ricerca online finita. Negli altri casi basta il pulsante in alto.
                         if (!blank && !searchingOnline && results.size <= 5 && resultStrength.none { it == 0 }) {
-                            item(key = "create") { CreateFoodCard(query.trim(), onClick = { creating = true }) }
+                            item(key = "create") { CreateFoodCard(query.trim(), onClick = { creating = CreateRequest(query.trim()) }) }
                         }
                     }
                     // Appena aggiunto con il +: si può correggere la quantità
@@ -832,7 +852,13 @@ private fun MealBar(count: Int, kcal: Int, meals: List<Meal>, onOpen: () -> Unit
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun QuantitySheet(target: QuantityTarget, onDismiss: () -> Unit, onConfirm: (Int) -> Unit, onRemove: (() -> Unit)?) {
+private fun QuantitySheet(
+    target: QuantityTarget,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit,
+    onRemove: (() -> Unit)?,
+    onCorrect: (() -> Unit)? = null
+) {
     val food = target.food
     var gramsText by remember(target) { mutableStateOf(target.grams.toString()) }
     val grams = gramsText.toIntOrNull() ?: 0
@@ -878,6 +904,11 @@ private fun QuantitySheet(target: QuantityTarget, onDismiss: () -> Unit, onConfi
             if (onRemove != null) {
                 TextButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) {
                     Text(tr("Togli dal pasto"), color = DeleteRed, fontWeight = FontWeight.Medium)
+                }
+            }
+            if (onCorrect != null) {
+                TextButton(onClick = onCorrect, modifier = Modifier.fillMaxWidth()) {
+                    Text(tr("Valori sbagliati? Correggili"), color = UnicumDark.copy(alpha = .7f), fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -1124,22 +1155,29 @@ private fun FoodRow(
 
 @Composable
 private fun CreateFoodForm(
-    initialName: String,
+    request: CreateRequest,
     onCancel: () -> Unit,
     onCreated: (Food) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var name by remember { mutableStateOf(initialName) }
-    var kcal by remember { mutableStateOf("") }
-    var protein by remember { mutableStateOf("") }
-    var carbs by remember { mutableStateOf("") }
-    var fats by remember { mutableStateOf("") }
-    var fiber by remember { mutableStateOf("") }
-    var sugars by remember { mutableStateOf("") }
-    var salt by remember { mutableStateOf("") }
+    // Correggendo un prodotto i campi partono dai suoi valori
+    val from = request.from
+    fun num(v: Float?) = v?.let { fmtDecimalInput(it) } ?: ""
+    var name by remember { mutableStateOf(request.name) }
+    var kcal by remember { mutableStateOf(from?.caloriesPer100g?.toString() ?: "") }
+    var protein by remember { mutableStateOf(num(from?.proteinPer100g)) }
+    var carbs by remember { mutableStateOf(num(from?.carbsPer100g)) }
+    var fats by remember { mutableStateOf(num(from?.fatsPer100g)) }
+    var fiber by remember { mutableStateOf(num(from?.fiberPer100g)) }
+    var sugars by remember { mutableStateOf(num(from?.sugarsPer100g)) }
+    var salt by remember { mutableStateOf(num(from?.saltPer100g)) }
     // Vitamine e minerali: facoltativi, in una sezione chiusa per non allungare il modulo
     var microsOpen by remember { mutableStateOf(false) }
-    val microText = remember { androidx.compose.runtime.mutableStateMapOf<Micronutrient, String>() }
+    val microText = remember {
+        androidx.compose.runtime.mutableStateMapOf<Micronutrient, String>().apply {
+            from?.micros?.let { m -> Micronutrient.entries.forEach { n -> m[n]?.let { put(n, fmtDecimalInput(it)) } } }
+        }
+    }
 
     val kcalValue = kcal.toIntOrNull() ?: 0
     // Se l'utente conosce solo i macro, le calorie si ricavano da quelli
@@ -1153,10 +1191,16 @@ private fun CreateFoodForm(
     val valid = name.isNotBlank() && finalKcal > 0 && !impossible
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(tr("Nuovo alimento"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
         Text(
-            tr("Valori per 100 g, come sull'etichetta.") + " " +
-                tr("Resta tra i tuoi alimenti: lo ritrovi nella ricerca, anche senza internet."),
+            if (from != null) tr("Correggi i valori") else tr("Nuovo alimento"),
+            color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            tr("Valori per 100 g, come sull'etichetta.") + " " + when {
+                from != null -> tr("La tua versione prende il posto di quella online: la ritrovi nella ricerca e scansionando il codice.")
+                request.barcode != null -> tr("Resta tra i tuoi alimenti con il codice %s: la prossima volta basta scansionarlo.", request.barcode)
+                else -> tr("Resta tra i tuoi alimenti: lo ritrovi nella ricerca, anche senza internet.")
+            },
             color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
         )
 
@@ -1230,6 +1274,8 @@ private fun CreateFoodForm(
                         carbsPer100g = carbs.toFloatOrNull() ?: 0f,
                         fatsPer100g = fats.toFloatOrNull() ?: 0f,
                         category = tk("Personalizzati"),
+                        brand = from?.brand,
+                        barcode = request.barcode,
                         fiberPer100g = fiber.toFloatOrNull(),
                         sugarsPer100g = sugars.toFloatOrNull(),
                         saltPer100g = salt.toFloatOrNull(),
@@ -1311,6 +1357,18 @@ private fun DecimalField(label: String, value: String, onChange: (String) -> Uni
         colors = unicumFieldColors(),
         modifier = modifier
     )
+}
+
+/**
+ * Un valore già noto scritto in un campo del modulo: punto decimale, al massimo 2 decimali e 5 caratteri, come li
+ * accetta [DecimalField] (266,6667 → "266.7").
+ */
+private fun fmtDecimalInput(v: Float): String {
+    for (d in 2 downTo 0) {
+        val s = java.math.BigDecimal(v.toDouble()).setScale(d, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+        if (s.length <= 5) return s
+    }
+    return v.roundToInt().toString().take(5)
 }
 
 /** Le kcal più alte possibili per 100 g (olio e grassi puri sono circa 900). */
