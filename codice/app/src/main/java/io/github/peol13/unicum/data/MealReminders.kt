@@ -93,7 +93,7 @@ object MealReminders {
             else -> tr("Hai fatto uno spuntino? Registralo in UNICUM.")
         }
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(label(type))
             .setContentText(text)
             .setContentIntent(open)

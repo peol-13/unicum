@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Icona piccola delle notifiche (barra di stato): lo stesso logo di ic_launcher_monochrome (tre cerchi e ECG) ma
+    senza il margine delle icone adattive, che lo riduceva a poco più di metà riquadro, e con tratti più spessi
+    (circa 1,5 dp invece di 0,5 dp) per leggersi a 24 dp. Coordinate del logo originale, spostate di 2 per centrarlo.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-2"
+        android:translateY="-2.25">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.5"
+            android:pathData="M14,22 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.5"
+            android:pathData="M4.5,38.5 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.5"
+            android:pathData="M23.5,38.5 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M11,37 L22,37 L26,31 L30.5,45 L35.5,25 L39.5,37 L49,37" />
+    </group>
+</vector>

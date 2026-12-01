@@ -27,7 +27,7 @@ object UpdateNotifier {
         )
         val text = tr("Tocca per aprire l'app e installarla: i tuoi dati restano.")
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(tr("È uscita UNICUM %s", version))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

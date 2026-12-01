@@ -81,7 +81,7 @@ object WeeklySummary {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(app, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(tr("La tua settimana è pronta"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
