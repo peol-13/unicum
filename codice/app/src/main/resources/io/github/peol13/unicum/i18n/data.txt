@@ -1458,3 +1458,47 @@ es: La lectura de Notion ha fallado (%s).
 fr: Échec de la lecture depuis Notion (%s).
 de: Lesen aus Notion fehlgeschlagen (%s).
 pt: Falha na leitura do Notion (%s).
+
+# Promemoria acqua (WaterReminders)
+
+it: Promemoria acqua
+en: Water reminders
+es: Recordatorios de agua
+fr: Rappels d'eau
+de: Trink-Erinnerungen
+pt: Lembretes de água
+
+it: Bevi un po' d'acqua
+en: Have some water
+es: Bebe un poco de agua
+fr: Bois un peu d'eau
+de: Trink etwas Wasser
+pt: Beba um pouco de água
+
+it: Oggi %s su %s: per stare al passo con l'obiettivo bevi circa %s.
+en: Today %s of %s: to keep pace with your goal, drink about %s.
+es: Hoy %s de %s: para seguir el ritmo de tu objetivo, bebe unos %s.
+fr: Aujourd'hui %s sur %s : pour suivre le rythme de ton objectif, bois environ %s.
+de: Heute %s von %s: Um mit deinem Ziel Schritt zu halten, trink etwa %s.
+pt: Hoje %s de %s: para acompanhar o ritmo da sua meta, beba cerca de %s.
+
+it: Non bevi da %d ore
+en: You haven't had water for %d hours
+es: No bebes desde hace %d horas
+fr: Tu n'as pas bu depuis %d heures
+de: Du hast seit %d Stunden nichts getrunken
+pt: Você não bebe há %d horas
+
+it: Oggi %s su %s.
+en: Today %s of %s.
+es: Hoy %s de %s.
+fr: Aujourd'hui %s sur %s.
+de: Heute %s von %s.
+pt: Hoje %s de %s.
+
+it: Dalle 10 alle 21 una notifica quando sei indietro rispetto al ritmo per arrivare all'obiettivo d'acqua, o se non bevi da 3 ore. Dalla notifica puoi segnare un bicchiere o una bottiglietta. Solo se segni l'acqua in UNICUM.
+en: From 10 am to 9 pm, a notification when you're behind the pace needed to reach your water goal, or if you haven't had water for 3 hours. You can log a glass or a small bottle right from the notification. Only if you log water in UNICUM.
+es: De 10 a 21 h, una notificación cuando vas por detrás del ritmo para llegar a tu objetivo de agua, o si no bebes desde hace 3 horas. Desde la notificación puedes anotar un vaso o una botellita. Solo si anotas el agua en UNICUM.
+fr: De 10 h à 21 h, une notification quand tu es en retard sur le rythme pour atteindre ton objectif d'eau, ou si tu n'as pas bu depuis 3 heures. Depuis la notification, tu peux noter un verre ou une petite bouteille. Seulement si tu notes l'eau dans UNICUM.
+de: Von 10 bis 21 Uhr eine Benachrichtigung, wenn du hinter dem Tempo für dein Wasserziel liegst oder seit 3 Stunden nichts getrunken hast. Direkt aus der Benachrichtigung kannst du ein Glas oder eine kleine Flasche eintragen. Nur wenn du Wasser in UNICUM einträgst.
+pt: Das 10h às 21h, uma notificação quando você está atrás do ritmo para chegar à sua meta de água, ou se não bebe há 3 horas. Pela notificação você pode registrar um copo ou uma garrafinha. Só se você registra a água no UNICUM.

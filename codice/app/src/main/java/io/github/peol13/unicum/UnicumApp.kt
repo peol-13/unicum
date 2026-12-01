@@ -251,6 +251,8 @@ object UnicumAppState {
                 context, io.github.peol13.unicum.data.Drink(0, date, at, kind, ml, caffeineMg)
             )
             reload(context)
+            // Acqua appena registrata: il promemoria per bere non serve più
+            if (io.github.peol13.unicum.data.DrinkKinds.isWater(kind)) io.github.peol13.unicum.data.WaterReminders.dismiss(context)
             if (withUndo) withContext(Dispatchers.Main) {
                 undo = UndoAction(tr("«%s» aggiunto", io.github.peol13.unicum.data.DrinkKinds.label(kind))) {
                     scope.launch { io.github.peol13.unicum.data.DrinkData.delete(context, id); reload(context) }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -73,6 +74,32 @@ fun RemindersPage() {
                 onCheckedChange = { on ->
                     alertsOn = on
                     RecoveryAlertNotifier.setEnabled(context, on)
+                    if (on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = UnicumOnPrimary, checkedTrackColor = UnicumPrimary,
+                    uncheckedTrackColor = UnicumAccent.copy(alpha = .3f)
+                )
+            )
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    var waterOn by remember { mutableStateOf(io.github.peol13.unicum.data.WaterReminders.isEnabled(context)) }
+    UnicumCard {
+        CardHeader(Icons.Rounded.WaterDrop, tr("Promemoria acqua"))
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tr("Dalle 10 alle 21 una notifica quando sei indietro rispetto al ritmo per arrivare all'obiettivo d'acqua, o se non bevi da 3 ore. Dalla notifica puoi segnare un bicchiere o una bottiglietta. Solo se segni l'acqua in UNICUM."),
+                color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(10.dp))
+            Switch(
+                checked = waterOn,
+                onCheckedChange = { on ->
+                    waterOn = on
+                    io.github.peol13.unicum.data.WaterReminders.setEnabled(context, on)
                     if (on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
                 colors = SwitchDefaults.colors(

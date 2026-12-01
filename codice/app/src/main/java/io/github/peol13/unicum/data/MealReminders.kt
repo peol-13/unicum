@@ -116,6 +116,7 @@ class MealReminderReceiver : BroadcastReceiver() {
         // Riavvio, fuso orario o ora cambiati, app aggiornata: gli orari in millisecondi vanno ricalcolati
         if (intent.action in RESCHEDULE_ACTIONS) {
             MealReminders.scheduleAll(app)
+            WaterReminders.schedule(app)
             return
         }
         val type = intent.getStringExtra(MealReminders.EXTRA_TYPE) ?: return

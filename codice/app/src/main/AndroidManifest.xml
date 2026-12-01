@@ -126,6 +126,8 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Promemoria acqua: controllo ogni ora e pulsanti "+ ml" della notifica -->
+        <receiver android:name=".data.WaterReminderReceiver" android:exported="false" />
         <!-- Passa all'installazione di Android l'APK dell'aggiornamento scaricato (res/xml/file_paths.xml) -->
         <provider
             android:name="androidx.core.content.FileProvider"
