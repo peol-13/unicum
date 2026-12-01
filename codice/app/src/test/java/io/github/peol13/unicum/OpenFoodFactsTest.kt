@@ -171,4 +171,68 @@ class OpenFoodFactsTest {
         assertEquals("Mulino Bianco pan di stelle", OpenFoodFacts.brandFromTag("xx:Mulino Bianco pan di stelle"))
         assertNull(OpenFoodFacts.brandFromTag("xx:"))
     }
+
+    @Test
+    fun `il paese viene dalla regione del telefono, altrimenti dalla lingua`() {
+        assertEquals("en:italy", OpenFoodFacts.countryTag("IT", "en"))
+        assertEquals("en:brazil", OpenFoodFacts.countryTag("br", "pt"))
+        assertEquals("en:spain", OpenFoodFacts.countryTag(null, "es"))
+        assertEquals("en:italy", OpenFoodFacts.countryTag("", "it"))
+        assertEquals("en:germany", OpenFoodFacts.countryTag("ZZ", "de"))
+        // L'inglese senza regione nota non dice il paese
+        assertNull(OpenFoodFacts.countryTag(null, "en"))
+    }
+
+    @Test
+    fun `primo passo, i codici dei prodotti del paese senza filtro sulle kcal`() {
+        val url = java.net.URLDecoder.decode(OpenFoodFacts.countrySearchUrl("müller", "it", "en:italy", 30), "UTF-8")
+        assertTrue(url, url.contains("q=(müller OR muller) countries:\"en:italy\""))
+        assertTrue(url, url.contains("fields=code&"))
+        assertTrue(url, !url.contains("energy-kcal"))
+        assertTrue(url, url.contains("page_size=30"))
+    }
+
+    @Test
+    fun `secondo passo, i prodotti per codice tornano nell'ordine della ricerca`() {
+        val codes = OpenFoodFacts.parseCodes(
+            """{"hits":[{"code":"8001120005427"},{"code":"8002670004205"},{"code":""},{"code":"abc"},{"code":"8001120005427"}]}"""
+        )
+        assertEquals(listOf("8001120005427", "8002670004205"), codes)
+        val url = java.net.URLDecoder.decode(OpenFoodFacts.byCodesUrl(codes), "UTF-8")
+        assertTrue(url, url.contains("code=8001120005427,8002670004205&page_size=2"))
+        // L'API li restituisce nel suo ordine: si rimettono in quello della ricerca
+        val json = """{"count":2,"products":[
+            {"code":"8002670004205","brands":"Galbani","product_name":"La senza lattosio","nutriments":{"energy-kcal_100g":215,"proteins_100g":17,"carbohydrates_100g":1,"fat_100g":16}},
+            {"code":"8001120005427","brands":"Granarolo","product_name":"Mozzarella","nutriments":{"energy-kcal_100g":216,"proteins_100g":17,"carbohydrates_100g":1,"fat_100g":16}}
+        ]}"""
+        val foods = OpenFoodFacts.parseByCodes(json, codes)
+        assertEquals(listOf("8001120005427", "8002670004205"), foods.map { it.barcode })
+        assertEquals("Mozzarella (Granarolo)", foods[0].name)
+    }
+
+    @Test
+    fun `la cache ricorda le ricerche per qualche minuto e al massimo un certo numero`() {
+        var now = 0L
+        val cache = OpenFoodFacts.SearchCache(max = 2, ttlMs = 1000, now = { now })
+        val foods = OpenFoodFacts.parseSearch(sample)
+        cache.put("a", foods)
+        assertEquals(foods, cache.get("a"))
+        now = 1001
+        assertNull(cache.get("a"))
+        cache.put("a", foods); cache.put("b", foods); cache.put("c", foods)
+        assertNull(cache.get("a"))
+        assertEquals(foods, cache.get("c"))
+    }
+
+    @Test
+    fun `al massimo 8 ricerche dei prodotti al minuto`() {
+        var now = 0L
+        val quota = OpenFoodFacts.RateLimit(max = 8, windowMs = 60_000, now = { now })
+        repeat(8) { assertTrue(quota.tryAcquire()) }
+        assertTrue(!quota.tryAcquire())
+        now = 59_999
+        assertTrue(!quota.tryAcquire())
+        now = 60_000
+        assertTrue(quota.tryAcquire())
+    }
 }
