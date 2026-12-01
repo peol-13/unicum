@@ -715,6 +715,27 @@ fr: Un formulaire d'une minute, sans compte. Il arrive directement à l'auteur.
 de: Ein Formular für eine Minute, ohne Konto. Es geht direkt an den Entwickler.
 pt: Um formulário de um minuto, sem conta. Vai direto para o autor.
 
+it: Per email
+en: By email
+es: Por correo
+fr: Par e-mail
+de: Per E-Mail
+pt: Por e-mail
+
+it: %s · rispondo io
+en: %s · I answer personally
+es: %s · respondo yo
+fr: %s · je réponds moi-même
+de: %s · ich antworte selbst
+pt: %s · eu mesmo respondo
+
+it: Nessuna app per le email: indirizzo copiato
+en: No email app: address copied
+es: No hay app de correo: dirección copiada
+fr: Aucune app d'e-mail : adresse copiée
+de: Keine E-Mail-App: Adresse kopiert
+pt: Nenhum app de e-mail: endereço copiado
+
 it: Su GitHub, in pubblico
 en: On GitHub, publicly
 es: En GitHub, en público

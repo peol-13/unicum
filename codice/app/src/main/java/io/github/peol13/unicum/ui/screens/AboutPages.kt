@@ -1,7 +1,11 @@
 package io.github.peol13.unicum.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Policy
@@ -49,11 +54,31 @@ internal object ProjectLinks {
     const val ISSUES = "${AppInfo.PROJECT_URL}/issues/new/choose"
     const val PRIVACY = "https://peol-13.github.io/unicum/privacy.html"
     const val RELEASES = "${AppInfo.PROJECT_URL}/releases"
+    /** Casella del progetto (account separato da quello personale dell'autore). */
+    const val EMAIL = "unicumrun.app@gmail.com"
 }
 
 internal fun openUrl(context: android.content.Context, url: String) {
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
+/** Email all'autore con la riga del telefono già scritta; senza app per le email copia l'indirizzo. */
+private fun writeEmail(context: Context) {
+    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(ProjectLinks.EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, "UNICUM")
+        putExtra(Intent.EXTRA_TEXT, "\n\n\n— ${FeedbackPrompt.deviceLine()}")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    val opened = runCatching { context.startActivity(intent) }.isSuccess
+    if (!opened) {
+        runCatching {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("email", ProjectLinks.EMAIL))
+        }
+        Toast.makeText(context, tr("Nessuna app per le email: indirizzo copiato"), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -67,12 +92,16 @@ fun FeedbackPage() {
             color = UnicumDark.copy(alpha = .7f), style = UnicumType.Detail, lineHeight = 19.sp
         )
         LinkRow(
-            Icons.Rounded.MailOutline, tr("In privato"),
+            Icons.Rounded.EditNote, tr("In privato"),
             tr("Un modulo di un minuto, senza account. Arriva direttamente all'autore.")
         ) {
             openUrl(context, FeedbackPrompt.formUrl())
             FeedbackPrompt.answered()
         }
+        LinkRow(
+            Icons.Rounded.MailOutline, tr("Per email"),
+            tr("%s · rispondo io", ProjectLinks.EMAIL)
+        ) { writeEmail(context) }
         LinkRow(
             Icons.Rounded.Forum, tr("Su GitHub, in pubblico"),
             tr("Gli altri possono leggere e commentare. Serve un account GitHub, gratuito.")
