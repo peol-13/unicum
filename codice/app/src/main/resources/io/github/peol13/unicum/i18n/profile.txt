@@ -1100,6 +1100,13 @@ fr: Plus stable : correction de la fermeture de l'app à l'ouverture du scanner 
 de: Stabiler: Behoben, dass sich die App beim Öffnen des Scanners und in anderen seltenen Fällen schloss.
 pt: Mais estável: corrigido o fechamento do app ao abrir o leitor e em outros casos raros.
 
+it: Peso e grasso a mano: nei dettagli di Peso e composizione il + aggiunge una misurazione, che va anche in Health Connect per le altre app.
+en: Weight and body fat by hand: in the Weight and composition details, + adds a reading, which also goes to Health Connect for your other apps.
+es: Peso y grasa a mano: en los detalles de Peso y composición, el + añade una medición, que también va a Health Connect para tus otras apps.
+fr: Poids et masse grasse à la main : dans les détails de Poids et composition, le + ajoute une mesure, qui va aussi dans Health Connect pour tes autres apps.
+de: Gewicht und Körperfett von Hand: In den Details von Gewicht und Zusammensetzung fügt + eine Messung hinzu, die auch an Health Connect für deine anderen Apps geht.
+pt: Peso e gordura à mão: nos detalhes de Peso e composição, o + adiciona uma medição, que também vai para o Health Connect para seus outros apps.
+
 # Novità 1.2.0: database dei cibi e statistiche facoltative (WhatsNew.kt)
 
 it: Database dei cibi migliorato: ricerca più precisa, anche con errori di battitura o nomi al plurale.

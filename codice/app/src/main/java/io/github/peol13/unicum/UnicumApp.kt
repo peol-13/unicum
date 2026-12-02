@@ -161,6 +161,48 @@ object UnicumAppState {
         }
     }
 
+    /**
+     * Una misura del corpo inserita a mano (peso obbligatorio, % di grasso facoltativa) nel giorno [date] all'ora
+     * [minuteOfDay]: va nel database (si vede subito) e in Health Connect, dove la leggono le altre app.
+     * L'avviso in basso permette di annullarla (anche da Health Connect).
+     */
+    fun addBodyMeasurement(context: Context, date: String, minuteOfDay: Int, weightKg: Double, fatPct: Double?) {
+        io.github.peol13.unicum.data.AnonCount.action("peso")
+        val at = java.time.Instant.ofEpochMilli(MealTime.toMillis(date, minuteOfDay))
+        scope.launch {
+            val before = UnicumRepository.saveBodyMeasurement(context, date, weightKg, fatPct)
+            reload(context)
+            HealthConnectWriter.writeBody(context, at, weightKg, fatPct)
+            withContext(Dispatchers.Main) {
+                undo = UndoAction(tr("Misura aggiunta")) {
+                    scope.launch {
+                        UnicumRepository.restoreBodyMeasurement(context, date, before)
+                        HealthConnectWriter.deleteBody(context, at)
+                        reload(context)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Cancella la misura del corpo scritta a mano del giorno [date], qui e in Health Connect; "Annulla" la rimette. */
+    fun removeBodyMeasurement(context: Context, date: String) {
+        scope.launch {
+            val rows = UnicumRepository.deleteBodyMeasurement(context, date)
+            reload(context)
+            val records = HealthConnectWriter.deleteBodyDay(context, io.github.peol13.unicum.data.DateUtils.parse(date))
+            withContext(Dispatchers.Main) {
+                undo = UndoAction(tr("Misura eliminata")) {
+                    scope.launch {
+                        UnicumRepository.restoreBodyMeasurement(context, date, rows)
+                        HealthConnectWriter.restoreBody(context, records)
+                        reload(context)
+                    }
+                }
+            }
+        }
+    }
+
     /** Salva le modifiche a un alimento già registrato (quantità, tipo di pasto, orario). */
     fun updateMeal(context: Context, meal: Meal) {
         val date = selectedDate

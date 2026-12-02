@@ -427,6 +427,56 @@ object UnicumRepository {
         if (metrics.isNotEmpty()) dao.upsertMetrics(metrics)
     }
 
+    private val bodyTypes = listOf(MetricType.WEIGHT_KG, MetricType.BODY_FAT_PCT)
+
+    /**
+     * Salva una misura del corpo inserita a mano (peso sempre, % di grasso se c'è) come valore del giorno con fonte
+     * l'app stessa: è la stessa chiave che avranno i record scritti in Health Connect quando la sincronizzazione li
+     * rilegge, quindi non si creano doppioni. Restituisce i valori di quel giorno che c'erano prima (per "Annulla").
+     */
+    suspend fun saveBodyMeasurement(context: Context, date: String, weightKg: Double, fatPct: Double?): List<DailyMetricEntity> =
+        withContext(Dispatchers.IO) {
+            val dao = dao(context)
+            val source = context.packageName
+            val before = dao.metricsOf(date, source, bodyTypes)
+            dao.upsertMetrics(
+                listOfNotNull(
+                    DailyMetricEntity(date = date, type = MetricType.WEIGHT_KG, value = weightKg, source = source),
+                    fatPct?.let { DailyMetricEntity(date = date, type = MetricType.BODY_FAT_PCT, value = it, source = source) }
+                )
+            )
+            before
+        }
+
+    /** Una misura scritta a mano (un valore al giorno, come nel grafico). */
+    data class ManualBody(val date: String, val weightKg: Double?, val fatPct: Double?)
+
+    /** Le misure scritte a mano nell'app, dalla più recente. */
+    suspend fun loadManualBody(context: Context): List<ManualBody> = withContext(Dispatchers.IO) {
+        dao(context).metricsFrom(context.packageName, bodyTypes).groupBy { it.date }.map { (date, rows) ->
+            ManualBody(
+                date,
+                rows.firstOrNull { it.type == MetricType.WEIGHT_KG }?.value,
+                rows.firstOrNull { it.type == MetricType.BODY_FAT_PCT }?.value
+            )
+        }.sortedByDescending { it.date }
+    }
+
+    /** Cancella la misura scritta a mano del giorno [date]; restituisce le righe tolte (per "Annulla"). */
+    suspend fun deleteBodyMeasurement(context: Context, date: String): List<DailyMetricEntity> = withContext(Dispatchers.IO) {
+        val dao = dao(context)
+        val before = dao.metricsOf(date, context.packageName, bodyTypes)
+        dao.deleteMetricsOf(date, context.packageName, bodyTypes)
+        before
+    }
+
+    /** Annulla [saveBodyMeasurement]: rimette i valori del giorno che c'erano prima. */
+    suspend fun restoreBodyMeasurement(context: Context, date: String, before: List<DailyMetricEntity>) = withContext(Dispatchers.IO) {
+        val dao = dao(context)
+        dao.deleteMetricsOf(date, context.packageName, bodyTypes)
+        if (before.isNotEmpty()) dao.upsertMetrics(before.map { it.copy(id = 0) })
+    }
+
     // ==============================
     // ALLENAMENTI (dettaglio)
     // ==============================

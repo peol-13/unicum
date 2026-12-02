@@ -44,13 +44,6 @@ fr: Aucune mesure
 de: Keine Messungen
 pt: Nenhuma medição
 
-it: Pesati con una bilancia che scrive in Health Connect (anche tramite la sua app) e concedi i permessi di peso e grasso corporeo.
-en: Weigh yourself with a scale that writes to Health Connect (also through its app) and grant the weight and body fat permissions.
-es: Pésate con una báscula que escriba en Health Connect (también a través de su app) y concede los permisos de peso y grasa corporal.
-fr: Pèse-toi avec une balance qui écrit dans Health Connect (aussi via son app) et accorde les autorisations de poids et de masse grasse.
-de: Wiege dich mit einer Waage, die in Health Connect schreibt (auch über ihre App), und erteile die Berechtigungen für Gewicht und Körperfett.
-pt: Pese-se com uma balança que grava no Health Connect (também pelo app dela) e conceda as permissões de peso e gordura corporal.
-
 it: Ultima misura
 en: Latest reading
 es: Última medida
@@ -490,3 +483,145 @@ es: tendencia (media de %d días)
 fr: tendance (moyenne sur %d jours)
 de: Trend (%d-Tage-Mittel)
 pt: tendência (média de %d dias)
+
+# Misura del corpo scritta a mano (pagina Peso e composizione)
+
+it: Andamento nel tempo: da Health Connect o scritto a mano
+en: Over time: from Health Connect or entered by hand
+es: Evolución en el tiempo: desde Health Connect o escrita a mano
+fr: Évolution dans le temps : depuis Health Connect ou saisie à la main
+de: Verlauf: aus Health Connect oder von Hand eingetragen
+pt: Evolução no tempo: do Health Connect ou inserida à mão
+
+it: Scrivi peso e grasso a mano, oppure pesati con una bilancia che scrive in Health Connect e concedi i permessi di peso e grasso corporeo.
+en: Enter weight and body fat by hand, or weigh yourself with a scale that writes to Health Connect and grant the weight and body fat permissions.
+es: Escribe el peso y la grasa a mano, o pésate con una báscula que escriba en Health Connect y concede los permisos de peso y grasa corporal.
+fr: Saisis le poids et la masse grasse à la main, ou pèse-toi avec une balance qui écrit dans Health Connect et accorde les autorisations de poids et de masse grasse.
+de: Trag Gewicht und Körperfett von Hand ein oder wieg dich mit einer Waage, die in Health Connect schreibt, und erteile die Berechtigungen für Gewicht und Körperfett.
+pt: Insira o peso e a gordura à mão, ou pese-se com uma balança que grave no Health Connect e conceda as permissões de peso e gordura corporal.
+
+it: Aggiungi una misura
+en: Add a reading
+es: Añadir una medida
+fr: Ajouter une mesure
+de: Messung hinzufügen
+pt: Adicionar uma medição
+
+it: Nuova misurazione
+en: New reading
+es: Nueva medición
+fr: Nouvelle mesure
+de: Neue Messung
+pt: Nova medição
+
+it: Misura aggiunta
+en: Reading added
+es: Medida añadida
+fr: Mesure ajoutée
+de: Messung hinzugefügt
+pt: Medição adicionada
+
+it: Quando
+en: When
+es: Cuándo
+fr: Quand
+de: Wann
+pt: Quando
+
+it: Orario della misura
+en: Time of the reading
+es: Hora de la medida
+fr: Heure de la mesure
+de: Uhrzeit der Messung
+pt: Horário da medição
+
+it: Controlla il peso: sembra fuori misura.
+en: Check the weight: it looks out of range.
+es: Revisa el peso: parece fuera de rango.
+fr: Vérifie le poids : il semble hors limites.
+de: Prüf das Gewicht: Es scheint außerhalb des Bereichs zu liegen.
+pt: Confira o peso: parece fora do intervalo.
+
+it: Massa grassa (facoltativa)
+en: Fat mass (optional)
+es: Masa grasa (opcional)
+fr: Masse grasse (facultatif)
+de: Fettmasse (optional)
+pt: Massa gorda (opcional)
+
+it: Grasso corporeo (facoltativo)
+en: Body fat (optional)
+es: Grasa corporal (opcional)
+fr: Graisse corporelle (facultatif)
+de: Körperfett (optional)
+pt: Gordura corporal (opcional)
+
+it: La massa grassa sembra fuori misura rispetto al peso.
+en: The fat mass looks out of range for this weight.
+es: La masa grasa parece fuera de rango para este peso.
+fr: La masse grasse semble hors limites pour ce poids.
+de: Die Fettmasse scheint für dieses Gewicht außerhalb des Bereichs zu liegen.
+pt: A massa gorda parece fora do intervalo para este peso.
+
+it: Scrivi una percentuale tra 2 e 70.
+en: Enter a percentage between 2 and 70.
+es: Escribe un porcentaje entre 2 y 70.
+fr: Saisis un pourcentage entre 2 et 70.
+de: Gib einen Prozentwert zwischen 2 und 70 ein.
+pt: Insira uma porcentagem entre 2 e 70.
+
+it: Massa grassa e percentuale non tornano con il peso: lasciane una sola.
+en: Fat mass and percentage don't match the weight: keep only one.
+es: La masa grasa y el porcentaje no cuadran con el peso: deja solo uno.
+fr: La masse grasse et le pourcentage ne correspondent pas au poids : n'en garde qu'un.
+de: Fettmasse und Prozentwert passen nicht zum Gewicht: Lass nur einen stehen.
+pt: A massa gorda e a porcentagem não batem com o peso: deixe só uma.
+
+it: Grasso corporeo: %s%%
+en: Body fat: %s%%
+es: Grasa corporal: %s%%
+fr: Graisse corporelle : %s %%
+de: Körperfett: %s %%
+pt: Gordura corporal: %s%%
+
+it: Massa grassa: %s
+en: Fat mass: %s
+es: Masa grasa: %s
+fr: Masse grasse : %s
+de: Fettmasse: %s
+pt: Massa gorda: %s
+
+it: Va anche in Health Connect, così la leggono le altre app.
+en: It also goes to Health Connect, so your other apps can read it.
+es: También va a Health Connect, para que la lean tus otras apps.
+fr: Elle va aussi dans Health Connect, pour que tes autres apps la lisent.
+de: Sie geht auch an Health Connect, damit deine anderen Apps sie lesen können.
+pt: Também vai para o Health Connect, para que seus outros apps a leiam.
+
+it: Misure scritte a mano
+en: Readings entered by hand
+es: Medidas escritas a mano
+fr: Mesures saisies à la main
+de: Von Hand eingetragene Messungen
+pt: Medições inseridas à mão
+
+it: Misura eliminata
+en: Reading deleted
+es: Medida eliminada
+fr: Mesure supprimée
+de: Messung gelöscht
+pt: Medição apagada
+
+it: grasso %s%%
+en: fat %s%%
+es: grasa %s%%
+fr: graisse %s %%
+de: Fett %s %%
+pt: gordura %s%%
+
+it: Mostra tutte (%d)
+en: Show all (%d)
+es: Mostrar todas (%d)
+fr: Tout afficher (%d)
+de: Alle anzeigen (%d)
+pt: Mostrar todas (%d)

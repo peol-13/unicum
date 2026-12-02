@@ -63,7 +63,7 @@ data class SyncResult(
 
 /**
  * Legge da Health Connect i dati scritti da Samsung Health, Ultrahuman e altre app e li salva
- * nel database locale. L'unica scrittura sono i pasti registrati in UNICUM (vedi [HealthConnectWriter]).
+ * nel database locale. Le uniche scritture sono i pasti e le misure del corpo inserite in UNICUM (vedi [HealthConnectWriter]).
  */
 object HealthConnectSource {
     const val SOURCE_AGGREGATE = "health_connect"
@@ -96,9 +96,10 @@ object HealthConnectSource {
     /** Lettura dei dati ad app chiusa (per l'aggiornamento automatico). */
     const val PERMISSION_BACKGROUND = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
 
-    /** Permessi da chiedere all'utente (stringhe di sistema): lettura dei dati e scrittura dei pasti. */
+    /** Permessi da chiedere all'utente (stringhe di sistema): lettura dei dati, scrittura dei pasti e delle misure del corpo. */
     val permissions: Set<String> =
         readPermissions.values.map { HealthPermission.getReadPermission(it) }.toSet() + HealthConnectWriter.writePermission +
+        HealthConnectWriter.bodyWritePermissions +
         HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY +
         (if (android.os.Build.VERSION.SDK_INT >= 35) setOf(PERMISSION_READ_EXERCISE_ROUTES) else emptySet())
 

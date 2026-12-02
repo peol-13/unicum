@@ -33,8 +33,10 @@
     <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
     <uses-permission android:name="android.permission.health.READ_VO2_MAX" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
-    <!-- Unica scrittura: i pasti registrati in UNICUM (visibili anche in Samsung Health) -->
+    <!-- Scritture: i pasti registrati in UNICUM e le misure di peso e grasso inserite a mano (lette dalle altre app) -->
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_FAT" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

@@ -198,13 +198,6 @@ fr: Récupération de la journée
 de: Erholung des Tages
 pt: Recuperação do dia
 
-it: Andamento nel tempo, da Health Connect
-en: Trend over time, from Health Connect
-es: Evolución en el tiempo, desde Health Connect
-fr: Évolution dans le temps, depuis Health Connect
-de: Verlauf über die Zeit, aus Health Connect
-pt: Evolução no tempo, do Health Connect
-
 it: Indietro
 en: Back
 es: Atrás

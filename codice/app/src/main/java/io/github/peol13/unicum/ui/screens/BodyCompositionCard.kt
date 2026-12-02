@@ -52,7 +52,6 @@ import io.github.peol13.unicum.data.MetricType
 import io.github.peol13.unicum.data.UnicumRepository
 import io.github.peol13.unicum.data.UserSettings
 import io.github.peol13.unicum.ui.components.CardHeader
-import io.github.peol13.unicum.ui.components.HealthEmptyState
 import io.github.peol13.unicum.ui.components.UnicumCard
 import io.github.peol13.unicum.ui.components.UnicumChip
 import io.github.peol13.unicum.ui.theme.UnicumDark
@@ -140,9 +139,12 @@ internal fun BodyCompositionCard(onDetails: (() -> Unit)? = null) {
         Spacer(Modifier.height(14.dp))
 
         if (values.isEmpty()) {
-            HealthEmptyState(
+            var adding by remember { mutableStateOf(false) }
+            if (adding) BodyMeasurementDialog(onDismiss = { adding = false })
+            io.github.peol13.unicum.ui.components.EmptyState(
                 tr("Nessuna misura"),
-                tr("Pesati con una bilancia che scrive in Health Connect (anche tramite la sua app) e concedi i permessi di peso e grasso corporeo.")
+                tr("Scrivi peso e grasso a mano, oppure pesati con una bilancia che scrive in Health Connect e concedi i permessi di peso e grasso corporeo."),
+                action = tr("Aggiungi una misura"), onAction = { adding = true }
             )
         } else {
             val all = values.values
@@ -311,12 +313,14 @@ private fun LineChart(values: Map<String, Double>, unit: String, days: Int, proj
     val cursor = UnicumDark.copy(alpha = .35f)
 
     var widthPx by remember { mutableIntStateOf(0) }
+    // Spazio vuoto a destra dell'ultimo giorno: la misura di oggi non resta schiacciata contro il bordo
+    val endGapPx = with(androidx.compose.ui.platform.LocalDensity.current) { CHART_END_GAP.toPx() }
     // Indice in [points] della misura scelta (null = nessuna)
     var selected by remember(values) { mutableStateOf<Int?>(null) }
 
     fun select(x: Float) {
         if (widthPx <= 0 || points.isEmpty()) return
-        val day = x / widthPx * (days - 1)
+        val day = x / (widthPx - endGapPx).coerceAtLeast(1f) * (days - 1)
         selected = points.indices.minByOrNull { abs(points[it].first - day) }
     }
 
@@ -368,7 +372,7 @@ private fun LineChart(values: Map<String, Double>, unit: String, days: Int, proj
                 val y = size.height * g / 3f
                 drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
             }
-            fun x(i: Int) = size.width * i / (days - 1).toFloat()
+            fun x(i: Int) = (size.width - endGapPx) * i / (days - 1).toFloat()
             fun y(v: Double) = (size.height * (1 - (v - lo) / span)).toFloat()
             sel?.let { drawLine(cursor, Offset(x(it.first), 0f), Offset(x(it.first), size.height), strokeWidth = 1.dp.toPx()) }
             clipRect {
@@ -411,7 +415,7 @@ private fun LineChart(values: Map<String, Double>, unit: String, days: Int, proj
         }
     }
     Spacer(Modifier.height(6.dp))
-    Row(Modifier.fillMaxWidth().padding(end = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().padding(end = 48.dp + CHART_END_GAP), horizontalArrangement = Arrangement.SpaceBetween) {
         listOf(0, 1, 2, 3, 4).map { it * (days - 1) / 4 }.forEach { i ->
             val d = DateUtils.parse(dayList[i])
             Text(
@@ -427,6 +431,9 @@ private fun LineChart(values: Map<String, Double>, unit: String, days: Int, proj
         if (projected.isNotEmpty()) ChartLegend(forecast, tr("previsto dal deficit"), isLine = true, dashed = true)
     }
 }
+
+/** Margine vuoto a destra del grafico, dopo l'ultimo giorno. */
+private val CHART_END_GAP = 16.dp
 
 /** Giorni della media mobile della tendenza: 7 sul mese, 14 su 3 mesi, 30 sull'anno. */
 private fun trendWindow(days: Int): Int = when {

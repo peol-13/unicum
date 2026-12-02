@@ -74,6 +74,8 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
     AddEntryDialogs(adding)
     var addingDrink by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (addingDrink) AddDrinkDialog(onDismiss = { addingDrink = false })
+    var addingBody by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (addingBody) BodyMeasurementDialog(onDismiss = { addingBody = false })
 
     UnicumScreen(
         selectedItem = Route.Home,
@@ -83,6 +85,7 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
                 DetailTopic.PASTI -> UnicumFab(onClick = { adding.addMeal() })
                 DetailTopic.ATTIVITA -> UnicumFab(onClick = adding::addActivity)
                 DetailTopic.ACQUA -> UnicumFab(onClick = { addingDrink = true })
+                DetailTopic.PESO -> UnicumFab(onClick = { addingBody = true })
                 else -> {}
             }
         }
@@ -124,7 +127,11 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
                 RecoveryDetailCard()
             }
 
-            DetailTopic.PESO -> BodyCompositionCard()
+            DetailTopic.PESO -> {
+                BodyCompositionCard()
+                Gap()
+                ManualMeasurementsCard()
+            }
 
             DetailTopic.ACQUA -> DrinksDetail()
 
@@ -151,7 +158,7 @@ private fun DetailHeader(topic: DetailTopic, onBack: () -> Unit) {
     val day = DateUtils.parse(UnicumAppState.selectedDate)
     PageHeader(
         title = topic.title,
-        subtitle = if (topic == DetailTopic.PESO) tr("Andamento nel tempo, da Health Connect")
+        subtitle = if (topic == DetailTopic.PESO) tr("Andamento nel tempo: da Health Connect o scritto a mano")
         else DateUtils.relativeLabel(day) + " · " + DateUtils.fullLabel(day),
         onBack = onBack
     )

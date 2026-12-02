@@ -116,6 +116,15 @@ interface UnicumDao {
     @Query("SELECT * FROM daily_metrics WHERE date BETWEEN :from AND :to")
     fun metricsBetween(from: String, to: String): Flow<List<DailyMetricEntity>>
 
+    @Query("SELECT * FROM daily_metrics WHERE date = :date AND source = :source AND type IN (:types)")
+    fun metricsOf(date: String, source: String, types: List<String>): List<DailyMetricEntity>
+
+    @Query("SELECT * FROM daily_metrics WHERE source = :source AND type IN (:types) ORDER BY date DESC")
+    fun metricsFrom(source: String, types: List<String>): List<DailyMetricEntity>
+
+    @Query("DELETE FROM daily_metrics WHERE date = :date AND source = :source AND type IN (:types)")
+    fun deleteMetricsOf(date: String, source: String, types: List<String>): Int
+
     // CATALOGO ALIMENTI
     @Upsert
     fun upsertFoods(foods: List<FoodEntity>): List<Long>

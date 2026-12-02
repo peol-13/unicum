@@ -173,6 +173,7 @@ object SourceInfo {
     fun label(source: String): String = when {
         source == "manual" -> tr("Manuale")
         source == "health_connect" -> "Health Connect"
+        isUnicum(source) -> "UNICUM"
         source.contains("ultrahuman", true) -> "Ultrahuman"
         source.contains("shealth", true) || source.startsWith("com.sec.android") -> "Samsung Health"
         source.contains("fitbit", true) -> "Fitbit"
@@ -181,8 +182,12 @@ object SourceInfo {
         else -> source
     }
 
-    /** Più basso = preferito quando due fonti riportano lo stesso dato. */
+    /** L'app stessa (misure di peso e grasso inserite a mano), anche nella build di debug. */
+    fun isUnicum(source: String): Boolean = source.startsWith("io.github.peol13.unicum")
+
+    /** Più basso = preferito quando due fonti riportano lo stesso dato. Una misura scritta a mano vince su tutte. */
     fun rank(source: String): Int = when {
+        isUnicum(source) -> -1
         source.contains("ultrahuman", true) -> 0
         source.contains("shealth", true) || source.startsWith("com.sec.android") -> 1
         else -> 2
