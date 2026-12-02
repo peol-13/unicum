@@ -237,7 +237,7 @@ fun UnicumScreen(
 }
 
 /**
- * Avviso in basso dopo un'eliminazione: "«Mela» eliminato · Annulla" per qualche secondo.
+ * Avviso in basso dopo un'eliminazione o un'aggiunta: "«Mela» eliminato · Ripristina" per 5 secondi, con il conto alla rovescia.
  * Legge [io.github.peol13.unicum.UnicumAppState.undo]; ogni nuova eliminazione sostituisce la precedente.
  */
 @Composable
@@ -248,25 +248,70 @@ fun UndoSnackbar() {
     LaunchedEffect(action) {
         if (action == null) return@LaunchedEffect
         host.currentSnackbarData?.dismiss()
-        val result = host.showSnackbar(
-            message = action.message,
-            actionLabel = tr("Ripristina"),
-            duration = androidx.compose.material3.SnackbarDuration.Long
-        )
+        // Resta UNDO_MS: allo scadere showSnackbar viene annullata e l'avviso sparisce
+        val result = kotlinx.coroutines.withTimeoutOrNull(UNDO_MS) {
+            host.showSnackbar(
+                message = action.message,
+                actionLabel = tr("Ripristina"),
+                duration = androidx.compose.material3.SnackbarDuration.Indefinite
+            )
+        }
         if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
             haptics.confirm()
             action.undo()
         }
         io.github.peol13.unicum.UnicumAppState.clearUndo(action)
     }
-    androidx.compose.material3.SnackbarHost(host) { data ->
-        androidx.compose.material3.Snackbar(
-            snackbarData = data,
-            shape = RoundedCornerShape(18.dp),
-            containerColor = UnicumDark,
-            contentColor = UnicumBackground,
-            actionColor = UnicumAccent
-        )
+    androidx.compose.material3.SnackbarHost(host) { data -> UndoCountdownSnackbar(data) }
+}
+
+/** Quanto resta l'avviso "Ripristina" (millisecondi). */
+private const val UNDO_MS = 5_000L
+
+/** L'avviso con a sinistra un anello che si svuota in [UNDO_MS] e i secondi che restano al centro. */
+@Composable
+private fun UndoCountdownSnackbar(data: androidx.compose.material3.SnackbarData) {
+    val progress = remember(data) { Animatable(1f) }
+    LaunchedEffect(data) {
+        progress.animateTo(0f, tween(UNDO_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing))
+    }
+    val track = UnicumBackground.copy(alpha = .22f)
+    val ring = UnicumAccent
+    Surface(
+        modifier = Modifier.padding(12.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = UnicumDark,
+        contentColor = UnicumBackground,
+        shadowElevation = 6.dp
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = 3.dp.toPx()
+                    val topLeft = Offset(stroke / 2, stroke / 2)
+                    val arcSize = Size(size.width - stroke, size.height - stroke)
+                    drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+                    drawArc(ring, -90f, 360f * progress.value, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+                Text(
+                    kotlin.math.ceil(progress.value * UNDO_MS / 1000f).toInt().toString(),
+                    color = UnicumBackground, style = UnicumType.Note, fontWeight = FontWeight.SemiBold
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                data.visuals.message, color = UnicumBackground, style = UnicumType.Detail,
+                modifier = Modifier.weight(1f)
+            )
+            data.visuals.actionLabel?.let { label ->
+                androidx.compose.material3.TextButton(onClick = { data.performAction() }) {
+                    Text(label, color = UnicumAccent, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
     }
 }
 
