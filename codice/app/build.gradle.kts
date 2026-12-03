@@ -42,14 +42,13 @@ android {
         minSdk = 26
         targetSdk = 37
         // versionCode: +1 a ogni APK pubblicato (Android installa sopra solo se è più alto)
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 8
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "PERSONAL_HRV_FROM", personalField("hrv_from"))
         buildConfigField("String", "PERSONAL_NOTION_PLAN", personalField("notion_plan_database"))
-        buildConfigField("String", "PERSONAL_NOTION_LOG", personalField("notion_log_database"))
         buildConfigField("String", "PERSONAL_RUN_GOAL_SHORT", personalField("run_goal_short"))
         buildConfigField(
             "String", "ANON_COUNT_URL",

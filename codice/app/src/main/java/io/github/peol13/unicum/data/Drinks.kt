@@ -1,5 +1,8 @@
 package io.github.peol13.unicum.data
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.github.peol13.unicum.i18n.tk
 import io.github.peol13.unicum.i18n.tr
 import java.time.Instant
@@ -41,16 +44,18 @@ object DrinkKinds {
         fun caffeineFor(ml: Int): Float = if (this.ml <= 0) caffeineMg.toFloat() else caffeineMg * ml / this.ml.toFloat()
     }
 
-    val WATER_GLASS = Kind(tk("Bicchiere d'acqua"), 200, 0, Group.WATER)
-    val WATER_BOTTLE = Kind(tk("Bottiglietta d'acqua"), 500, 0, Group.WATER)
-    val WATER_FLASK = Kind(tk("Borraccia"), 850, 0, Group.WATER)
-    val ESPRESSO = Kind(tk("Espresso"), 30, 65, Group.COFFEE)
+    /** Quantità e caffeina di un tipo cambiate dall'utente (es. la sua borraccia da 600 ml). */
+    data class Size(val ml: Int, val caffeineMg: Int)
 
-    val ALL: List<Kind> = listOf(
-        WATER_GLASS,
-        WATER_BOTTLE,
-        WATER_FLASK,
-        ESPRESSO,
+    /** Le quantità cambiate, per chiave. Le salva [UserSettings.chooseDrinkSize]; i tipi qui sotto le usano già. */
+    var customSizes by mutableStateOf(emptyMap<String, Size>())
+
+    /** I valori di partenza, senza le modifiche dell'utente. */
+    val DEFAULTS: List<Kind> = listOf(
+        Kind(tk("Bicchiere d'acqua"), 200, 0, Group.WATER),
+        Kind(tk("Bottiglietta d'acqua"), 500, 0, Group.WATER),
+        Kind(tk("Borraccia"), 850, 0, Group.WATER),
+        Kind(tk("Espresso"), 30, 65, Group.COFFEE),
         Kind(tk("Caffè doppio"), 60, 130, Group.COFFEE),
         Kind(tk("Caffè moka"), 50, 90, Group.COFFEE),
         Kind(tk("Caffè americano"), 200, 80, Group.COFFEE),
@@ -64,10 +69,35 @@ object DrinkKinds {
         Kind(tk("Compressa di caffeina"), 0, 100, Group.OTHER)
     )
 
+    private fun sized(kind: Kind): Kind =
+        customSizes[kind.key]?.let { kind.copy(ml = it.ml, caffeineMg = it.caffeineMg) } ?: kind
+
+    val ALL: List<Kind> get() = DEFAULTS.map(::sized)
+
+    val WATER_GLASS: Kind get() = sized(DEFAULTS[0])
+    val WATER_BOTTLE: Kind get() = sized(DEFAULTS[1])
+    val WATER_FLASK: Kind get() = sized(DEFAULTS[2])
+    val ESPRESSO: Kind get() = sized(DEFAULTS[3])
+
+    /** Acqua in quantità libera (il pulsante "Altro…" dell'acqua): non è tra i tipi fissi. */
+    val WATER_FREE = Kind(tk("Acqua"), 250, 0, Group.WATER)
+
+    /** Il testo salvato nelle preferenze (logica pura, con test) e nel backup: una riga "chiave|ml|mg" per tipo cambiato. */
+    fun encodeSizes(sizes: Map<String, Size>): String =
+        sizes.entries.joinToString("\n") { "${it.key}|${it.value.ml}|${it.value.caffeineMg}" }
+
+    /** Il contrario di [encodeSizes]; le righe rovinate o di tipi sconosciuti si saltano. */
+    fun decodeSizes(text: String?): Map<String, Size> = text.orEmpty().lines().mapNotNull { line ->
+        val parts = line.split("|")
+        val ml = parts.getOrNull(1)?.toIntOrNull()
+        val mg = parts.getOrNull(2)?.toIntOrNull()
+        if (ml == null || mg == null || DEFAULTS.none { it.key == parts[0] }) null else parts[0] to Size(ml, mg)
+    }.toMap()
+
     /** Tipo "libero": quantità e caffeina scritte a mano. */
     val OTHER_KEY = tk("Altra bevanda")
 
-    fun byKey(key: String): Kind? = ALL.firstOrNull { it.key == key }
+    fun byKey(key: String): Kind? = if (key == WATER_FREE.key) WATER_FREE else ALL.firstOrNull { it.key == key }
 
     fun isWater(key: String): Boolean = byKey(key)?.group == Group.WATER
 

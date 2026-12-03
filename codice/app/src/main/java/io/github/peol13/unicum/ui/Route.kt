@@ -18,7 +18,7 @@ import java.time.LocalDate
 sealed interface Route {
     val key: String
 
-    /** Le cinque voci della barra in basso. */
+    /** Le cinque voci della barra in basso: Home, Allenamenti, Pasti, Statistiche, Diario. */
     sealed class Tab(final override val key: String) : Route {
         /** Nome nella barra in basso, nella lingua dell'app. */
         val label: String get() = tr(key)
@@ -27,8 +27,11 @@ sealed interface Route {
     data object Home : Tab(tk("Home"))
     data object Allenamenti : Tab(tk("Allenamenti"))
     data object Statistiche : Tab(tk("Statistiche"))
+    data object Pasti : Tab(tk("Pasti"))
     data object Diario : Tab(tk("Diario"))
-    data object Profilo : Tab(tk("Profilo"))
+
+    /** Dalla 1.4.0 non è più una scheda della barra: si apre dal pallino in alto a destra delle schermate principali. */
+    data object Profilo : Route { override val key = "Profilo" }
 
     data object Consigli : Route { override val key = "Consigli" }
     data object HomeEditor : Route { override val key = "PersonalizzaHome" }
@@ -53,7 +56,7 @@ sealed interface Route {
         private const val DETAIL = "Dettaglio/"
 
         private val fixed: List<Route> =
-            listOf(Home, Allenamenti, Statistiche, Diario, Profilo, Consigli, HomeEditor, WorkoutList, Notion, Shoes)
+            listOf(Home, Allenamenti, Pasti, Statistiche, Diario, Profilo, Consigli, HomeEditor, WorkoutList, Notion, Shoes)
 
         fun decode(key: String): Route? {
             fixed.firstOrNull { it.key == key }?.let { return it }

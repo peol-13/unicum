@@ -60,7 +60,6 @@ import io.github.peol13.unicum.data.DateUtils
 import io.github.peol13.unicum.data.IntervalPart
 import io.github.peol13.unicum.data.StepKind
 import io.github.peol13.unicum.data.IntervalPlan
-import io.github.peol13.unicum.data.LoggedRun
 import io.github.peol13.unicum.data.NotionPlan
 import io.github.peol13.unicum.data.LocalPlan
 import io.github.peol13.unicum.data.TrainingPlan
@@ -124,11 +123,16 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
     var detail by remember { mutableStateOf<WorkoutDetail?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf(WorkoutFeedback()) }
-    // Registro e programma di Notion collegati a questa corsa (tipo/RPE/nota e ripetute dal programma)
+    // Seduta del programma abbinata a questo allenamento (tipo e ripetute dal programma)
     var notion by remember { mutableStateOf<RunFeedback.Effective?>(null) }
-    LaunchedEffect(externalId, NotionPlan.log, NotionPlan.runs, LocalPlan.data) {
+    LaunchedEffect(externalId, NotionPlan.runs, LocalPlan.data, io.github.peol13.unicum.data.PlanEdits.data) {
         val summary = UnicumRepository.loadWorkoutSummary(context, externalId)
-        if (summary != null && Sport.ofWorkout(summary.type) != null) notion = RunFeedback.load(context, listOf(summary))[externalId]
+        if (summary != null && Sport.ofWorkout(summary.type) != null) {
+            // L'abbinamento si fa su tutti gli allenamenti, come nel Programma (uno per seduta)
+            val all = io.github.peol13.unicum.data.WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context))
+                .filter { Sport.ofWorkout(it.type) != null }
+            notion = RunFeedback.load(context, listOf(summary), all + listOf(summary).filter { s -> all.none { it.externalId == s.externalId } })[externalId]
+        }
     }
     LaunchedEffect(externalId) {
         val raw = UnicumRepository.loadWorkoutDetail(context, externalId)
@@ -174,7 +178,7 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
     detail?.let { raw ->
         if (correcting) CorrectionDialog(raw, feedback, onDismiss = { correcting = false }) { f -> correcting = false; saveFeedback(f) }
         if (editingIntervals) IntervalsDialog(
-            raw, feedback.intervals, preferLaps = RunFeedback.merge(feedback, notion?.logged, notion?.planned).kind !in PlanStructure.STRUCTURED_KINDS,
+            raw, feedback.intervals, preferLaps = RunFeedback.merge(feedback, notion?.planned).kind !in PlanStructure.STRUCTURED_KINDS,
             // Senza giri scritti si parte da quelli stimati dal programma e dai dati, da correggere
             estimated = notion?.autoPlan?.takeIf { it.estimated }, onDismiss = { editingIntervals = false }
         ) { plan ->
@@ -202,8 +206,8 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
         }
         // Durata e distanza corrette a mano (es. senza il riscaldamento), se l'utente le ha sistemate
         val d = raw.corrected(feedback)
-        // Tipo, RPE e nota: quelli del Registro di Notion vincono su quelli scritti qui
-        val shown = RunFeedback.merge(feedback, notion?.logged, notion?.planned)
+        // Tipo: quello scritto qui, altrimenti quello della seduta del programma
+        val shown = RunFeedback.merge(feedback, notion?.planned)
         val start = Instant.ofEpochMilli(d.startMillis).atZone(ZoneId.systemDefault())
         val sport = Sport.ofWorkout(d.type)
         val isRun = sport == Sport.RUN
@@ -235,17 +239,14 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
             Spacer(Modifier.height(14.dp))
             val planned = notion?.planned
             val exercises = feedback.exercises ?: planned?.exercises.orEmpty()
-            // Scritti nel Registro di Notion: si leggono da lì (come tipo, RPE e nota), senza Modifica
-            val fromNotion = notion?.logged?.exercises?.isNotEmpty() == true
             ChartCard(
                 sportIcon(sport!!), tr("Esercizi"),
-                action = if (fromNotion) null else tr("Modifica"), onAction = { editingExercises = true }
+                action = tr("Modifica"), onAction = { editingExercises = true }
             ) {
                 when {
                     exercises.isNotEmpty() -> {
                         Text(
-                            if (fromNotion) tr("Dal Registro di Notion")
-                            else if (feedback.exercises != null) tr("Come li hai fatti (modificati a mano)")
+                            if (feedback.exercises != null) tr("Come li hai fatti (modificati a mano)")
                             else tr("Dal programma («%s»): tocca Modifica se hai fatto qualcosa di diverso.", planned?.name ?: ""),
                             color = UnicumDark.copy(alpha = .55f), style = UnicumType.Note, lineHeight = 15.sp
                         )
@@ -367,13 +368,13 @@ fun WorkoutScreen(externalId: String, onNavigate: (Route) -> Unit, onBack: () ->
 
         // Fatica misurata dal battito (sulla registrazione intera) e recupero stimato con il fattore personale
         // Pesi e corpo libero: con l'RPE il carico (e quindi il recupero) non resta quello del solo battito
-        val strengthRpe = (notion?.logged?.rpe ?: feedback.rpe).takeIf { strength }
+        val strengthRpe = feedback.rpe.takeIf { strength }
         val effort = remember(raw, recovery?.maxHr, strengthRpe) {
             recovery?.let { TrainingLoad.withSessionRpe(TrainingLoad.effort(raw, it.maxHr), strengthRpe, raw.movingSeconds / 60.0) }
         }
         val counts = remember(raw) { TrainingLoad.countsForRecovery(raw) }
         val recoveryHours = effort?.takeIf { counts }?.let { RecoveryEstimate.modelHours(it) * (recovery?.result?.personalFactor ?: 1.0) }
-        FeedbackCard(feedback, notion?.logged, notion?.planned, isRun = isRun, effort = effort,
+        FeedbackCard(feedback, notion?.planned, isRun = isRun, effort = effort,
             recoveryHours = recoveryHours, countsForRecovery = counts, onChange = ::saveFeedback)
         Spacer(Modifier.height(14.dp))
         HydrationCard(d)
@@ -1049,19 +1050,19 @@ private fun PartField(label: String, placeholder: String, input: PartInput) {
 }
 
 /**
- * Sforzo percepito (RPE 1–10), tipo di seduta e nota: si salvano da soli. Quelli presenti nel Registro corse di
- * Notion ([logged]) vincono: si vedono in sola lettura con "da Notion".
+ * Sforzo percepito (RPE 1–10), tipo di seduta e nota: si salvano da soli. Senza tipo scritto vale quello della seduta
+ * del programma ([planned]).
  */
 @Composable
 private fun FeedbackCard(
-    feedback: WorkoutFeedback, logged: LoggedRun?, planned: PlannedRun?, isRun: Boolean,
+    feedback: WorkoutFeedback, planned: PlannedRun?, isRun: Boolean,
     effort: TrainingLoad.Effort?, recoveryHours: Double?, countsForRecovery: Boolean, onChange: (WorkoutFeedback) -> Unit
 ) {
-    val rpe = logged?.rpe ?: feedback.rpe
-    val kind = logged?.kind ?: feedback.kind ?: planned?.kind
-    val rpeLocked = logged?.rpe != null
-    val kindLocked = logged?.kind != null
-    val kindFromPlan = !kindLocked && feedback.kind == null && planned?.kind != null
+    val rpe = feedback.rpe
+    val kind = feedback.kind ?: planned?.kind
+    val rpeLocked = false
+    val kindLocked = false
+    val kindFromPlan = feedback.kind == null && planned?.kind != null
     // I tag come sono ora in Notion; un tipo già scelto che in Notion non c'è più resta visibile
     val kinds = (TrainingPlan.kindNamesFor(io.github.peol13.unicum.data.Sport.Family.RUN) + listOfNotNull(kind)).distinct()
     val haptics = rememberHaptics()
@@ -1115,12 +1116,6 @@ private fun FeedbackCard(
             }
         }
         Spacer(Modifier.height(14.dp))
-        if (logged?.note != null) {
-            FieldLabel(tr("Nota"), true)
-            Spacer(Modifier.height(4.dp))
-            Text(logged.note, color = UnicumDark, style = UnicumType.Detail, lineHeight = 19.sp)
-            return@ChartCard
-        }
         OutlinedTextField(
             value = note, onValueChange = { note = it.take(500) },
             placeholder = { Text(tr("Nota (come ti sentivi, meteo…)")) },

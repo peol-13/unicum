@@ -8,6 +8,16 @@ import io.github.peol13.unicum.ui.Route
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.EditCalendar
+import io.github.peol13.unicum.data.PlanEdits
+import io.github.peol13.unicum.data.PlanMatch
+import io.github.peol13.unicum.ui.theme.UnicumAccent
+import io.github.peol13.unicum.ui.theme.UnicumOnPrimary
+import io.github.peol13.unicum.ui.theme.UnicumSecondary
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,12 +70,13 @@ import io.github.peol13.unicum.ui.theme.runKindColor
 import java.time.LocalDate
 
 /**
- * Le sedute programmate ([TrainingPlan]: Notion, oppure importate da PDF / scritte nell'app), di ogni sport: la
- * prossima in evidenza (con struttura o esercizi), poi le altre e, a richiesta, le ultime due settimane piano contro
- * fatto. [doneByKey] = allenamenti registrati per giorno e sport ([NotionPlan.doneKey]), per segnare le sedute fatte.
+ * Le sedute programmate ([TrainingPlan]: Notion, oppure importate da PDF / scritte nell'app, con le modifiche fatte
+ * nell'app), di ogni sport, divise per settimana: fatte (con i numeri veri o "senza orologio"), saltate, da fare.
+ * Toccando una seduta si apre il dettaglio con "Segna come fatta", "Modifica", "Saltata"; in fondo "Modifica programma".
+ * [data] = allenamenti e abbinamento con le sedute ([PlanMatch]); null mentre si carica.
  */
 @Composable
-fun PlannedRunsSection(doneByKey: Map<String, WorkoutDetail>, onNavigate: (Route) -> Unit) {
+internal fun PlannedRunsSection(data: RunList?, onNavigate: (Route) -> Unit) {
     if (TrainingPlan.source == TrainingPlan.Source.NONE) {
         LinkCard(
             Icons.Rounded.CalendarMonth, tr("Aggiungi il programma di allenamento"),
@@ -75,12 +86,24 @@ fun PlannedRunsSection(doneByKey: Map<String, WorkoutDetail>, onNavigate: (Route
         return
     }
     val today = DateUtils.today()
-    val plan = TrainingPlan.runs
-    val upcoming = NotionPlan.upcoming(plan, today)
-    val recent = NotionPlan.recent(plan, today)
-    fun doneFor(r: PlannedRun) = doneByKey[NotionPlan.doneKey(r.date, r.family)]
+    val monday = DateUtils.weekStart(today)
+    val plan = data?.plan ?: TrainingPlan.runs
+    val matched = data?.matched.orEmpty()
+    val workouts = data?.all.orEmpty()
+    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    var doneId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editId by rememberSaveable { mutableStateOf<String?>(null) }
+    var exercisesId by rememberSaveable { mutableStateOf<String?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
 
-    if (upcoming.isEmpty()) {
+    fun inWeek(r: PlannedRun, start: LocalDate) = r.localDate?.let { !it.isBefore(start) && it.isBefore(start.plusWeeks(1)) } == true
+    val thisWeek = plan.filter { inWeek(it, monday) }
+    val nextWeek = plan.filter { inWeek(it, monday.plusWeeks(1)) }
+    val later = plan.filter { r -> r.localDate?.let { !it.isBefore(monday.plusWeeks(2)) } == true && !r.isClosed }
+    val recent = NotionPlan.recent(plan, monday)
+
+    if (thisWeek.isEmpty() && nextWeek.isEmpty() && later.isEmpty()) {
         UnicumCard(onClick = { onNavigate(Route.Notion) }) {
             CardHeader(Icons.Rounded.CalendarMonth, tr("Nessuna seduta in programma"))
             Spacer(Modifier.height(6.dp))
@@ -93,157 +116,130 @@ fun PlannedRunsSection(doneByKey: Map<String, WorkoutDetail>, onNavigate: (Route
                 color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
             )
         }
-    } else {
-        NextSessionCard(upcoming.first(), doneFor(upcoming.first()), today, onNavigate)
-        upcoming.drop(1).forEach { r ->
-            Spacer(Modifier.height(10.dp))
-            PlannedRow(r, today)
+    }
+    if (thisWeek.isNotEmpty()) {
+        GroupLabel(tr("Questa settimana · %d di %d fatte", thisWeek.count { PlanMatch.isDone(it, matched) }, thisWeek.size))
+        thisWeek.forEach { r -> SessionRow(r, matched[r.id], today) { openId = r.id }; Spacer(Modifier.height(10.dp)) }
+    }
+    if (nextWeek.isNotEmpty()) {
+        GroupLabel(tr("Prossima settimana"))
+        nextWeek.forEach { r -> SessionRow(r, matched[r.id], today) { openId = r.id }; Spacer(Modifier.height(10.dp)) }
+    }
+    if (later.isNotEmpty()) {
+        var open by rememberSaveable { mutableStateOf(false) }
+        UnicumCard(padding = 14.dp) {
+            Text(trp(later.size, "Più avanti: %d seduta", "Più avanti: %d sedute"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.Medium)
+            ExpandRow(open, tr("Mostra"), { open = !open })
+            if (open) later.forEach { r -> Spacer(Modifier.height(10.dp)); SessionRow(r, null, today) { openId = r.id } }
         }
+        Spacer(Modifier.height(10.dp))
     }
     if (recent.isNotEmpty()) {
+        RecentPlanCard(recent, matched, onOpen = { openId = it })
         Spacer(Modifier.height(10.dp))
-        RecentPlanCard(recent, doneByKey, onNavigate)
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).border(1.5.dp, UnicumPrimary, RoundedCornerShape(50))
+            .clickable { picking = true }.padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Rounded.EditCalendar, null, tint = UnicumPrimary, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(tr("Modifica programma"), color = UnicumPrimary, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
     }
     Spacer(Modifier.height(6.dp))
     SyncNote(onNavigate)
-}
 
-@Composable
-private fun NextSessionCard(r: PlannedRun, done: WorkoutDetail?, today: LocalDate, onNavigate: (Route) -> Unit) {
-    var open by rememberSaveable(r.id) { mutableStateOf(false) }
-    var editing by rememberSaveable(r.id) { mutableStateOf(false) }
-    if (editing) PlanExercisesDialog(r, onDismiss = { editing = false })
-    val strength = r.sportKind.isStrength
-    val exercises = r.exercises
-    UnicumCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    listOfNotNull(dayLabel(r, today), r.week?.let { tr("settimana %d", it) }).joinToString(" · "),
-                    color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
-                )
-                Text(r.name, color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
-            }
-            when {
-                r.kind != null -> KindPill(r.kind)
-                strength -> KindPill(r.sportKind.label)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth()) {
-            if (strength) BigStat(exercises.size.takeIf { it > 0 }?.toString() ?: "–", tr("Esercizi"), Modifier.weight(1f))
-            else BigStat(r.km?.let { "${PlanPdfParser.shortKm(it)} km" } ?: "–", tr("Obiettivo"), Modifier.weight(1f))
-            BigStat(r.minutes?.let { "$it′" } ?: "–", tr("Durata"), Modifier.weight(1f))
-            BigStat(r.rpe?.let { "$it/10" } ?: "–", "RPE", Modifier.weight(1f))
-        }
-        r.pace?.let {
-            Spacer(Modifier.height(10.dp))
-            Text(tr("Ritmo: %s", it), color = UnicumDark.copy(alpha = .75f), style = UnicumType.Detail, lineHeight = 18.sp)
-        }
-        // Gli esercizi sono il contenuto della seduta: sempre in vista
-        if (exercises.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
-            ExerciseList(exercises)
-        }
-        if (done != null) {
-            Spacer(Modifier.height(12.dp))
-            DoneRow(done, onClick = { onNavigate(Route.Workout(done.externalId)) })
-        } else if (strength && r.status == LocalPlan.STATUS_DONE) {
-            Spacer(Modifier.height(12.dp))
-            PlanExercisesLink { editing = true }
-        }
-        // Il testo intero resta da aprire: per la corsa la struttura, per la forza quello che non è un esercizio
-        if (r.structure != null || r.focus != null) {
-            ExpandRow(open, if (strength) tr("Testo della seduta") else tr("Struttura della seduta"), { open = !open })
-            if (open) {
-                r.structure?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, color = UnicumDark, style = UnicumType.Detail, lineHeight = 19.sp)
-                }
-                r.focus?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(tr("Focus"), color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, fontWeight = FontWeight.SemiBold)
-                    Text(it, color = UnicumDark.copy(alpha = .8f), style = UnicumType.Detail, lineHeight = 19.sp)
-                }
-                r.url?.let { OpenInNotion(it) }
-            }
-        }
-    }
-}
-
-/** Allenamento già registrato nel giorno della seduta: tocco = sua pagina. */
-@Composable
-private fun DoneRow(w: WorkoutDetail, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(UnicumPrimary.copy(alpha = .10f))
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Rounded.CheckCircle, null, tint = UnicumPrimary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            tr("Fatta: %s", doneSummary(w)),
-            color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
+    // Finestre: una alla volta
+    plan.firstOrNull { it.id == openId }?.let { r ->
+        SessionSheet(
+            r, matched[r.id], onDismiss = { openId = null },
+            onMarkDone = { openId = null; doneId = r.id },
+            onEdit = { openId = null; editId = r.id },
+            onExercises = { openId = null; exercisesId = r.id },
+            onNavigate = onNavigate
         )
-        Icon(Icons.Rounded.ChevronRight, null, tint = UnicumDark.copy(alpha = .45f), modifier = Modifier.size(18.dp))
     }
+    plan.firstOrNull { it.id == doneId }?.let { r -> MarkDoneSheet(r, workouts, onDismiss = { doneId = null }) }
+    plan.firstOrNull { it.id == editId }?.let { r -> EditSessionSheet(r, onDismiss = { editId = null }) }
+    plan.firstOrNull { it.id == exercisesId }?.let { r -> PlanExercisesDialog(r, onDismiss = { exercisesId = null }) }
+    if (picking) PickSessionSheet(
+        plan, onDismiss = { picking = false },
+        onPick = { picking = false; editId = it.id },
+        onAdd = if (TrainingPlan.isLocal) ({ picking = false; adding = true }) else null
+    )
+    if (adding) PlannedRunDialog(null, onDismiss = { adding = false }, onSave = { LocalPlan.upsert(it); adding = false })
 }
 
-/** Seduta di forza fatta senza orologio: si apre la finestra degli esercizi fatti. */
 @Composable
-private fun PlanExercisesLink(onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(UnicumPrimary.copy(alpha = .10f))
-            .clickable { onClick() }.padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Rounded.CheckCircle, null, tint = UnicumPrimary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(tr("Fatta · esercizi fatti"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        Icon(Icons.Rounded.ChevronRight, null, tint = UnicumDark.copy(alpha = .45f), modifier = Modifier.size(18.dp))
-    }
+private fun GroupLabel(text: String) {
+    Text(
+        text.uppercase(io.github.peol13.unicum.i18n.I18n.locale), color = UnicumDark.copy(alpha = .55f),
+        style = UnicumType.Caption, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 4.dp)
+    )
 }
 
-private fun doneSummary(w: WorkoutDetail): String = if (Sport.ofWorkout(w.type)?.isStrength == true) strengthSummary(w) else listOfNotNull(
-    w.distanceM?.let { "${WorkoutAnalysis.formatKm(it)} km" },
-    WorkoutAnalysis.formatDuration(w.movingSeconds),
-    WorkoutAnalysis.averagePace(w)?.let { "${WorkoutAnalysis.formatPace(it)}/km" }
-).joinToString(" · ")
-
-/** Una seduta successiva alla prossima: giorno, nome, tipo o sport, obiettivo o numero di esercizi. */
+/**
+ * Una seduta nell'elenco: cerchio (pieno = fatta, barrato = saltata), nome, giorno e cosa si sa ("fatta 6,2 km in 38:10",
+ * "Fatta oggi (era gio 3)"), i segni "senza orologio" e "modificata nell'app", il colore del tipo.
+ */
 @Composable
-private fun PlannedRow(r: PlannedRun, today: LocalDate) {
-    var open by rememberSaveable(r.id) { mutableStateOf(false) }
-    UnicumCard(onClick = { open = !open }, padding = 14.dp) {
+private fun SessionRow(r: PlannedRun, workout: WorkoutDetail?, today: LocalDate, onClick: () -> Unit) {
+    val done = workout != null || r.status == LocalPlan.STATUS_DONE
+    val skipped = !done && r.status == LocalPlan.STATUS_SKIPPED
+    val noWatch = done && workout == null && r.workoutId == PlanMatch.NO_WATCH
+    val original = TrainingPlan.original(r.id)
+    val doneDay = workout?.date?.let(LocalDate::parse) ?: r.doneOn?.let(LocalDate::parse)
+    val planned = r.localDate
+    fun day(d: LocalDate) = if (d == today) tr("oggi, %s", DateUtils.shortLabel(d).lowercase(io.github.peol13.unicum.i18n.I18n.locale)) else DateUtils.shortLabel(d)
+    fun short(d: LocalDate) = DateUtils.shortLabel(d).substringBeforeLast(' ').lowercase(io.github.peol13.unicum.i18n.I18n.locale)
+    val subtitle = when {
+        done && doneDay != null && planned != null && doneDay != planned ->
+            tr("Fatta %s (era %s)", day(doneDay), short(planned))
+        workout != null -> tr("%s · fatta %s", DateUtils.shortLabel(planned ?: doneDay!!), doneSummary(workout))
+        noWatch || done -> tr("%s · fatta", planned?.let(DateUtils::shortLabel) ?: "")
+        skipped -> tr("%s · saltata", planned?.let(DateUtils::shortLabel) ?: "")
+        else -> listOfNotNull(
+            planned?.let { d ->
+                val moved = original?.localDate?.takeIf { it != d }
+                DateUtils.shortLabel(d) + (moved?.let { " (" + tr("era %s", short(it)) + ")" } ?: "")
+            },
+            sessionLabel(r)?.takeIf { r.km == null && r.exercises.isEmpty() },
+            planSummary(r).takeIf { it != "–" && it != r.kind }
+        ).joinToString(" · ")
+    }
+    val edited = PlanEdits.of(r.id)?.changesContent == true
+    UnicumCard(onClick = onClick, padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SessionMark(r)
-            Spacer(Modifier.width(12.dp))
+            Box(
+                Modifier.size(30.dp).clip(CircleShape)
+                    .background(if (done) UnicumPrimary else androidx.compose.ui.graphics.Color.Transparent)
+                    .border(2.dp, if (done) UnicumPrimary else UnicumAccent.copy(alpha = .8f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (done) Icon(Icons.Rounded.Check, null, tint = UnicumOnPrimary, modifier = Modifier.size(18.dp))
+                else if (skipped) Icon(Icons.Rounded.Block, null, tint = UnicumDark.copy(alpha = .4f), modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(r.name, color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(
-                    listOfNotNull(dayLabel(r, today), sessionLabel(r), planSummary(r).takeIf { it != "–" && it != r.kind }).joinToString(" · "),
-                    color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, maxLines = 1
+                    r.name, color = UnicumDark.copy(alpha = if (skipped) .5f else 1f),
+                    style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, maxLines = 1
                 )
+                Text(subtitle, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, maxLines = 2)
+                if (noWatch || edited) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (noWatch) {
+                            NoWatchBadge()
+                            planSummary(r).takeIf { it != "–" && it != r.kind }?.let { Badge(Icons.Rounded.Check, it, UnicumSecondary) }
+                        }
+                        if (edited) EditedBadge()
+                    }
+                }
             }
-        }
-        if (open) {
-            r.pace?.let {
-                Spacer(Modifier.height(10.dp))
-                Text(tr("Ritmo: %s", it), color = UnicumDark.copy(alpha = .75f), style = UnicumType.Detail, lineHeight = 18.sp)
-            }
-            val exercises = r.exercises
-            if (exercises.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                ExerciseList(exercises)
-            } else r.structure?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = UnicumDark, style = UnicumType.Detail, lineHeight = 19.sp)
-            }
-            r.url?.let { OpenInNotion(it) }
+            Spacer(Modifier.width(10.dp))
+            SessionMark(r)
         }
     }
 }
@@ -251,39 +247,31 @@ private fun PlannedRow(r: PlannedRun, today: LocalDate) {
 /** Il tipo della seduta oppure, per gli sport senza tipo, il nome dello sport. */
 private fun sessionLabel(r: PlannedRun): String? = r.kind?.let(::runKindLabel) ?: r.sportKind.takeIf { it.isStrength }?.label
 
-/** Le sedute delle ultime due settimane: fatta (con i numeri reali), saltata o non registrata. */
+private fun doneSummary(w: WorkoutDetail): String = if (Sport.ofWorkout(w.type)?.isStrength == true) strengthSummary(w) else listOfNotNull(
+    w.distanceM?.let { "${WorkoutAnalysis.formatKm(it)} km" },
+    WorkoutAnalysis.formatDuration(w.movingSeconds)
+).joinToString(" in ")
+
+/** Le sedute delle due settimane prima di questa: fatte (con i numeri reali), saltate o non registrate. */
 @Composable
-private fun RecentPlanCard(recent: List<PlannedRun>, doneByKey: Map<String, WorkoutDetail>, onNavigate: (Route) -> Unit) {
+private fun RecentPlanCard(recent: List<PlannedRun>, matched: Map<String, WorkoutDetail>, onOpen: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    recent.firstOrNull { it.id == editing }?.let { PlanExercisesDialog(it, onDismiss = { editing = null }) }
-    val done = recent.count { NotionPlan.isDone(it, doneByKey.keys) }
+    val done = recent.count { PlanMatch.isDone(it, matched) }
     UnicumCard(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.History, null, tint = UnicumPrimary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
             Text(
-                tr("Ultime 2 settimane: %d di %d sedute fatte", done, recent.size),
+                tr("Settimane prima: %d di %d sedute fatte", done, recent.size),
                 color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.Medium
             )
         }
         ExpandRow(open, tr("Piano e allenamenti fatti"), { open = !open })
         if (open) {
             recent.forEach { r ->
-                val workout = doneByKey[NotionPlan.doneKey(r.date, r.family)]
-                // Forza fatta senza orologio: si possono scrivere gli esercizi fatti
-                val canEdit = workout == null && r.sportKind.isStrength && r.status == LocalPlan.STATUS_DONE
+                val workout = matched[r.id]
                 Spacer(Modifier.height(10.dp))
-                Row(
-                    Modifier.fillMaxWidth().let { m ->
-                        when {
-                            workout != null -> m.clickable { onNavigate(Route.Workout(workout.externalId)) }
-                            canEdit -> m.clickable { editing = r.id }
-                            else -> m
-                        }
-                    },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(Modifier.fillMaxWidth().clickable { onOpen(r.id) }, verticalAlignment = Alignment.CenterVertically) {
                     SessionMark(r)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -294,9 +282,9 @@ private fun RecentPlanCard(recent: List<PlannedRun>, doneByKey: Map<String, Work
                         Text(
                             when {
                                 workout != null -> tr("Piano %s → fatta %s", planSummary(r), doneSummary(workout))
-                                r.status == "Saltata" -> tr("Saltata")
-                                canEdit -> tr("Segnata come fatta · tocca per gli esercizi fatti")
-                                r.status == "Completata" -> if (TrainingPlan.isLocal) tr("Segnata come fatta (allenamento non registrato)")
+                                r.status == LocalPlan.STATUS_SKIPPED -> tr("Saltata")
+                                r.workoutId == PlanMatch.NO_WATCH -> tr("Fatta senza orologio")
+                                r.status == LocalPlan.STATUS_DONE -> if (TrainingPlan.isLocal) tr("Segnata come fatta (allenamento non registrato)")
                                     else tr("Completata in Notion, allenamento non trovato nell'app")
                                 else -> tr("Nessun allenamento registrato")
                             },

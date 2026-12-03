@@ -1,104 +1,36 @@
 package io.github.peol13.unicum.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlin.math.abs
 
 /**
- * Quello che si sa di un allenamento (corsa o forza) oltre ai numeri di Health Connect, da tre fonti (il programma è quello di
- * [TrainingPlan]: Notion, oppure importato da PDF / scritto nell'app, e allora il registro non c'è):
- * - **Registro corse** di Notion: tipo, RPE e nota. Se ci sono, **vincono** su quelli scritti nell'app, e a ogni
- *   lettura di Notion vengono copiati nelle sensazioni dell'app ([keepLog]: backup, e restano senza Notion).
- * - **Programma corse** (Notion, PDF o scritto nell'app): se la seduta ha una struttura, questa divide la corsa in giri
- *   (se nell'app non sono state scritte le ripetute a mano, che restano più precise).
- * - Sensazioni scritte nell'app ([WorkoutFeedback]): correzioni di durata/distanza, ripetute, e tipo/RPE/nota
- *   finché in Notion mancano. Senza tipo né nel registro né nell'app vale quello della seduta programmata.
+ * Quello che si sa di un allenamento (corsa o forza) oltre ai numeri di Health Connect, da due fonti (il programma è
+ * quello di [TrainingPlan]: Notion, PDF o scritto nell'app, con le modifiche fatte nell'app):
+ * - **Programma**: la seduta abbinata ([PlanMatch]) dà il tipo se non è scritto nell'app e, se ha una struttura, divide
+ *   la corsa in giri (se nell'app non sono state scritte le ripetute a mano, che restano più precise).
+ * - Sensazioni scritte nell'app ([WorkoutFeedback]): tipo, RPE, nota, correzioni di durata/distanza, ripetute, esercizi.
+ *
+ * Il "Registro corse" di Notion non si legge più dalla 1.4.0 (le sue righe erano già copiate nelle sensazioni dalla
+ * 1.3.0; l'ultima lettura salvata si copia una volta con [LegacyNotionLog]).
  */
 object RunFeedback {
 
-    /** Il risultato per una corsa: [feedback] = da usare ovunque; [logged]/[planned] = righe Notion collegate. */
+    /** Il risultato per un allenamento: [feedback] = da usare ovunque; [planned] = seduta del programma abbinata. */
     data class Effective(
         val feedback: WorkoutFeedback,
-        val logged: LoggedRun?,
         val planned: PlannedRun?,
         /** Ripetute ricavate dal programma (null se scritte nell'app o se la seduta non ha struttura). */
         val autoPlan: IntervalPlan?
     )
 
-    private fun sameId(a: String?, b: String?) = a != null && b != null && a.replace("-", "") == b.replace("-", "")
-
-    /**
-     * Riga del registro per ogni corsa (chiave: externalId): stesso giorno; se quel giorno ci sono più corse
-     * o più righe, si abbinano per distanza più vicina.
-     */
-    fun matchLog(runs: List<WorkoutDetail>, log: List<LoggedRun>): Map<String, LoggedRun> {
-        val out = mutableMapOf<String, LoggedRun>()
-        // Corse con le righe di corsa, allenamenti di forza con le righe di forza (dal tipo o dal nome)
-        runs.groupBy { familyOf(it) }.forEach { (family, list) ->
-            out += matchLogSameSport(list, log.filter { Sport.infer(it.kind, it.name).family == family })
-        }
-        return out
-    }
-
-    private fun familyOf(w: WorkoutDetail): Sport.Family = (Sport.ofWorkout(w.type) ?: Sport.RUN).family
-
-    private fun matchLogSameSport(runs: List<WorkoutDetail>, log: List<LoggedRun>): Map<String, LoggedRun> {
-        val out = mutableMapOf<String, LoggedRun>()
-        val byDay = runs.groupBy { it.date }
-        log.filter { it.date != null }.groupBy { it.date!! }.forEach { (day, entries) ->
-            val free = byDay[day].orEmpty().toMutableList()
-            entries.sortedByDescending { it.km != null }.forEach { e ->
-                val pick = if (e.km != null) free.minByOrNull { abs((it.distanceM ?: 0.0) / 1000 - e.km) } else free.minByOrNull { it.startMillis }
-                if (pick != null) { out[pick.externalId] = e; free.remove(pick) }
-            }
-        }
-        return out
-    }
-
-    /** La seduta del programma: quella collegata nel registro oppure quella dello stesso giorno e dello stesso sport. */
-    fun plannedFor(run: WorkoutDetail, logged: LoggedRun?, plan: List<PlannedRun>): PlannedRun? =
-        logged?.plannedId?.let { id -> plan.firstOrNull { sameId(it.id, id) } }
-            ?: plan.firstOrNull { it.date == run.date && it.family == familyOf(run) }
-
-    /**
-     * Tipo, RPE e nota del registro sopra quelli dell'app; il resto (correzioni, ripetute) resta dell'app.
-     * Se il tipo manca sia nel registro sia nell'app vale quello della seduta del programma ([planned]).
-     */
-    fun merge(app: WorkoutFeedback?, logged: LoggedRun?, planned: PlannedRun? = null): WorkoutFeedback {
+    /** Le sensazioni dell'app; se il tipo manca vale quello della seduta del programma ([planned]). */
+    fun merge(app: WorkoutFeedback?, planned: PlannedRun? = null): WorkoutFeedback {
         val base = app ?: WorkoutFeedback()
-        return base.copy(
-            kind = logged?.kind ?: base.kind ?: planned?.kind,
-            rpe = logged?.rpe ?: base.rpe,
-            note = logged?.note ?: base.note,
-            // Esercizi scritti nel Registro di Notion (sedute di forza): vincono su quelli corretti nell'app
-            exercises = logged?.exercises?.takeIf { it.isNotEmpty() } ?: base.exercises
-        )
-    }
-
-    /**
-     * Tipo, RPE, nota ed esercizi del registro da copiare nelle sensazioni salvate dall'app (chiave = externalId):
-     * solo le corse abbinate ([matchLog]) e solo dove cambia qualcosa. Così entrano nel backup e restano anche
-     * scollegando Notion o cancellando il registro (richiesta dell'utente, 1/12/2026). Mentre Notion è collegato
-     * non cambia niente di quello che si vede: il registro vince già in [merge].
-     */
-    fun logToKeep(runs: List<WorkoutDetail>, log: List<LoggedRun>, app: Map<String, WorkoutFeedback>): Map<String, WorkoutFeedback> =
-        matchLog(runs, log).mapNotNull { (id, logged) ->
-            val base = app[id] ?: WorkoutFeedback()
-            // Come la scrive e la rilegge il database: tipo con i nomi di adesso, nota vuota = nessuna nota
-            val kept = merge(base, logged).let { it.copy(kind = WorkoutFeedback.normalizeKind(it.kind), note = it.note?.takeIf { n -> n.isNotBlank() }) }
-            if (kept != base) id to kept else null
-        }.toMap()
-
-    /** Copia il registro [log] (letto ora o l'ultima lettura salvata) nelle sensazioni dell'app: vedi [logToKeep]. */
-    suspend fun keepLog(context: Context, log: List<LoggedRun>) {
-        if (log.isEmpty()) return
-        val keep = withContext(Dispatchers.Default) {
-            // Le stesse corse dell'elenco di Allenamenti (senza doppioni), così l'abbinamento è quello che si vede
-            val runs = WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context)).filter { Sport.ofWorkout(it.type) != null }
-            logToKeep(runs, log, UnicumRepository.loadWorkoutFeedback(context))
-        }
-        keep.forEach { (key, feedback) -> UnicumRepository.saveWorkoutFeedback(context, key, feedback) }
+        return if (base.kind == null && planned?.kind != null) base.copy(kind = planned.kind) else base
     }
 
     /**
@@ -118,17 +50,17 @@ object RunFeedback {
     private val autoCache: MutableMap<String, IntervalPlan?> = java.util.Collections.synchronizedMap(mutableMapOf())
 
     /**
-     * Il quadro completo per le corse [runs] (riepiloghi): unisce registro, programma e sensazioni dell'app.
-     * Per le sedute strutturate legge il dettaglio completo della corsa (solo la prima volta).
+     * Il quadro completo per gli allenamenti [runs] (riepiloghi): unisce programma e sensazioni dell'app. Le sedute si
+     * abbinano con [PlanMatch] sugli stessi allenamenti. Per le sedute strutturate legge il dettaglio completo della corsa
+     * (solo la prima volta).
      */
-    suspend fun load(context: Context, runs: List<WorkoutDetail>): Map<String, Effective> {
+    suspend fun load(context: Context, runs: List<WorkoutDetail>, all: List<WorkoutDetail> = runs): Map<String, Effective> {
         val app = UnicumRepository.loadWorkoutFeedback(context)
-        val logged = matchLog(runs, TrainingPlan.log)
         val plan = TrainingPlan.runs
+        val byWorkout = PlanMatch.byWorkout(plan, PlanMatch.match(plan, all))
         return runs.associate { w ->
-            val l = logged[w.externalId]
-            val planned = plannedFor(w, l, plan)
-            val merged = merge(app[w.externalId], l, planned)
+            val planned = byWorkout[w.externalId]
+            val merged = merge(app[w.externalId], planned)
             var auto: IntervalPlan? = null
             if (merged.intervals == null && planned != null) {
                 // Giri del programma, se la seduta del giorno ha una struttura (vedi autoPlan)
@@ -141,7 +73,69 @@ object RunFeedback {
                     }
                 }
             }
-            w.externalId to Effective(if (auto != null) merged.copy(intervals = auto) else merged, l, planned, auto)
+            w.externalId to Effective(if (auto != null) merged.copy(intervals = auto) else merged, planned, auto)
         }
+    }
+}
+
+/**
+ * Il vecchio "Registro corse" di Notion (tolto nella 1.4.0, scelta dell'utente dell'1/12/2026: non lo usava nessuno).
+ * Dalla 1.3.0 le sue righe si copiavano nelle sensazioni dell'app a ogni lettura; qui si copia **una volta** l'ultima
+ * lettura salvata nelle preferenze di Notion, poi la si cancella: così niente di quanto scritto lì va perso.
+ */
+object LegacyNotionLog {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** Tipo, RPE, nota ed esercizi del registro sopra le sensazioni dell'app (come vincevano prima). */
+    fun merge(app: WorkoutFeedback?, logged: LoggedRun): WorkoutFeedback {
+        val base = app ?: WorkoutFeedback()
+        return base.copy(
+            kind = logged.kind ?: base.kind,
+            rpe = logged.rpe ?: base.rpe,
+            note = logged.note ?: base.note,
+            exercises = logged.exercises.takeIf { it.isNotEmpty() } ?: base.exercises
+        )
+    }
+
+    /**
+     * Riga del registro per ogni allenamento (chiave: externalId): stesso giorno e stesso sport; se quel giorno ci
+     * sono più allenamenti o più righe, si abbinano per distanza più vicina.
+     */
+    fun matchLog(runs: List<WorkoutDetail>, log: List<LoggedRun>): Map<String, LoggedRun> {
+        val out = mutableMapOf<String, LoggedRun>()
+        runs.groupBy { (Sport.ofWorkout(it.type) ?: Sport.RUN).family }.forEach { (family, list) ->
+            val byDay = list.groupBy { it.date }
+            log.filter { it.date != null && Sport.infer(it.kind, it.name).family == family }.groupBy { it.date!! }.forEach { (day, entries) ->
+                val free = byDay[day].orEmpty().toMutableList()
+                entries.sortedByDescending { it.km != null }.forEach { e ->
+                    val pick = if (e.km != null) free.minByOrNull { abs((it.distanceM ?: 0.0) / 1000 - e.km) } else free.minByOrNull { it.startMillis }
+                    if (pick != null) { out[pick.externalId] = e; free.remove(pick) }
+                }
+            }
+        }
+        return out
+    }
+
+    /** Le sensazioni da salvare (chiave = externalId): solo gli allenamenti abbinati e solo dove cambia qualcosa. */
+    fun logToKeep(runs: List<WorkoutDetail>, log: List<LoggedRun>, app: Map<String, WorkoutFeedback>): Map<String, WorkoutFeedback> =
+        matchLog(runs, log).mapNotNull { (id, logged) ->
+            val base = app[id] ?: WorkoutFeedback()
+            // Come la scrive e la rilegge il database: tipo con i nomi di adesso, nota vuota = nessuna nota
+            val kept = merge(base, logged).let { it.copy(kind = WorkoutFeedback.normalizeKind(it.kind), note = it.note?.takeIf { n -> n.isNotBlank() }) }
+            if (kept != base) id to kept else null
+        }.toMap()
+
+    /** Copia l'ultima lettura del registro salvata in [prefs] (preferenze di Notion), poi la cancella. */
+    suspend fun keepOnce(context: Context, prefs: SharedPreferences) {
+        val saved = prefs.getString("log", null) ?: return
+        val log = runCatching { json.decodeFromString<List<LoggedRun>>(saved) }.getOrDefault(emptyList())
+        if (log.isNotEmpty()) {
+            val keep = withContext(Dispatchers.Default) {
+                val runs = WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context)).filter { Sport.ofWorkout(it.type) != null }
+                logToKeep(runs, log, UnicumRepository.loadWorkoutFeedback(context))
+            }
+            keep.forEach { (key, feedback) -> UnicumRepository.saveWorkoutFeedback(context, key, feedback) }
+        }
+        prefs.edit().remove("log").remove("log_database").apply()
     }
 }

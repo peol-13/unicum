@@ -42,7 +42,9 @@ object RunProgress {
         val rpe: Int?,
         val vo2: Double?,
         /** FC dello sforzo: nelle ripetute quella dei soli tratti veloci, altrimenti la FC media. */
-        val effortHr: Int? = hr
+        val effortHr: Int? = hr,
+        /** Seduta del programma fatta senza orologio: km e minuti del programma, niente ritmo né battito. */
+        val noWatch: Boolean = false
     ) {
         /** Battiti per km: FC media × minuti al km. Più basso = corri spendendo meno. */
         val beatsPerKm: Int? get() = if (hr != null && paceSec != null) (hr * paceSec / 60.0).roundToInt() else null
@@ -67,6 +69,22 @@ object RunProgress {
                 effortHr = f?.intervals?.workHr ?: w.avgHr
             )
         }
+
+    /**
+     * Le sedute di corsa fatte senza orologio ([PlanMatch.isNoWatch]) come corse con i valori del programma: contano in
+     * distanze, tempo, km per settimana e numero di uscite, non in ritmo, stime e confronti (id = `plan:<seduta>`).
+     */
+    fun noWatchRuns(plan: List<PlannedRun>, matched: Map<String, WorkoutDetail>, feedback: Map<String, WorkoutFeedback>): List<Run> =
+        plan.filter { it.family == Sport.Family.RUN && PlanMatch.isNoWatch(it, matched) && (it.km != null || it.minutes != null) }
+            .mapNotNull { r ->
+                val day = (r.doneOn ?: r.date)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@mapNotNull null
+                val f = feedback[WorkoutFeedback.planKey(r.id)]
+                Run(
+                    id = WorkoutFeedback.planKey(r.id), date = day, kind = r.kind ?: NO_KIND, km = r.km,
+                    seconds = (r.minutes ?: 0) * 60, paceSec = null, hr = null, hrMax = null, cadence = null,
+                    rpe = f?.rpe ?: r.rpe, vo2 = null, noWatch = true
+                )
+            }
 
     // ---------- stima dei 5 km
 

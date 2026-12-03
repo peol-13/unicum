@@ -17,7 +17,7 @@ object PersonalSeed {
         val settings = app.getSharedPreferences("unicum_settings", Context.MODE_PRIVATE)
         if (settings.getBoolean(FLAG, false)) return
         // Build senza valori personali: niente da scrivere e il segno resta libero per una build che li ha
-        if (listOf(BuildConfig.PERSONAL_HRV_FROM, BuildConfig.PERSONAL_NOTION_PLAN, BuildConfig.PERSONAL_NOTION_LOG,
+        if (listOf(BuildConfig.PERSONAL_HRV_FROM, BuildConfig.PERSONAL_NOTION_PLAN,
                 BuildConfig.PERSONAL_RUN_GOAL_SHORT).all { it.isBlank() }) return
 
         BuildConfig.PERSONAL_HRV_FROM.takeIf { runCatching { java.time.LocalDate.parse(it) }.isSuccess }?.let { d ->
@@ -27,9 +27,6 @@ object PersonalSeed {
         val notion = app.getSharedPreferences("notion", Context.MODE_PRIVATE)
         NotionPlan.parseDatabaseId(BuildConfig.PERSONAL_NOTION_PLAN)?.let { id ->
             if (!notion.contains("database")) notion.edit().putString("database", id).commit()
-        }
-        NotionPlan.parseDatabaseId(BuildConfig.PERSONAL_NOTION_LOG)?.let { id ->
-            if (!notion.contains("log_database")) notion.edit().putString("log_database", id).commit()
         }
 
         // Obiettivo a breve termine: "km|ritmo|scadenza", per esempio "10|5:45|2027-06-30"

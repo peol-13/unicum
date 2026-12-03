@@ -396,36 +396,6 @@ fr: %s : déficit, activité, sommeil et poids en un coup d'œil
 de: %s: Defizit, Aktivität, Schlaf und Gewicht auf einen Blick
 pt: %s: déficit, atividade, sono e peso num relance
 
-# Giornata completa (1.1.0)
-
-it: Giornata completa
-en: Complete day
-es: Día completo
-fr: Journée complète
-de: Vollständiger Tag
-pt: Dia completo
-
-it: Hai registrato tutto: questo giorno conta nelle medie e nel peso stimato.
-en: You logged everything: this day counts in averages and estimated weight.
-es: Lo has registrado todo: este día cuenta en las medias y en el peso estimado.
-fr: Tu as tout enregistré : ce jour compte dans les moyennes et le poids estimé.
-de: Alles eingetragen: Dieser Tag zählt in Durchschnitten und geschätztem Gewicht.
-pt: Você registrou tudo: este dia conta nas médias e no peso estimado.
-
-it: Hai registrato tutto quello che hai mangiato? Segnalo: medie e peso stimato useranno solo i giorni completi.
-en: Logged everything you ate? Mark it: averages and estimated weight will only use complete days.
-es: ¿Has registrado todo lo que comiste? Márcalo: las medias y el peso estimado usarán solo los días completos.
-fr: Tu as enregistré tout ce que tu as mangé ? Coche-le : les moyennes et le poids estimé n'utiliseront que les jours complets.
-de: Alles eingetragen, was du gegessen hast? Markiere es: Durchschnitte und geschätztes Gewicht nutzen dann nur vollständige Tage.
-pt: Registrou tudo o que comeu? Marque: as médias e o peso estimado vão usar só os dias completos.
-
-it: Medie e peso stimato: solo le giornate segnate come complete nel Diario (%d su 7).
-en: Averages and estimated weight: only days marked complete in the Diary (%d of 7).
-es: Medias y peso estimado: solo los días marcados como completos en el Diario (%d de 7).
-fr: Moyennes et poids estimé : seulement les journées cochées comme complètes dans le Journal (%d sur 7).
-de: Durchschnitte und geschätztes Gewicht: nur im Tagebuch als vollständig markierte Tage (%d von 7).
-pt: Médias e peso estimado: só os dias marcados como completos no Diário (%d de 7).
-
 # Riepilogo della settimana (1.1.0)
 
 it: Riepilogo della settimana
@@ -625,3 +595,138 @@ es: Mostrar todas (%d)
 fr: Tout afficher (%d)
 de: Alle anzeigen (%d)
 pt: Mostrar todas (%d)
+
+# Diario: calendario del mese e linea del giorno (1.4.0)
+
+it: Mese precedente
+en: Previous month
+es: Mes anterior
+fr: Mois précédent
+de: Vorheriger Monat
+pt: Mês anterior
+
+it: Mese successivo
+en: Next month
+es: Mes siguiente
+fr: Mois suivant
+de: Nächster Monat
+pt: Próximo mês
+
+it: allenamento
+en: workout
+es: entreno
+fr: séance
+de: Training
+pt: treino
+
+it: obiettivo
+en: goal
+es: objetivo
+fr: objectif
+de: Ziel
+pt: meta
+
+it: 7 h o più
+en: 7 h or more
+es: 7 h o más
+fr: 7 h ou plus
+de: 7 h oder mehr
+pt: 7 h ou mais
+
+it: 6–7 h
+en: 6–7 h
+es: 6–7 h
+fr: 6–7 h
+de: 6–7 h
+pt: 6–7 h
+
+it: meno di 6 h
+en: under 6 h
+es: menos de 6 h
+fr: moins de 6 h
+de: unter 6 h
+pt: menos de 6 h
+
+it: 70 o più
+en: 70 or more
+es: 70 o más
+fr: 70 ou plus
+de: 70 oder mehr
+pt: 70 ou mais
+
+it: 50–69
+en: 50–69
+es: 50–69
+fr: 50–69
+de: 50–69
+pt: 50–69
+
+it: sotto 50
+en: under 50
+es: menos de 50
+fr: moins de 50
+de: unter 50
+pt: abaixo de 50
+
+it: mangiato
+en: eaten
+es: comido
+fr: mangé
+de: gegessen
+pt: comido
+
+it: passi
+en: steps
+es: pasos
+fr: pas
+de: Schritte
+pt: passos
+
+it: profondo e REM %s
+en: deep and REM %s
+es: profundo y REM %s
+fr: profond et paradoxal %s
+de: Tief- und REM-Schlaf %s
+pt: profundo e REM %s
+
+it: sveglia
+en: wake-up
+es: despertar
+fr: réveil
+de: Aufwachen
+pt: despertar
+
+it: Riduci
+en: Collapse
+es: Contraer
+fr: Réduire
+de: Einklappen
+pt: Recolher
+
+it: ora
+en: now
+es: ahora
+fr: maintenant
+de: jetzt
+pt: agora
+
+it: Pasto
+en: Meal
+es: Comida
+fr: Repas
+de: Mahlzeit
+pt: Refeição
+
+it: Bevanda
+en: Drink
+es: Bebida
+fr: Boisson
+de: Getränk
+pt: Bebida
+
+it: da registrare
+en: not logged yet
+es: sin registrar
+fr: pas encore noté
+de: noch nicht eingetragen
+pt: ainda não registrado

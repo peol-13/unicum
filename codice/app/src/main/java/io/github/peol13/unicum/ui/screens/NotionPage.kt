@@ -87,7 +87,6 @@ fun NotionPage() {
     NotionPlan.init(context)
     var token by remember { mutableStateOf("") }
     var database by remember { mutableStateOf(NotionPlan.databaseId.orEmpty()) }
-    var logDatabase by remember { mutableStateOf(NotionPlan.logDatabaseId.orEmpty()) }
     var message by remember { mutableStateOf<String?>(null) }
 
     UnicumCard {
@@ -99,26 +98,19 @@ fun NotionPage() {
                     NotionPlan.syncing -> tr("Lettura in corso…")
                     NotionPlan.error != null -> NotionPlan.error!!
                     NotionPlan.lastSyncMillis > 0 ->
-                        tr("%d sedute del programma e %d corse del registro, lette %s.", NotionPlan.runs.size, NotionPlan.log.size, syncTime(NotionPlan.lastSyncMillis))
+                        tr("%d sedute del programma, lette %s.", NotionPlan.runs.size, syncTime(NotionPlan.lastSyncMillis))
                     else -> tr("Non ancora letto.")
                 },
                 color = UnicumDark.copy(alpha = .7f), style = UnicumType.Detail, lineHeight = 18.sp
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                tr("Dal Registro corse arrivano tipo, RPE e nota delle corse fatte (vincono su quelli scritti nell'app); dal Programma le prossime sedute e, per intervalli e progressivi, i pezzi della corsa. Si aggiorna all'apertura dell'app, quando tiri giù la pagina e con \"Sincronizza ora\" nel Profilo, insieme a Health Connect. L'app legge soltanto: per cambiare qualcosa modificalo in Notion."),
-                    
-                    
-                    
+                tr("Dal Programma arrivano le prossime sedute e, per intervalli e progressivi, i pezzi della corsa. Si aggiorna all'apertura dell'app, quando tiri giù la pagina e con \"Sincronizza ora\" nel Profilo. L'app non scrive in Notion: le sedute si possono cambiare nell'app (Allenamenti → Programma → Modifica programma) e le modifiche dell'app vincono."),
                 color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp
             )
             Spacer(Modifier.height(14.dp))
             Text(tr("Legge da"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
             NotionPlan.planSource?.let { SourceRow(tr("Programma"), tr("Programma corse"), it) }
-            NotionPlan.logSource?.let { SourceRow(tr("Registro"), tr("Registro corse"), it) } ?: Text(
-                tr("Nessun registro: tipo, RPE e nota delle corse si scrivono nell'app."),
-                color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp
-            )
             Spacer(Modifier.height(6.dp))
             TextButton(onClick = { NotionPlan.disconnect(); message = null }, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Scollega Notion"), color = DeleteRed, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
@@ -159,19 +151,6 @@ fun NotionPage() {
             colors = unicumFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(10.dp))
-        OutlinedTextField(
-            value = logDatabase, onValueChange = { logDatabase = it; message = null },
-            label = { Text(tr("Registro delle corse (facoltativo)")) },
-            singleLine = true,
-            colors = unicumFieldColors(),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            tr("Se lasci vuoto il registro, l'app cerca tra i database condivisi quello con \"Registro\" nel nome o con il campo RPE."),
-            color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note, lineHeight = 14.sp
-        )
         message?.let {
             Spacer(Modifier.height(8.dp))
             Text(it, color = DeleteRed, style = UnicumType.Caption)
@@ -181,7 +160,7 @@ fun NotionPage() {
             tr("Collega e leggi"),
             enabled = token.isNotBlank() && database.isNotBlank(),
             onClick = {
-                message = NotionPlan.connect(token, database, logDatabase)
+                message = NotionPlan.connect(token, database)
                 if (message == null) scope.launch { NotionPlan.sync(context) }
             }
         )

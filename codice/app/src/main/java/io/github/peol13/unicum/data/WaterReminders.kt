@@ -196,6 +196,7 @@ object WaterReminders {
 
     /** Pulsante della notifica: registra l'acqua adesso, nel giorno di oggi. */
     internal fun addFromNotification(context: Context, kindKey: String) {
+        UserSettings.init(context)   // le quantità cambiate dall'utente
         val kind = DrinkKinds.byKey(kindKey)?.takeIf { it.group == DrinkKinds.Group.WATER } ?: return
         val now = System.currentTimeMillis()
         runBlocking { DrinkData.insert(context, Drink(0, DateUtils.today().toString(), now, kind.key, kind.ml, 0f)) }

@@ -40,7 +40,7 @@ class StrengthStatsTest {
             planned("corsa", "2026-11-17", Sport.RUN),
             planned("futura", "2026-11-21", Sport.WEIGHTS)
         )
-        val done = setOf(NotionPlan.doneKey("2026-11-17", Sport.Family.STRENGTH))
+        val done = PlanMatch.match(plan, listOf(gym("2026-11-17", 50, null, null)))
         assertEquals(2 to 3, StrengthStats.adherence(plan, done, today))
         assertNull(StrengthStats.adherence(plan.filter { it.sportKind == Sport.RUN }, done, today))
     }

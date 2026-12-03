@@ -224,8 +224,13 @@ object UnicumAppState {
         onboardedThisSession = true
     }
 
-    /** Un'eliminazione appena fatta: l'avviso in basso la mostra con "Annulla" per qualche secondo. */
-    class UndoAction(val message: String, val undo: () -> Unit)
+    /**
+     * Un'eliminazione appena fatta: l'avviso in basso la mostra con "Annulla" per qualche secondo. [createdAt] = quando è
+     * nata: ogni schermata ha il suo avviso, e cambiando schermata il conto alla rovescia continua da lì invece di ripartire.
+     */
+    class UndoAction(val message: String, val undo: () -> Unit) {
+        val createdAt: Long = System.currentTimeMillis()
+    }
 
     /** L'ultima eliminazione annullabile (pasto o allenamento manuale); null = nessun avviso. */
     var undo by mutableStateOf<UndoAction?>(null)

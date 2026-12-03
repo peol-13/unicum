@@ -47,7 +47,7 @@ object WeeklySummary {
 
     /** Il testo della notifica dai giorni della settimana; null se non c'è niente da dire. Logica pura, con test. */
     fun text(days: List<WeekDay>): String? {
-        val deficits = days.filter { it.countsForAverages }.mapNotNull { it.deficitKcal }
+        val deficits = days.mapNotNull { it.deficitKcal }
         val minutes = days.sumOf { it.activityMinutes }
         val nights = days.mapNotNull { it.sleepMinutes }
         val parts = buildList {

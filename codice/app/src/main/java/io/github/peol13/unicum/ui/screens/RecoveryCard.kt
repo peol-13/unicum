@@ -174,7 +174,7 @@ private fun RecoveryDetails(data: RecoveryData.Loaded) {
     r.reasons.forEach { DetailLine(null, it) }
     data.readiness?.let { p ->
         val parts = listOfNotNull(
-            tr("HRV %s rispetto alla notte prima", signedPercent(p.hrvVsLastNightPct)) +
+            tr("HRV %s rispetto alle ultime 3 notti", signedPercent(p.hrvVsRecentPct)) +
                 " " + tr("(%s vs media)", signedPercent(p.hrvDeltaPct)),
             tr("sonno %s, di cui %s tra profondo e REM", formatDuration(p.sleepMinutes), formatDuration(p.restorativeMinutes))
         )
@@ -190,7 +190,7 @@ private fun RecoveryDetails(data: RecoveryData.Loaded) {
             tr("Al risveglio %d%%, %s:", p.morningScore, p.morningLevel.lowercase(io.github.peol13.unicum.i18n.I18n.locale)) + " " +
                 parts.joinToString(", ") + ". " +
                 (if (sinceWaking.isNotEmpty()) tr("Adesso %d%%:", p.score) + " " + sinceWaking.joinToString(", ") + ". " else "") +
-                tr("Al risveglio conta soprattutto se l'HRV sale o scende rispetto alla notte prima, poi il sonno profondo e REM. Durante il giorno scende dopo un allenamento e risale man mano che recuperi; dopo 16 ore da sveglio cala un po'.")
+                tr("Al risveglio conta soprattutto se l'HRV sale o scende rispetto alle ultime 3 notti, poi il sonno profondo e REM. Durante il giorno scende dopo un allenamento e risale man mano che recuperi; dopo 16 ore da sveglio cala un po'.")
         )
     }
     Spacer(Modifier.height(6.dp))

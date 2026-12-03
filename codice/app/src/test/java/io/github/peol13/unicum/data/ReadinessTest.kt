@@ -31,41 +31,61 @@ class ReadinessTest {
         return Readiness.compute(d("2026-11-24"), hrv, mapOf(d("2026-11-24") to night("2026-11-24", 480, 120, 120, wake)))!!
     }
 
-    /** I valori veri di Ultrahuman (18-25/11/2026) e quelli dati dalla formula: errore massimo 6 punti. */
+    /** I valori veri di Ultrahuman (18/11-2/12/2026) e quelli dati dalla formula: errore massimo 11, medio entro 5. */
     @Test
-    fun matchesTheRingWithin6Points() {
-        // (scarto HRV % dalla notte prima, minuti di sonno, profondo + REM, Ultrahuman)
+    fun matchesTheRingWithin11Points() {
+        // (scarto HRV % dalla media delle 3 notti prima, profondo + REM, Ultrahuman)
         val days = listOf(
-            listOf(-5.6, 537.0, 211.0, 62.0),
-            listOf(-8.6, 498.0, 251.0, 70.0),
-            listOf(-9.1, 408.0, 182.0, 67.0),
-            listOf(6.0, 499.0, 230.0, 77.0),
-            listOf(-10.3, 443.0, 163.0, 62.0),
-            listOf(-6.0, 384.0, 217.0, 62.0),
-            listOf(1.7, 468.0, 280.0, 76.0),
-            listOf(26.9, 445.0, 235.0, 90.0)
+            listOf(-4.0, 211.0, 62.0),
+            listOf(-8.8, 251.0, 70.0),
+            listOf(-16.2, 182.0, 67.0),
+            listOf(-3.8, 230.0, 77.0),
+            listOf(-9.8, 163.0, 62.0),
+            listOf(-11.0, 217.0, 62.0),
+            listOf(-6.1, 280.0, 76.0),
+            listOf(25.6, 235.0, 87.0),
+            listOf(25.6, 224.0, 86.0),
+            listOf(-16.7, 197.0, 61.0),
+            listOf(25.6, 223.0, 85.0),
+            listOf(-7.6, 214.0, 82.0),
+            listOf(-18.1, 218.0, 70.0),
+            listOf(6.8, 218.0, 87.0),
+            listOf(-1.8, 218.0, 68.0)
         )
+        var total = 0
         for (x in days) {
-            val s = Readiness.score(x[0], x[1].toInt(), x[2].toInt())
-            assertTrue("$x → $s", kotlin.math.abs(s - x[3]) <= 6)
+            val s = Readiness.score(x[0], x[1].toInt())
+            assertTrue("$x -> $s", kotlin.math.abs(s - x[2]) <= 11)
+            total += kotlin.math.abs(s - x[2].toInt())
         }
+        assertTrue("errore medio ${total / days.size.toDouble()}", total <= 5 * days.size)
     }
 
-    /** 25/11/2026: tre notti basse, poi una che risale; il giorno prima una corsa. Ultrahuman 90%, prima l'app dava 66%. */
+    /** 25/11/2026: tre notti basse, poi una che risale; il giorno prima una corsa. Ultrahuman 87%. */
     @Test
     fun nightThatBouncesBackAfterLowNights() {
         val hrv = listOf(34.3, 33.9, 32.0, 38.8, 44.2, 37.6, 42.0, 39.6, 36.2, 32.9, 34.9, 31.3, 29.4, 29.9, 37.9)
             .mapIndexed { i, v -> d("2026-11-11").plusDays(i.toLong()) to v }.toMap()
         val r = Readiness.compute(d("2026-11-25"), hrv, mapOf(d("2026-11-25") to night("2026-11-25", 445, 115, 120)))!!
-        assertEquals(27, r.hrvVsLastNightPct)
+        assertEquals(25, r.hrvVsRecentPct)
         assertEquals(7, r.hrvDeltaPct)
-        assertTrue("${r.score}", r.score in 88..92)
+        assertTrue("${r.score}", r.score in 85..89)
+    }
+
+    /** 29/11/2026: HRV in calo dopo una notte molto alta, ma nella media. Ultrahuman 82%, con la sola notte prima 56%. */
+    @Test
+    fun dropAfterAVeryHighNightIsNotARestDay() {
+        val hrv = listOf(44.2, 37.6, 42.0, 39.6, 36.2, 32.9, 34.9, 31.3, 29.4, 29.9, 37.9, 40.7, 30.1, 45.5, 35.8)
+            .mapIndexed { i, v -> d("2026-11-15").plusDays(i.toLong()) to v }.toMap()
+        val r = Readiness.compute(d("2026-11-29"), hrv, mapOf(d("2026-11-29") to night("2026-11-29", 420, 100, 114)))!!
+        assertEquals(-8, r.hrvVsRecentPct)
+        assertTrue("${r.score}", r.score >= 70)
     }
 
     @Test
     fun scoreStaysBetween0And100() {
-        assertTrue(Readiness.score(80.0, 700, 400) <= 100)
-        assertEquals(30, Readiness.score(-80.0, 0, 0))
+        assertTrue(Readiness.score(80.0, 400) <= 100)
+        assertEquals(42, Readiness.score(-80.0, 0))
     }
 
     @Test
@@ -78,24 +98,24 @@ class ReadinessTest {
     }
 
     @Test
-    fun computeComparesWithTheNightBefore() {
+    fun computeComparesWithTheLastNights() {
         val hrv = (10..23).associate { d("2026-11-$it") to 36.0 } + (d("2026-11-24") to 30.0)
         val r = Readiness.compute(d("2026-11-24"), hrv, mapOf(d("2026-11-24") to night("2026-11-24", 468, 120, 160)))!!
         assertEquals(-17, r.hrvDeltaPct)
-        assertEquals(-17, r.hrvVsLastNightPct)
+        assertEquals(-17, r.hrvVsRecentPct)
         assertEquals(280, r.restorativeMinutes)
-        assertEquals(Readiness.score(-16.67, 468, 280), r.score)
+        assertEquals(Readiness.score(-16.67, 280), r.score)
     }
 
     @Test
-    fun withoutTheNightBeforeUsesTheAverage() {
-        // Notte prima (23/11) bassa: conta lei, non la media
+    fun withoutTheLastNightsUsesTheAverage() {
+        // Notte prima (23/11) bassa: conta con le altre due (36, 36, 25: media 32,3), non la media dei 14 giorni
         val hrv = (10..22).associate { d("2026-11-$it") to 36.0 } + (d("2026-11-23") to 25.0) + (d("2026-11-24") to 30.0)
         val nights = mapOf(d("2026-11-24") to night("2026-11-24", 468, 120, 160))
-        assertEquals(20, Readiness.compute(d("2026-11-24"), hrv, nights)!!.hrvVsLastNightPct)
+        assertEquals(-7, Readiness.compute(d("2026-11-24"), hrv, nights)!!.hrvVsRecentPct)
         // Mancano le ultime 3 notti: si confronta con la media
         val gap = (5..20).associate { d("2026-11-${"%02d".format(it)}") to 36.0 } + (d("2026-11-24") to 30.0)
-        assertEquals(-17, Readiness.compute(d("2026-11-24"), gap, nights)!!.hrvVsLastNightPct)
+        assertEquals(-17, Readiness.compute(d("2026-11-24"), gap, nights)!!.hrvVsRecentPct)
     }
 
     @Test

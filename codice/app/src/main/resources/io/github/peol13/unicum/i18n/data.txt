@@ -1417,13 +1417,6 @@ fr: Lien de la base du programme non valide.
 de: Ungültiger Link zur Plan-Datenbank.
 pt: Link do banco de dados do plano inválido.
 
-it: Link del registro non valido.
-en: Invalid log link.
-es: Enlace del registro no válido.
-fr: Lien du journal non valide.
-de: Ungültiger Link zum Tagebuch.
-pt: Link do registro inválido.
-
 it: Manca il link del database del programma.
 en: The plan database link is missing.
 es: Falta el enlace de la base de datos del plan.

@@ -94,6 +94,9 @@ import io.github.peol13.unicum.data.FoodPortions
 import io.github.peol13.unicum.data.Meal
 import io.github.peol13.unicum.data.DraftItem
 import io.github.peol13.unicum.data.MealDraft
+import io.github.peol13.unicum.data.MealPlan
+import io.github.peol13.unicum.data.PlanFood
+import io.github.peol13.unicum.data.PlanTotals
 import io.github.peol13.unicum.data.MealTime
 import io.github.peol13.unicum.data.OpenFoodFacts
 import io.github.peol13.unicum.data.UnicumRepository
@@ -118,7 +121,7 @@ import io.github.peol13.unicum.i18n.lnum
 import androidx.compose.ui.draw.shadow
 
 /** Un alimento già aggiunto al pasto che si sta registrando, con la quantità ancora modificabile. */
-private data class StagedFood(val food: Food, val grams: Int) {
+private data class StagedFood(val food: Food, val grams: Int, val estimate: Boolean = false) {
     val meal: Meal get() = food.portion(grams)
 }
 
@@ -141,6 +144,10 @@ private data class CreateRequest(val name: String, val barcode: String? = null, 
  * - gli alimenti scelti stanno in una barra in basso ("3 alimenti · 812 kcal") con l'unico tasto Salva;
  *   toccandola si apre il riepilogo del pasto, dove si correggono o tolgono.
  * Il pasto in costruzione resta salvato come bozza finché non lo salvi o lo scarti.
+ *
+ * Con [onConfirmPlan] è il pasto del piano alimentare (tab Pasti): parte dai cibi [planItems], niente orario né bozza, e
+ * Salva restituisce i cibi del piano (in "Solo cibi" il + li aggiunge senza grammi). Con [takePlan] il pasto parte dai
+ * cibi del piano di quel giorno ("Prendi dal piano") e si apre subito il riepilogo per correggere i grammi.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,12 +155,18 @@ fun AddMealDialog(
     initialMealType: String? = null,
     date: String = UnicumAppState.selectedDate,
     onDismiss: () -> Unit,
-    onConfirmMeals: (List<Meal>) -> Unit
+    onConfirmMeals: (List<Meal>) -> Unit = {},
+    planItems: List<PlanFood> = emptyList(),
+    onConfirmPlan: ((List<PlanFood>) -> Unit)? = null,
+    takePlan: Boolean = false
 ) {
+    val planMode = onConfirmPlan != null
+    // Piano "Senza pesi": solo i cibi, niente grammi né calorie (il tocco e il + aggiungono e basta)
+    val noWeights = planMode && MealPlan.data.noWeights
     val isToday = date == UnicumRepository.today()
     // Senza un tipo indicato (es. dalla Home) si propone quello dell'ora attuale
-    // Una bozza lasciata a metà per questo giorno viene ripresa
-    val draft = remember(date) { MealDraft.load(date) }
+    // Una bozza lasciata a metà per questo giorno viene ripresa (non nel piano)
+    val draft = remember(date) { if (planMode) null else MealDraft.load(date) }
     var mealType by remember { mutableStateOf(draft?.mealType ?: initialMealType ?: if (isToday) MealTime.suggestType() else "Pranzo") }
     // Oggi: adesso. Giorni passati: l'orario tipico del pasto, finché non lo cambi a mano
     var minute by remember { mutableStateOf(draft?.minute ?: if (isToday) MealTime.now() else MealTime.typical(mealType)) }
@@ -164,11 +177,29 @@ fun AddMealDialog(
     var editing by remember { mutableStateOf<QuantityTarget?>(null) }
     var reviewing by remember { mutableStateOf(false) }
 
-    val staged = remember { mutableStateListOf<StagedFood>().also { l -> draft?.items?.forEach { l.add(StagedFood(it.food, it.grams)) } } }
+    fun fromPlan(foods: List<PlanFood>) = foods.map { StagedFood(it.food, it.usedGrams, it.isEstimate) }
+    val initialPlan = remember { fromPlan(planItems) }
+    val staged = remember {
+        mutableStateListOf<StagedFood>().also { l ->
+            draft?.items?.forEach { l.add(StagedFood(it.food, it.grams)) }
+            if (planMode) l.addAll(initialPlan)
+            // Dal piano solo i cibi che la bozza ripresa non ha già (riaprendo "Cambia" non si raddoppiano)
+            if (takePlan) l.addAll(fromPlan(MealPlan.meal(date, mealType)).filter { p -> l.none { it.food.name == p.food.name } })
+        }
+    }
+    // "Prendi dal piano" già usato in questo pasto: la card del piano non si ripropone
+    var planTaken by remember { mutableStateOf(takePlan) }
+    // Aperto da "Prendi dal piano": il riepilogo si apre da solo, per correggere i grammi (standard se il piano non li
+    // ha). Dopo un attimo, sopra il foglio già aperto (insieme finiva sotto)
+    LaunchedEffect(Unit) {
+        if (takePlan && staged.isNotEmpty()) { kotlinx.coroutines.delay(350); reviewing = true }
+    }
+    // Nel piano conta se è cambiato qualcosa; nel pasto se c'è qualcosa
+    fun hasChanges(): Boolean = if (planMode) staged.toList() != initialPlan else staged.isNotEmpty()
     var confirmClose by remember { mutableStateOf(false) }
     // Ogni modifica al pasto in costruzione viene salvata subito come bozza
     LaunchedEffect(staged.toList(), mealType, minute, minuteTouched) {
-        MealDraft.save(MealDraft(date, mealType, minute, minuteTouched, staged.map { DraftItem(it.food, it.grams) }))
+        if (!planMode) MealDraft.save(MealDraft(date, mealType, minute, minuteTouched, staged.map { DraftItem(it.food, it.grams) }))
     }
     val haptics = rememberHaptics()
 
@@ -283,6 +314,15 @@ fun AddMealDialog(
     }
 
     fun quickAdd(food: Food) {
+        // Piano "Senza pesi": il + aggiunge il cibo senza grammi
+        if (noWeights) {
+            haptics.tick()
+            staged.add(StagedFood(food, MealPlan.typicalGrams(food), estimate = true))
+            lastAdded = staged.lastIndex
+            addedTick++
+            afterAdd()
+            return
+        }
         if (!canQuickAdd(food)) { openQuantity(food); return }
         haptics.tick()
         staged.add(StagedFood(food, defaultGrams(food)))
@@ -295,7 +335,7 @@ fun AddMealDialog(
         haptics.tick()
         val i = target.index
         if (i != null && i in staged.indices) {
-            staged[i] = staged[i].copy(grams = grams)
+            staged[i] = staged[i].copy(grams = grams, estimate = false)
         } else {
             staged.add(StagedFood(target.food, grams))
             afterAdd()
@@ -384,7 +424,7 @@ fun AddMealDialog(
         haptics.tick()
         // Un pasto salvato prima che avesse un tipo impara quello in cui lo usi
         m.learnedType(mealType)?.let { UserSettings.saveMealTemplate(it) }
-        staged.addAll(m.items.map { StagedFood(it.food, it.grams) })
+        staged.addAll(m.items.map { StagedFood(it.food, if (noWeights) MealPlan.typicalGrams(it.food) else it.grams, estimate = noWeights) })
         loadedTemplate = m.name
         afterAdd()
     }
@@ -393,7 +433,7 @@ fun AddMealDialog(
     fun FoodItem(food: Food) = FoodRow(
         food = food,
         inMealGrams = inMeal[food.name],
-        onClick = { openQuantity(food) },
+        onClick = { if (noWeights) quickAdd(food) else openQuantity(food) },
         onAdd = { quickAdd(food) }
     )
 
@@ -404,7 +444,7 @@ fun AddMealDialog(
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = {
-            if (it == SheetValue.Hidden && staged.isNotEmpty()) {
+            if (it == SheetValue.Hidden && hasChanges()) {
                 confirmClose = true
                 false
             } else true
@@ -414,10 +454,20 @@ fun AddMealDialog(
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
     fun requestClose() {
-        if (staged.isEmpty()) close() else confirmClose = true
+        if (!hasChanges()) close() else confirmClose = true
+    }
+    fun takeFromPlan() {
+        haptics.tick()
+        staged.addAll(fromPlan(MealPlan.meal(date, mealType)))
+        planTaken = true
+        reviewing = true
     }
     fun saveMeal() {
         haptics.confirm()
+        if (planMode) {
+            onConfirmPlan?.invoke(staged.map { PlanFood(it.food, if (it.estimate) null else it.grams) })
+            return
+        }
         UserSettings.markFoodUsed(staged.map { it.food.name })
         // I prodotti con marca usati si salvano in locale: si ritrovano anche senza internet
         // (non i tuoi alimenti con codice: quelli stanno già tra i personali)
@@ -431,12 +481,16 @@ fun AddMealDialog(
     }
     if (confirmClose) {
         UnicumDialog(onDismiss = { confirmClose = false }) {
-            Text(tr("Pasto non salvato"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
             Text(
-                tr("%s (%,d kcal) nel pasto. Cosa ne facciamo?", trp(staged.size, "Hai %d alimento", "Hai %d alimenti"), totalKcal),
+                if (planMode) tr("Piano non salvato") else tr("Pasto non salvato"),
+                color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                if (noWeights) tr("%s nel pasto. Cosa ne facciamo?", trp(staged.size, "Hai %d alimento", "Hai %d alimenti"))
+                else tr("%s (%,d kcal) nel pasto. Cosa ne facciamo?", trp(staged.size, "Hai %d alimento", "Hai %d alimenti"), totalKcal),
                 color = UnicumDark.copy(alpha = .7f), style = UnicumType.Body
             )
-            UnicumButton(tr("Salva pasto"), onClick = { confirmClose = false; saveMeal() })
+            UnicumButton(if (planMode) tr("Salva nel piano") else tr("Salva pasto"), onClick = { confirmClose = false; saveMeal() })
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -444,14 +498,15 @@ fun AddMealDialog(
                     .border(1.dp, UnicumDark.copy(alpha = .12f), RoundedCornerShape(16.dp))
                     .clickable {
                         confirmClose = false
-                        MealDraft.clear()
+                        if (!planMode) MealDraft.clear()
                         staged.clear()
+                        staged.addAll(if (planMode) initialPlan else emptyList())
                         close()
                     }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(tr("Scarta pasto"), color = DeleteRed, style = UnicumType.Body, fontWeight = FontWeight.Medium)
+                Text(if (planMode) tr("Scarta modifiche") else tr("Scarta pasto"), color = DeleteRed, style = UnicumType.Body, fontWeight = FontWeight.Medium)
             }
             TextButton(onClick = { confirmClose = false }, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Continua a modificare"), color = UnicumDark.copy(alpha = .7f))
@@ -526,10 +581,12 @@ fun AddMealDialog(
         val savedAs = savedMeals.firstOrNull { it.name.equals(loadedTemplate, true) }
         MealReviewSheet(
             staged = staged,
-            mealLabel = MealTime.label(mealType) + " · " + MealTime.format(minute),
+            noWeights = noWeights,
+            mealLabel = if (planMode) MealPlan.label(mealType) + " · " + DateUtils.shortLabel(DateUtils.parse(date))
+                else MealTime.label(mealType) + " · " + MealTime.format(minute),
             onDismiss = { reviewing = false },
             onEdit = { i -> editing = QuantityTarget(staged[i].food, staged[i].grams, i) },
-            onGrams = { i, g -> staged[i] = staged[i].copy(grams = g) },
+            onGrams = { i, g -> staged[i] = staged[i].copy(grams = g, estimate = false) },
             onRemove = { i -> staged.removeAt(i) },
             templateLabel = when {
                 savedAs != null && savedAs.items == current -> tr("Pasto fisso “%s”", savedAs.name)
@@ -554,10 +611,20 @@ fun AddMealDialog(
 
                 // INTESTAZIONE su una riga: tipo di pasto (si cambia toccandolo), orario, giorno se non è oggi
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (planMode) {
+                        // Nel piano il pasto e il giorno sono quelli scelti nella tab Pasti
+                        MealTypePill(MealPlan.label(mealType), onClick = {})
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            tr("Piano") + " · " + DateUtils.shortLabel(DateUtils.parse(date)),
+                            color = UnicumDark.copy(alpha = .55f), style = UnicumType.Detail
+                        )
+                    } else {
                     MealTypePill(MealTime.label(mealType), onClick = { choosingType = true })
                     Spacer(Modifier.width(8.dp))
                     MealTimePill(minute, { minute = it; minuteTouched = true })
-                    if (!isToday) {
+                    }
+                    if (!isToday && !planMode) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             DateUtils.parse(date).let { "${it.dayOfMonth}/${it.monthValue}" },
@@ -641,6 +708,11 @@ fun AddMealDialog(
                                 Spacer(Modifier.height(4.dp))
                                 FoodItem(f)
                             }
+                        }
+                        // Il pasto del piano di quel giorno: un tocco lo mette nel pasto (poi si corregge)
+                        val planFoods = if (planMode || planTaken || !blank) emptyList() else MealPlan.meal(date, mealType)
+                        if (planFoods.isNotEmpty()) {
+                            item(key = "plan") { PlanSuggestion(planFoods, isToday, showKcal = !MealPlan.data.noWeights, onTake = ::takeFromPlan) }
                         }
                         // A ricerca vuota (scelta dell'utente) solo i pasti salvati per questo pasto e i 6 alimenti
                         // che ci mangi di più: niente altri pasti, alimenti personali o catalogo, che arrivano cercando.
@@ -728,12 +800,13 @@ fun AddMealDialog(
                     ) {
                         val item = added?.let { staged.getOrNull(it) }
                         if (item != null) {
+                            val name = io.github.peol13.unicum.data.FoodNames.label(item.food.name)
                             AddedToast(
-                                text = tr("Aggiunto: %s · %d g", io.github.peol13.unicum.data.FoodNames.label(item.food.name), item.grams),
-                                onEdit = {
+                                text = if (noWeights) tr("Aggiunto: %s", name) else tr("Aggiunto: %s · %d g", name, item.grams),
+                                onEdit = if (noWeights) null else ({
                                     editing = QuantityTarget(item.food, item.grams, added)
                                     lastAdded = null
-                                }
+                                })
                             )
                         }
                     }
@@ -741,17 +814,54 @@ fun AddMealDialog(
                 }
 
                 // IL PASTO: una barra bassa con il totale e l'unico tasto Salva; toccandola si apre il riepilogo
-                if (staged.isNotEmpty()) {
+                if (staged.isNotEmpty() || (planMode && hasChanges())) {
                     Spacer(Modifier.height(8.dp))
                     MealBar(
                         count = staged.size,
-                        kcal = totalKcal,
+                        kcal = totalKcal.takeUnless { noWeights },
                         meals = staged.map { it.meal },
                         onOpen = { reviewing = true },
                         onSave = ::saveMeal
                     )
                 }
             }
+        }
+    }
+}
+
+/** "Dal tuo piano di oggi": i cibi del piano per questo pasto e il tasto che li mette nel pasto. */
+@Composable
+private fun PlanSuggestion(foods: List<PlanFood>, isToday: Boolean, showKcal: Boolean, onTake: () -> Unit) {
+    val totals = PlanTotals.of(foods)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(UnicumAccent.copy(alpha = .28f))
+            .padding(14.dp)
+    ) {
+        Text(
+            if (isToday) tr("Dal tuo piano di oggi") else tr("Dal tuo piano"),
+            color = UnicumPrimary, style = UnicumType.Caption, fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            foods.joinToString(", ") { io.github.peol13.unicum.data.FoodNames.label(it.food.name) },
+            color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            trp(totals.foods, "%d cibo", "%d cibi") + if (showKcal) " · " + (if (totals.isEstimate) "~" else "") + "${lnum(totals.kcal)} kcal" else "",
+            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Note
+        )
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(UnicumPrimary)
+                .clickable(onClick = onTake)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Text(tr("Prendi dal piano"), color = UnicumOnPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -779,7 +889,7 @@ private fun MealTypePill(label: String, onClick: () -> Unit) {
 
 /** Avviso dopo un'aggiunta con il +: "Aggiunto: Mela · 180 g" e "Modifica". */
 @Composable
-private fun AddedToast(text: String, onEdit: () -> Unit) {
+private fun AddedToast(text: String, onEdit: (() -> Unit)?) {
     Row(
         Modifier
             .padding(bottom = 6.dp)
@@ -792,17 +902,17 @@ private fun AddedToast(text: String, onEdit: () -> Unit) {
     ) {
         Text(
             text, color = UnicumBackground, style = UnicumType.Detail, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = if (onEdit == null) 14.dp else 0.dp)
         )
-        TextButton(onClick = onEdit) {
+        if (onEdit != null) TextButton(onClick = onEdit) {
             Text(tr("Modifica"), color = UnicumAccent, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
-/** Barra del pasto in costruzione: numero di alimenti, kcal e macro; a destra Salva. */
+/** Barra del pasto in costruzione: numero di alimenti, kcal e macro (senza [kcal]: piano senza pesi); a destra Salva. */
 @Composable
-private fun MealBar(count: Int, kcal: Int, meals: List<Meal>, onOpen: () -> Unit, onSave: () -> Unit) {
+private fun MealBar(count: Int, kcal: Int?, meals: List<Meal>, onOpen: () -> Unit, onSave: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -820,10 +930,12 @@ private fun MealBar(count: Int, kcal: Int, meals: List<Meal>, onOpen: () -> Unit
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    trp(count, "%d alimento", "%d alimenti") + " · ${lnum(kcal)} kcal",
+                    trp(count, "%d alimento", "%d alimenti") + (kcal?.let { " · ${lnum(it)} kcal" } ?: ""),
                     color = UnicumOnPrimary, style = UnicumType.Body, fontWeight = FontWeight.SemiBold, maxLines = 1
                 )
-                Text(
+                if (kcal == null) Text(
+                    tr("Vedi e modifica"), color = UnicumOnPrimary.copy(alpha = .8f), style = UnicumType.Note, maxLines = 1
+                ) else Text(
                     "${tr("P")} ${fmtGrams(meals.sumOf { it.protein.toDouble() }.toFloat())} · " +
                         "${tr("C")} ${fmtGrams(meals.sumOf { it.carbohydrates.toDouble() }.toFloat())} · " +
                         "${tr("G")} ${fmtGrams(meals.sumOf { it.fats.toDouble() }.toFloat())} · " + tr("Vedi e modifica"),
@@ -920,6 +1032,7 @@ private fun QuantitySheet(
 @Composable
 private fun MealReviewSheet(
     staged: List<StagedFood>,
+    noWeights: Boolean,
     mealLabel: String,
     onDismiss: () -> Unit,
     onEdit: (Int) -> Unit,
@@ -950,14 +1063,22 @@ private fun MealReviewSheet(
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 staged.forEachIndexed { i, item ->
                     if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(UnicumAccent.copy(alpha = .3f)))
-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (noWeights) {
+                        // Piano senza pesi: solo il nome e la X
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(io.github.peol13.unicum.data.FoodNames.label(item.food.name), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { onRemove(i) }, modifier = Modifier.size(44.dp)) {
+                                Icon(Icons.Rounded.Close, tr("Rimuovi"), tint = DeleteRed, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    } else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { onEdit(i) }.padding(vertical = 4.dp)) {
                             Text(io.github.peol13.unicum.data.FoodNames.label(item.food.name), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("${lnum(item.meal.calories)} kcal", color = UnicumDark.copy(alpha = .55f), style = UnicumType.Note)
                         }
                         StepButton(add = false, size = 34.dp) { if (item.grams > 10) onGrams(i, item.grams - 10) }
                         Text(
-                            "${item.grams} g", color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold,
+                            (if (item.estimate) "~" else "") + "${item.grams} g", color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center, modifier = Modifier.width(58.dp).clickable { onEdit(i) }
                         )
                         StepButton(add = true, size = 34.dp) { onGrams(i, item.grams + 10) }
@@ -968,13 +1089,14 @@ private fun MealReviewSheet(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            NutritionSummary(
+            if (!noWeights) NutritionSummary(
                 meals.sumOf { it.calories },
                 meals.sumOf { it.protein.toDouble() }.toFloat(),
                 meals.sumOf { it.carbohydrates.toDouble() }.toFloat(),
                 meals.sumOf { it.fats.toDouble() }.toFloat()
             )
-            Row(
+            // I pasti fissi hanno i grammi: nel piano senza pesi non si salvano da qui
+            if (!noWeights) Row(
                 Modifier
                     .padding(top = 8.dp)
                     .clip(RoundedCornerShape(12.dp))
@@ -995,7 +1117,7 @@ private fun MealReviewSheet(
             }
             Spacer(Modifier.height(8.dp))
             UnicumButton(
-                trp(staged.size, "Salva %d alimento", "Salva %d alimenti") + " · ${lnum(meals.sumOf { it.calories })} kcal",
+                trp(staged.size, "Salva %d alimento", "Salva %d alimenti") + if (noWeights) "" else " · ${lnum(meals.sumOf { it.calories })} kcal",
                 onClick = onSave
             )
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {

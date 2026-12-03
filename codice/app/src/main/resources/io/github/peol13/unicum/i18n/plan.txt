@@ -1,0 +1,976 @@
+# Traduzioni di UNICUM (1.4.0): piano dei pasti, programma modificabile, nuova barra.
+# it: = testo scritto nel codice (chiave). Segnaposto %d %s %.1f… uguali in tutte le lingue; \n = a capo.
+
+# --- Novità 1.4.0
+it: Nuova scheda Pasti: scrivi il piano dei pasti della settimana e vedi le calorie di ogni giorno. Le quantità sono facoltative.
+en: New Meals tab: write your weekly meal plan and see the calories of each day. Quantities are optional.
+es: Nueva pestaña Comidas: escribe el plan de comidas de la semana y ve las calorías de cada día. Las cantidades son opcionales.
+fr: Nouvel onglet Repas : écris le plan de repas de la semaine et vois les calories de chaque jour. Les quantités sont facultatives.
+de: Neuer Tab Mahlzeiten: Schreib deinen Wochenplan und sieh die Kalorien jedes Tages. Mengen sind optional.
+pt: Nova aba Refeições: escreva o plano de refeições da semana e veja as calorias de cada dia. As quantidades são opcionais.
+
+it: "Prendi dal piano": registrando un pasto, nel Diario o nella ricerca, i cibi del piano entrano con un tocco.
+en: "Take from plan": when you log a meal, in the Diary or in the search, the plan's foods go in with one tap.
+es: "Tomar del plan": al registrar una comida, en el Diario o en la búsqueda, los alimentos del plan entran con un toque.
+fr: « Prendre du plan » : en enregistrant un repas, dans le Journal ou dans la recherche, les aliments du plan s'ajoutent d'un geste.
+de: „Aus dem Plan übernehmen“: Beim Erfassen einer Mahlzeit, im Tagebuch oder in der Suche, kommen die Lebensmittel des Plans mit einem Tipp hinein.
+pt: "Pegar do plano": ao registrar uma refeição, no Diário ou na busca, os alimentos do plano entram com um toque.
+
+it: Lista della spesa della settimana e copia del piano (o di quello che hai mangiato) dalla settimana scorsa.
+en: Weekly shopping list, and copy last week's plan (or what you actually ate).
+es: Lista de la compra de la semana y copia del plan (o de lo que comiste) de la semana pasada.
+fr: Liste de courses de la semaine et copie du plan (ou de ce que tu as mangé) de la semaine dernière.
+de: Einkaufsliste der Woche und Kopie des Plans (oder dessen, was du gegessen hast) aus der letzten Woche.
+pt: Lista de compras da semana e cópia do plano (ou do que você comeu) da semana passada.
+
+it: Il programma di allenamento si modifica nell'app: sposta una seduta, cambia tipo, km o struttura. Le modifiche dell'app vincono su Notion.
+en: Edit your training plan in the app: move a session, change its type, km or structure. Changes made in the app win over Notion.
+es: El plan de entrenamiento se edita en la app: mueve una sesión, cambia tipo, km o estructura. Los cambios de la app ganan sobre Notion.
+fr: Le programme d'entraînement se modifie dans l'app : déplace une séance, change le type, les km ou la structure. Les modifications de l'app l'emportent sur Notion.
+de: Den Trainingsplan bearbeitest du in der App: Einheit verschieben, Typ, km oder Aufbau ändern. Änderungen in der App haben Vorrang vor Notion.
+pt: O plano de treino se edita no app: mova uma sessão, mude tipo, km ou estrutura. As alterações do app prevalecem sobre o Notion.
+
+it: Segna una seduta come fatta scegliendo l'allenamento giusto, anche fatta un altro giorno o senza orologio.
+en: Mark a session as done by picking the right workout, even if you did it on another day or without a watch.
+es: Marca una sesión como hecha eligiendo el entreno correcto, aunque la hayas hecho otro día o sin reloj.
+fr: Marque une séance comme faite en choisissant le bon entraînement, même faite un autre jour ou sans montre.
+de: Markiere eine Einheit als erledigt, indem du das richtige Training wählst – auch an einem anderen Tag oder ohne Uhr.
+pt: Marque uma sessão como feita escolhendo o treino certo, mesmo feita em outro dia ou sem relógio.
+
+it: Il Registro corse di Notion non serve più: RPE, tipo e note si scrivono nell'app (quelli già letti restano).
+en: The Notion run log is no longer needed: RPE, type and notes are written in the app (the ones already read are kept).
+es: El Registro de carreras de Notion ya no hace falta: RPE, tipo y notas se escriben en la app (los ya leídos se mantienen).
+fr: Le journal de course Notion n'est plus nécessaire : RPE, type et notes s'écrivent dans l'app (ceux déjà lus restent).
+de: Das Lauftagebuch in Notion wird nicht mehr gebraucht: RPE, Typ und Notizen schreibst du in der App (die bereits gelesenen bleiben).
+pt: O Registro de corridas do Notion não é mais necessário: RPE, tipo e notas se escrevem no app (os já lidos ficam).
+
+it: Profilo e impostazioni ora sono nel pallino in alto a destra.
+en: Profile and settings are now in the circle at the top right.
+es: Perfil y ajustes ahora están en el círculo de arriba a la derecha.
+fr: Le profil et les réglages sont maintenant dans le rond en haut à droite.
+de: Profil und Einstellungen sind jetzt im Kreis oben rechts.
+pt: Perfil e configurações agora ficam no círculo no canto superior direito.
+
+# --- Registrazione del pasto e piano
+it: Piano non salvato
+en: Plan not saved
+es: Plan no guardado
+fr: Plan non enregistré
+de: Plan nicht gespeichert
+pt: Plano não salvo
+
+it: Salva nel piano
+en: Save to plan
+es: Guardar en el plan
+fr: Enregistrer dans le plan
+de: Im Plan speichern
+pt: Salvar no plano
+
+it: Scarta modifiche
+en: Discard changes
+es: Descartar cambios
+fr: Annuler les modifications
+de: Änderungen verwerfen
+pt: Descartar alterações
+
+it: Piano
+en: Plan
+es: Plan
+fr: Plan
+de: Plan
+pt: Plano
+
+it: Dal tuo piano di oggi
+en: From today's plan
+es: De tu plan de hoy
+fr: De ton plan du jour
+de: Aus deinem heutigen Plan
+pt: Do seu plano de hoje
+
+it: Dal tuo piano
+en: From your plan
+es: De tu plan
+fr: De ton plan
+de: Aus deinem Plan
+pt: Do seu plano
+
+it: Prendi dal piano
+en: Take from plan
+es: Tomar del plan
+fr: Prendre du plan
+de: Aus dem Plan übernehmen
+pt: Pegar do plano
+
+it: %d cibo
+en: %d food
+es: %d alimento
+fr: %d aliment
+de: %d Lebensmittel
+pt: %d alimento
+
+it: %d cibi
+en: %d foods
+es: %d alimentos
+fr: %d aliments
+de: %d Lebensmittel
+pt: %d alimentos
+
+# --- Barra e profilo
+it: Profilo e impostazioni
+en: Profile and settings
+es: Perfil y ajustes
+fr: Profil et réglages
+de: Profil und Einstellungen
+pt: Perfil e configurações
+
+# --- Scheda Pasti
+it: Il tuo piano della settimana
+en: Your plan for the week
+es: Tu plan de la semana
+fr: Ton plan de la semaine
+de: Dein Plan für die Woche
+pt: Seu plano da semana
+
+it: Questa settimana
+en: This week
+es: Esta semana
+fr: Cette semaine
+de: Diese Woche
+pt: Esta semana
+
+it: Tocca Aggiungi in un pasto e scegli i cibi come quando registri un pasto. Le quantità sono facoltative.
+en: Tap Add on a meal and pick the foods just like when you log a meal. Quantities are optional.
+es: Toca Añadir en una comida y elige los alimentos como cuando registras una comida. Las cantidades son opcionales.
+fr: Touche Ajouter sur un repas et choisis les aliments comme quand tu enregistres un repas. Les quantités sont facultatives.
+de: Tippe bei einer Mahlzeit auf Hinzufügen und wähle die Lebensmittel wie beim Erfassen einer Mahlzeit. Mengen sind optional.
+pt: Toque em Adicionar numa refeição e escolha os alimentos como quando registra uma refeição. As quantidades são opcionais.
+
+it: Lista della spesa
+en: Shopping list
+es: Lista de la compra
+fr: Liste de courses
+de: Einkaufsliste
+pt: Lista de compras
+
+it: Con quantità
+en: With amounts
+es: Con cantidades
+fr: Avec quantités
+de: Mit Mengen
+pt: Com quantidades
+
+it: Piano di %s
+en: Plan for %s
+es: Plan de %s
+fr: Plan de %s
+de: Plan für %s
+pt: Plano de %s
+
+it: di %s kcal
+en: of %s kcal
+es: de %s kcal
+fr: sur %s kcal
+de: von %s kcal
+pt: de %s kcal
+
+it: Ancora niente in programma
+en: Nothing planned yet
+es: Aún no hay nada planificado
+fr: Rien de prévu pour l'instant
+de: Noch nichts geplant
+pt: Ainda nada planejado
+
+it: Ti restano %s kcal
+en: %s kcal left
+es: Te quedan %s kcal
+fr: Il te reste %s kcal
+de: Noch %s kcal übrig
+pt: Restam %s kcal
+
+it: %s kcal sopra l'obiettivo
+en: %s kcal over your goal
+es: %s kcal por encima del objetivo
+fr: %s kcal au-dessus de l'objectif
+de: %s kcal über dem Ziel
+pt: %s kcal acima da meta
+
+it: Stima: %s senza quantità, contati con una porzione tipica.
+en: Estimate: %s without amounts, counted with a typical portion.
+es: Estimación: %s sin cantidad, contados con una porción típica.
+fr: Estimation : %s sans quantité, comptés avec une portion type.
+de: Schätzung: %s ohne Menge, mit einer typischen Portion gezählt.
+pt: Estimativa: %s sem quantidade, contados com uma porção típica.
+
+it: Mangiate finora: %s kcal
+en: Eaten so far: %s kcal
+es: Comidas hasta ahora: %s kcal
+fr: Mangées jusqu'ici : %s kcal
+de: Bisher gegessen: %s kcal
+pt: Comidas até agora: %s kcal
+
+it: Mangiate davvero: %s kcal
+en: Actually eaten: %s kcal
+es: Comidas de verdad: %s kcal
+fr: Vraiment mangées : %s kcal
+de: Tatsächlich gegessen: %s kcal
+pt: Comidas de verdade: %s kcal
+
+it: Niente in programma.
+en: Nothing planned.
+es: Nada planificado.
+fr: Rien de prévu.
+de: Nichts geplant.
+pt: Nada planejado.
+
+it: Niente in programma
+en: Nothing planned
+es: Nada planificado
+fr: Rien de prévu
+de: Nichts geplant
+pt: Nada planejado
+
+it: senza quantità
+en: no amount
+es: sin cantidad
+fr: sans quantité
+de: ohne Menge
+pt: sem quantidade
+
+it: Senza quantità
+en: No amount
+es: Sin cantidad
+fr: Sans quantité
+de: Ohne Menge
+pt: Sem quantidade
+
+it: Le calorie si stimano con una porzione tipica (%d g): circa %s kcal.
+en: Calories are estimated with a typical portion (%d g): about %s kcal.
+es: Las calorías se estiman con una porción típica (%d g): unas %s kcal.
+fr: Les calories sont estimées avec une portion type (%d g) : environ %s kcal.
+de: Die Kalorien werden mit einer typischen Portion geschätzt (%d g): etwa %s kcal.
+pt: As calorias são estimadas com uma porção típica (%d g): cerca de %s kcal.
+
+it: Togli dal piano
+en: Remove from plan
+es: Quitar del plan
+fr: Retirer du plan
+de: Aus dem Plan entfernen
+pt: Tirar do plano
+
+it: Media della settimana
+en: Weekly average
+es: Media de la semana
+fr: Moyenne de la semaine
+de: Wochendurchschnitt
+pt: Média da semana
+
+it: Nessun giorno in programma. Scegli un giorno o copia una settimana.
+en: No days planned. Pick a day or copy a week.
+es: Ningún día planificado. Elige un día o copia una semana.
+fr: Aucun jour prévu. Choisis un jour ou copie une semaine.
+de: Kein Tag geplant. Wähle einen Tag oder kopiere eine Woche.
+pt: Nenhum dia planejado. Escolha um dia ou copie uma semana.
+
+it: kcal al giorno · obiettivo %s
+en: kcal a day · goal %s
+es: kcal al día · objetivo %s
+fr: kcal par jour · objectif %s
+de: kcal pro Tag · Ziel %s
+pt: kcal por dia · meta %s
+
+it: %d giorno su 7 in programma
+en: %d of 7 days planned
+es: %d de 7 días planificado
+fr: %d jour sur 7 prévu
+de: %d von 7 Tagen geplant
+pt: %d de 7 dias planejado
+
+it: %d giorni su 7 in programma
+en: %d of 7 days planned
+es: %d de 7 días planificados
+fr: %d jours sur 7 prévus
+de: %d von 7 Tagen geplant
+pt: %d de 7 dias planejados
+
+it: finora %s kcal
+en: %s kcal so far
+es: hasta ahora %s kcal
+fr: %s kcal jusqu'ici
+de: bisher %s kcal
+pt: até agora %s kcal
+
+it: mangiate %s kcal
+en: eaten %s kcal
+es: comidas %s kcal
+fr: mangées %s kcal
+de: gegessen %s kcal
+pt: comidas %s kcal
+
+it: Copia in questa settimana
+en: Copy into this week
+es: Copiar en esta semana
+fr: Copier dans cette semaine
+de: In diese Woche kopieren
+pt: Copiar para esta semana
+
+it: I giorni copiati sostituiscono quelli già in programma.
+en: Copied days replace the ones already planned.
+es: Los días copiados sustituyen a los ya planificados.
+fr: Les jours copiés remplacent ceux déjà prévus.
+de: Kopierte Tage ersetzen die bereits geplanten.
+pt: Os dias copiados substituem os já planejados.
+
+it: Il piano della settimana scorsa
+en: Last week's plan
+es: El plan de la semana pasada
+fr: Le plan de la semaine dernière
+de: Den Plan der letzten Woche
+pt: O plano da semana passada
+
+it: Quello che ho mangiato la settimana scorsa
+en: What I ate last week
+es: Lo que comí la semana pasada
+fr: Ce que j'ai mangé la semaine dernière
+de: Was ich letzte Woche gegessen habe
+pt: O que comi na semana passada
+
+it: Da oggi a domenica
+en: From today to Sunday
+es: De hoy al domingo
+fr: D'aujourd'hui à dimanche
+de: Von heute bis Sonntag
+pt: De hoje até domingo
+
+it: Niente in programma in questi giorni.
+en: Nothing planned for these days.
+es: Nada planificado en estos días.
+fr: Rien de prévu ces jours-ci.
+de: Für diese Tage ist nichts geplant.
+pt: Nada planejado nestes dias.
+
+it: Copia la lista
+en: Copy the list
+es: Copiar la lista
+fr: Copier la liste
+de: Liste kopieren
+pt: Copiar a lista
+
+it: Programma i pasti della settimana
+en: Plan your meals for the week
+es: Planifica las comidas de la semana
+fr: Planifie les repas de la semaine
+de: Plane die Mahlzeiten der Woche
+pt: Planeje as refeições da semana
+
+it: Scrivi cosa mangerai: vedi le calorie di ogni giorno e, quando registri un pasto, lo prendi dal piano con un tocco.
+en: Write what you'll eat: see each day's calories and, when you log a meal, take it from the plan with one tap.
+es: Escribe lo que vas a comer: ve las calorías de cada día y, cuando registres una comida, tómala del plan con un toque.
+fr: Écris ce que tu vas manger : vois les calories de chaque jour et, quand tu enregistres un repas, prends-le du plan d'un geste.
+de: Schreib auf, was du essen wirst: Sieh die Kalorien jedes Tages und übernimm beim Erfassen einer Mahlzeit den Plan mit einem Tipp.
+pt: Escreva o que vai comer: veja as calorias de cada dia e, quando registrar uma refeição, pegue do plano com um toque.
+
+it: Come vuoi aggiungere i cibi?
+en: How do you want to add foods?
+es: ¿Cómo quieres añadir los alimentos?
+fr: Comment veux-tu ajouter les aliments ?
+de: Wie möchtest du Lebensmittel hinzufügen?
+pt: Como quer adicionar os alimentos?
+
+it: Puoi cambiarlo quando vuoi nella scheda Settimana.
+en: You can change it anytime in the Week tab.
+es: Puedes cambiarlo cuando quieras en la pestaña Semana.
+fr: Tu peux le changer quand tu veux dans l'onglet Semaine.
+de: Du kannst es jederzeit im Tab Woche ändern.
+pt: Você pode mudar quando quiser na aba Semana.
+
+it: Inizia
+en: Start
+es: Empezar
+fr: Commencer
+de: Los geht's
+pt: Começar
+
+it: Copia quello che ho mangiato la settimana scorsa
+en: Copy what I ate last week
+es: Copiar lo que comí la semana pasada
+fr: Copier ce que j'ai mangé la semaine dernière
+de: Kopieren, was ich letzte Woche gegessen habe
+pt: Copiar o que comi na semana passada
+
+it: %d volta
+en: %d time
+es: %d vez
+fr: %d fois
+de: %d-mal
+pt: %d vez
+
+it: %d volte
+en: %d times
+es: %d veces
+fr: %d fois
+de: %d-mal
+pt: %d vezes
+
+# --- Programma di allenamento modificabile
+it: PDF
+en: PDF
+es: PDF
+fr: PDF
+de: PDF
+pt: PDF
+
+it: programma
+en: plan
+es: plan
+fr: programme
+de: Plan
+pt: plano
+
+it: dal programma di Notion
+en: from the Notion plan
+es: del plan de Notion
+fr: du programme Notion
+de: aus dem Notion-Plan
+pt: do plano do Notion
+
+it: dal PDF «%s»
+en: from the PDF “%s”
+es: del PDF «%s»
+fr: du PDF « %s »
+de: aus dem PDF „%s“
+pt: do PDF "%s"
+
+it: scritta nell'app
+en: written in the app
+es: escrita en la app
+fr: écrite dans l'app
+de: in der App geschrieben
+pt: escrita no app
+
+it: Fatta senza orologio%s
+en: Done without a watch%s
+es: Hecha sin reloj%s
+fr: Faite sans montre%s
+de: Ohne Uhr erledigt%s
+pt: Feita sem relógio%s
+
+it: Segnata come fatta
+en: Marked as done
+es: Marcada como hecha
+fr: Marquée comme faite
+de: Als erledigt markiert
+pt: Marcada como feita
+
+it: Segna come fatta
+en: Mark as done
+es: Marcar como hecha
+fr: Marquer comme faite
+de: Als erledigt markieren
+pt: Marcar como feita
+
+it: Segna da fare
+en: Mark as to do
+es: Marcar como pendiente
+fr: Marquer à faire
+de: Als offen markieren
+pt: Marcar como a fazer
+
+it: modificata nell'app
+en: edited in the app
+es: modificada en la app
+fr: modifiée dans l'app
+de: in der App geändert
+pt: alterada no app
+
+it: senza orologio
+en: no watch
+es: sin reloj
+fr: sans montre
+de: ohne Uhr
+pt: sem relógio
+
+it: prevista %s
+en: planned %s
+es: prevista %s
+fr: prévue %s
+de: geplant %s
+pt: prevista %s
+
+it: Quando l'hai fatta?
+en: When did you do it?
+es: ¿Cuándo la hiciste?
+fr: Quand l'as-tu faite ?
+de: Wann hast du sie gemacht?
+pt: Quando você fez?
+
+it: prevista
+en: planned
+es: prevista
+fr: prévue
+de: geplant
+pt: prevista
+
+it: Altro giorno
+en: Another day
+es: Otro día
+fr: Autre jour
+de: Anderer Tag
+pt: Outro dia
+
+it: Allenamento registrato
+en: Recorded workout
+es: Entreno registrado
+fr: Entraînement enregistré
+de: Aufgezeichnetes Training
+pt: Treino registrado
+
+it: %s delle %s
+en: %s at %s
+es: %s de las %s
+fr: %s de %s
+de: %s um %s
+pt: %s das %s
+
+it: Nessun allenamento registrato %s
+en: No workout recorded %s
+es: Ningún entreno registrado %s
+fr: Aucun entraînement enregistré %s
+de: Kein Training aufgezeichnet %s
+pt: Nenhum treino registrado %s
+
+it: Se arriva più tardi da Health Connect, lo colleghi qui
+en: If it arrives later from Health Connect, you can link it here
+es: Si llega más tarde desde Health Connect, lo vinculas aquí
+fr: S'il arrive plus tard depuis Health Connect, tu le relies ici
+de: Kommt es später von Health Connect, verknüpfst du es hier
+pt: Se chegar mais tarde do Health Connect, você o vincula aqui
+
+it: Fatta senza orologio
+en: Done without a watch
+es: Hecha sin reloj
+fr: Faite sans montre
+de: Ohne Uhr erledigt
+pt: Feita sem relógio
+
+it: Nelle statistiche contano %s del programma. Battito e ritmo non ci sono.
+en: Stats count the plan's %s. There's no heart rate or pace.
+es: En las estadísticas cuentan %s del plan. No hay pulso ni ritmo.
+fr: Les stats comptent %s du programme. Pas de fréquence cardiaque ni d'allure.
+de: In der Statistik zählen %s aus dem Plan. Puls und Tempo gibt es nicht.
+pt: Nas estatísticas contam %s do plano. Não há batimentos nem ritmo.
+
+it: Conta tra le sedute fatte. Battito e ritmo non ci sono.
+en: It counts among completed sessions. There's no heart rate or pace.
+es: Cuenta entre las sesiones hechas. No hay pulso ni ritmo.
+fr: Elle compte parmi les séances faites. Pas de fréquence cardiaque ni d'allure.
+de: Zählt zu den erledigten Einheiten. Puls und Tempo gibt es nicht.
+pt: Conta entre as sessões feitas. Não há batimentos nem ritmo.
+
+it: Com'è andata? (RPE)
+en: How did it go? (RPE)
+es: ¿Cómo fue? (RPE)
+fr: Comment ça s'est passé ? (RPE)
+de: Wie lief es? (RPE)
+pt: Como foi? (RPE)
+
+it: Nota (facoltativa)
+en: Note (optional)
+es: Nota (opcional)
+fr: Note (facultative)
+de: Notiz (optional)
+pt: Nota (opcional)
+
+it: Quale seduta cambi?
+en: Which session do you want to change?
+es: ¿Qué sesión cambias?
+fr: Quelle séance changes-tu ?
+de: Welche Einheit änderst du?
+pt: Qual sessão você muda?
+
+it: Le modifiche restano nell'app, Notion non cambia
+en: Changes stay in the app, Notion doesn't change
+es: Los cambios se quedan en la app, Notion no cambia
+fr: Les modifications restent dans l'app, Notion ne change pas
+de: Änderungen bleiben in der App, Notion ändert sich nicht
+pt: As alterações ficam no app, o Notion não muda
+
+it: Nessuna seduta in programma da oggi in poi.
+en: No sessions planned from today on.
+es: Ninguna sesión planificada de hoy en adelante.
+fr: Aucune séance prévue à partir d'aujourd'hui.
+de: Ab heute keine Einheiten geplant.
+pt: Nenhuma sessão planejada de hoje em diante.
+
+it: Aggiungi una seduta
+en: Add a session
+es: Añadir una sesión
+fr: Ajouter une séance
+de: Einheit hinzufügen
+pt: Adicionar uma sessão
+
+it: Prossima settimana
+en: Next week
+es: La próxima semana
+fr: Semaine prochaine
+de: Nächste Woche
+pt: Próxima semana
+
+it: Modifica seduta
+en: Edit session
+es: Editar sesión
+fr: Modifier la séance
+de: Einheit bearbeiten
+pt: Editar sessão
+
+it: %s: %s
+en: %s: %s
+es: %s: %s
+fr: %s : %s
+de: %s: %s
+pt: %s: %s
+
+it: Quanto
+en: How much
+es: Cuánto
+fr: Combien
+de: Wie viel
+pt: Quanto
+
+it: Km
+en: Km
+es: Km
+fr: Km
+de: Km
+pt: Km
+
+it: Minuti
+en: Minutes
+es: Minutos
+fr: Minutes
+de: Minuten
+pt: Minutos
+
+it: %s: %d
+en: %s: %d
+es: %s: %d
+fr: %s : %d
+de: %s: %d
+pt: %s: %d
+
+it: Panca piana 4×8 60 kg, …
+en: Bench press 4×8 60 kg, …
+es: Press de banca 4×8 60 kg, …
+fr: Développé couché 4×8 60 kg, …
+de: Bankdrücken 4×8 60 kg, …
+pt: Supino reto 4×8 60 kg, …
+
+it: 10′ riscaldamento + 3×(5′ veloce + 2′ lento)…
+en: 10′ warm-up + 3×(5′ fast + 2′ easy)…
+es: 10′ calentamiento + 3×(5′ rápido + 2′ suave)…
+fr: 10′ échauffement + 3×(5′ rapide + 2′ lent)…
+de: 10′ Einlaufen + 3×(5′ schnell + 2′ locker)…
+pt: 10′ aquecimento + 3×(5′ rápido + 2′ lento)…
+
+it: Cambiata (%s: %s)
+en: Changed (%s: %s)
+es: Cambiada (%s: %s)
+fr: Modifiée (%s : %s)
+de: Geändert (%s: %s)
+pt: Alterada (%s: %s)
+
+it: Vince sempre l'app: se cambi questa seduta su Notion, i campi che hai modificato qui restano i tuoi. Gli altri seguono Notion.
+en: The app always wins: if you change this session in Notion, the fields you edited here stay yours. The others follow Notion.
+es: Siempre gana la app: si cambias esta sesión en Notion, los campos que modificaste aquí siguen siendo tuyos. Los demás siguen a Notion.
+fr: L'app l'emporte toujours : si tu changes cette séance dans Notion, les champs modifiés ici restent les tiens. Les autres suivent Notion.
+de: Die App hat immer Vorrang: Änderst du diese Einheit in Notion, bleiben die hier bearbeiteten Felder deine. Die anderen folgen Notion.
+pt: O app sempre prevalece: se você mudar esta sessão no Notion, os campos que alterou aqui continuam seus. Os outros seguem o Notion.
+
+it: Torna alla versione di %s
+en: Go back to the %s version
+es: Volver a la versión de %s
+fr: Revenir à la version %s
+de: Zurück zur Version aus %s
+pt: Voltar à versão do %s
+
+it: Questa settimana · %d di %d fatte
+en: This week · %d of %d done
+es: Esta semana · %d de %d hechas
+fr: Cette semaine · %d sur %d faites
+de: Diese Woche · %d von %d erledigt
+pt: Esta semana · %d de %d feitas
+
+it: Mostra
+en: Show
+es: Mostrar
+fr: Afficher
+de: Anzeigen
+pt: Mostrar
+
+it: Modifica programma
+en: Edit plan
+es: Editar plan
+fr: Modifier le programme
+de: Plan bearbeiten
+pt: Editar plano
+
+it: oggi, %s
+en: today, %s
+es: hoy, %s
+fr: aujourd'hui, %s
+de: heute, %s
+pt: hoje, %s
+
+it: Fatta %s (era %s)
+en: Done %s (was %s)
+es: Hecha %s (era %s)
+fr: Faite %s (prévue %s)
+de: Erledigt %s (war %s)
+pt: Feita %s (era %s)
+
+it: %s · fatta %s
+en: %s · done %s
+es: %s · hecha %s
+fr: %s · faite %s
+de: %s · erledigt %s
+pt: %s · feita %s
+
+it: %s · fatta
+en: %s · done
+es: %s · hecha
+fr: %s · faite
+de: %s · erledigt
+pt: %s · feita
+
+it: %s · saltata
+en: %s · skipped
+es: %s · saltada
+fr: %s · sautée
+de: %s · ausgelassen
+pt: %s · pulada
+
+it: era %s
+en: was %s
+es: era %s
+fr: prévue %s
+de: war %s
+pt: era %s
+
+it: Settimane prima: %d di %d sedute fatte
+en: Earlier weeks: %d of %d sessions done
+es: Semanas anteriores: %d de %d sesiones hechas
+fr: Semaines précédentes : %d séances faites sur %d
+de: Frühere Wochen: %d von %d Einheiten erledigt
+pt: Semanas anteriores: %d de %d sessões feitas
+
+it: Più avanti: %d seduta
+en: Later: %d session
+es: Más adelante: %d sesión
+fr: Plus tard : %d séance
+de: Später: %d Einheit
+pt: Mais adiante: %d sessão
+
+it: Più avanti: %d sedute
+en: Later: %d sessions
+es: Más adelante: %d sesiones
+fr: Plus tard : %d séances
+de: Später: %d Einheiten
+pt: Mais adiante: %d sessões
+
+# --- Notion senza registro
+it: %d sedute del programma, lette %s.
+en: %d plan sessions, read %s.
+es: %d sesiones del plan, leídas %s.
+fr: %d séances du programme, lues %s.
+de: %d Einheiten aus dem Plan, gelesen %s.
+pt: %d sessões do plano, lidas %s.
+
+it: Dal Programma arrivano le prossime sedute e, per intervalli e progressivi, i pezzi della corsa. Si aggiorna all'apertura dell'app, quando tiri giù la pagina e con "Sincronizza ora" nel Profilo. L'app non scrive in Notion: le sedute si possono cambiare nell'app (Allenamenti → Programma → Modifica programma) e le modifiche dell'app vincono.
+en: The plan provides your upcoming sessions and, for intervals and progressions, the parts of the run. It updates when you open the app, when you pull down the page and with "Sync now" in Profile. The app doesn't write to Notion: sessions can be changed in the app (Workouts → Plan → Edit plan) and changes made in the app win.
+es: Del plan llegan las próximas sesiones y, para intervalos y progresivos, las partes de la carrera. Se actualiza al abrir la app, al deslizar la página hacia abajo y con "Sincronizar ahora" en el Perfil. La app no escribe en Notion: las sesiones se pueden cambiar en la app (Entrenos → Plan → Editar plan) y los cambios de la app ganan.
+fr: Le programme fournit les prochaines séances et, pour les fractionnés et progressifs, les parties de la course. Il se met à jour à l'ouverture de l'app, quand tu tires la page vers le bas et avec « Synchroniser » dans le Profil. L'app n'écrit pas dans Notion : les séances se modifient dans l'app (Séances → Programme → Modifier le programme) et les modifications de l'app l'emportent.
+de: Aus dem Plan kommen die nächsten Einheiten und, bei Intervallen und Steigerungsläufen, die Abschnitte des Laufs. Er wird beim Öffnen der App aktualisiert, wenn du die Seite nach unten ziehst, und mit „Jetzt synchronisieren“ im Profil. Die App schreibt nicht in Notion: Einheiten änderst du in der App (Training → Plan → Plan bearbeiten), und Änderungen in der App haben Vorrang.
+pt: Do plano chegam as próximas sessões e, para intervalos e progressivos, as partes da corrida. Atualiza ao abrir o app, ao puxar a página para baixo e com "Sincronizar agora" no Perfil. O app não escreve no Notion: as sessões podem ser alteradas no app (Treinos → Plano → Editar plano) e as alterações do app prevalecem.
+
+it: Leggo il tuo database del programma
+en: Reading your plan database
+es: Leyendo tu base de datos del plan
+fr: Je lis ta base de données du programme
+de: Ich lese deine Plan-Datenbank
+pt: Lendo seu banco de dados do plano
+
+# --- Guida rapida
+it: Profilo e impostazioni sono nel pallino in alto a destra.
+en: Profile and settings are in the circle at the top right.
+es: Perfil y ajustes están en el círculo de arriba a la derecha.
+fr: Le profil et les réglages sont dans le rond en haut à droite.
+de: Profil und Einstellungen findest du im Kreis oben rechts.
+pt: Perfil e configurações ficam no círculo no canto superior direito.
+
+it: Nella scheda Programma metti il tuo piano (PDF, Notion o a mano): le sedute fatte si segnano da sole, e ogni seduta si sposta o si cambia con un tocco.
+en: In the Plan tab add your plan (PDF, Notion or by hand): completed sessions are marked automatically, and each session can be moved or changed with a tap.
+es: En la pestaña Plan pon tu plan (PDF, Notion o a mano): las sesiones hechas se marcan solas, y cada sesión se mueve o se cambia con un toque.
+fr: Dans l'onglet Programme ajoute ton plan (PDF, Notion ou à la main) : les séances faites se cochent seules, et chaque séance se déplace ou se modifie d'un geste.
+de: Im Tab Plan hinterlegst du deinen Plan (PDF, Notion oder von Hand): Erledigte Einheiten werden automatisch markiert, und jede Einheit lässt sich mit einem Tipp verschieben oder ändern.
+pt: Na aba Plano coloque seu plano (PDF, Notion ou à mão): as sessões feitas se marcam sozinhas, e cada sessão se move ou se altera com um toque.
+
+it: Scrivi i pasti della settimana: vedi le calorie di ogni giorno rispetto all'obiettivo.
+en: Write your meals for the week: see each day's calories against your goal.
+es: Escribe las comidas de la semana: ve las calorías de cada día frente al objetivo.
+fr: Écris les repas de la semaine : vois les calories de chaque jour par rapport à l'objectif.
+de: Schreib die Mahlzeiten der Woche auf: Sieh die Kalorien jedes Tages im Vergleich zum Ziel.
+pt: Escreva as refeições da semana: veja as calorias de cada dia em relação à meta.
+
+it: Le quantità sono facoltative: senza grammi le calorie si stimano con una porzione tipica.
+en: Amounts are optional: without grams, calories are estimated with a typical portion.
+es: Las cantidades son opcionales: sin gramos las calorías se estiman con una porción típica.
+fr: Les quantités sont facultatives : sans grammes, les calories sont estimées avec une portion type.
+de: Mengen sind optional: Ohne Gramm werden die Kalorien mit einer typischen Portion geschätzt.
+pt: As quantidades são opcionais: sem gramas as calorias são estimadas com uma porção típica.
+
+it: Quando registri un pasto, "Prendi dal piano" lo copia con un tocco. Nella scheda Settimana c'è la lista della spesa.
+en: When you log a meal, "Take from plan" copies it with one tap. The Week tab has the shopping list.
+es: Cuando registras una comida, "Tomar del plan" la copia con un toque. En la pestaña Semana está la lista de la compra.
+fr: Quand tu enregistres un repas, « Prendre du plan » le copie d'un geste. L'onglet Semaine contient la liste de courses.
+de: Beim Erfassen einer Mahlzeit übernimmt „Aus dem Plan übernehmen“ sie mit einem Tipp. Im Tab Woche findest du die Einkaufsliste.
+pt: Quando você registra uma refeição, "Pegar do plano" a copia com um toque. Na aba Semana está a lista de compras.
+
+# --- 1.4.0, dopo la prova dell'utente (3/12): piano senza pesi, spunte della spesa, pasti di oggi
+it: %s nel pasto. Cosa ne facciamo?
+en: %s in the meal. What should we do with them?
+es: %s en la comida. ¿Qué hacemos?
+fr: %s dans le repas. Qu'est-ce qu'on en fait ?
+de: %s in der Mahlzeit. Was machen wir damit?
+pt: %s na refeição. O que fazemos?
+
+it: Aggiunto: %s
+en: Added: %s
+es: Añadido: %s
+fr: Ajouté : %s
+de: Hinzugefügt: %s
+pt: Adicionado: %s
+
+it: Tocca Aggiungi in un pasto e scegli i cibi: senza pesi basta un tocco per cibo.
+en: Tap Add in a meal and pick the foods: without weights, one tap per food is enough.
+es: Toca Añadir en una comida y elige los alimentos: sin pesos basta un toque por alimento.
+fr: Touche Ajouter dans un repas et choisis les aliments : sans poids, un geste par aliment suffit.
+de: Tippe in einer Mahlzeit auf Hinzufügen und wähle die Lebensmittel: Ohne Gewichte reicht ein Tipp pro Lebensmittel.
+pt: Toque em Adicionar numa refeição e escolha os alimentos: sem pesos basta um toque por alimento.
+
+it: Pesi e calorie nel piano
+en: Weights and calories in the plan
+es: Pesos y calorías en el plan
+fr: Poids et calories dans le plan
+de: Gewichte und Kalorien im Plan
+pt: Pesos e calorias no plano
+
+it: Con i pesi
+en: With weights
+es: Con pesos
+fr: Avec les poids
+de: Mit Gewichten
+pt: Com pesos
+
+it: Senza pesi
+en: Without weights
+es: Sin pesos
+fr: Sans les poids
+de: Ohne Gewichte
+pt: Sem pesos
+
+it: Scrivi solo cosa mangerai: niente grammi e niente calorie. La lista della spesa dice quante volte compare ogni cibo.
+en: Just write what you'll eat: no grams and no calories. The shopping list tells you how many times each food appears.
+es: Escribe solo lo que comerás: sin gramos ni calorías. La lista de la compra dice cuántas veces aparece cada alimento.
+fr: Écris seulement ce que tu mangeras : ni grammes ni calories. La liste de courses indique combien de fois chaque aliment apparaît.
+de: Schreib nur, was du essen wirst: keine Gramm und keine Kalorien. Die Einkaufsliste zeigt, wie oft jedes Lebensmittel vorkommt.
+pt: Escreva só o que vai comer: sem gramas e sem calorias. A lista de compras diz quantas vezes aparece cada alimento.
+
+it: Per ogni cibo la quantità abituale (si cambia toccandolo): vedi le calorie di ogni giorno rispetto all'obiettivo.
+en: Each food gets your usual amount (tap it to change it): you see each day's calories against your goal.
+es: Cada alimento con la cantidad habitual (se cambia tocándolo): ves las calorías de cada día frente al objetivo.
+fr: Chaque aliment avec la quantité habituelle (touche-le pour la changer) : tu vois les calories de chaque jour par rapport à l'objectif.
+de: Jedes Lebensmittel mit der üblichen Menge (zum Ändern antippen): Du siehst die Kalorien jedes Tages im Vergleich zum Ziel.
+pt: Cada alimento com a quantidade habitual (toque para mudar): você vê as calorias de cada dia em relação à meta.
+
+it: pasti in programma
+en: meals planned
+es: comidas planificadas
+fr: repas prévus
+de: Mahlzeiten geplant
+pt: refeições planejadas
+
+it: Tocca un cibo quando l'hai preso o se ce l'hai già in casa.
+en: Tap a food once you've bought it or if you already have it at home.
+es: Toca un alimento cuando lo hayas comprado o si ya lo tienes en casa.
+fr: Touche un aliment quand tu l'as acheté ou si tu l'as déjà à la maison.
+de: Tippe ein Lebensmittel an, wenn du es gekauft hast oder schon zu Hause hast.
+pt: Toque num alimento quando já o comprou ou se já o tem em casa.
+
+it: Hai già tutto.
+en: You have everything.
+es: Ya lo tienes todo.
+fr: Tu as déjà tout.
+de: Du hast schon alles.
+pt: Você já tem tudo.
+
+it: Presi o già in casa
+en: Bought or already at home
+es: Comprados o ya en casa
+fr: Achetés ou déjà à la maison
+de: Gekauft oder schon zu Hause
+pt: Comprados ou já em casa
+
+it: Togli le spunte
+en: Clear checks
+es: Quitar las marcas
+fr: Tout décocher
+de: Haken entfernen
+pt: Tirar as marcas
+
+it: Copia quello che manca
+en: Copy what's missing
+es: Copiar lo que falta
+fr: Copier ce qui manque
+de: Fehlendes kopieren
+pt: Copiar o que falta
+
+it: Preso
+en: Bought
+es: Comprado
+fr: Acheté
+de: Gekauft
+pt: Comprado
+
+it: Da prendere
+en: To buy
+es: Por comprar
+fr: À acheter
+de: Zu kaufen
+pt: Para comprar
+
+it: Grammi o porzioni: vedi le calorie di ogni giorno.
+en: Grams or portions: see the calories of each day.
+es: Gramos o porciones: ves las calorías de cada día.
+fr: Grammes ou portions : tu vois les calories de chaque jour.
+de: Gramm oder Portionen: Du siehst die Kalorien jedes Tages.
+pt: Gramas ou porções: veja as calorias de cada dia.
+
+it: Più veloce: scrivi solo i cibi, senza grammi né calorie.
+en: Faster: write just the foods, no grams or calories.
+es: Más rápido: escribe solo los alimentos, sin gramos ni calorías.
+fr: Plus rapide : écris seulement les aliments, sans grammes ni calories.
+de: Schneller: Schreib nur die Lebensmittel, ohne Gramm und Kalorien.
+pt: Mais rápido: escreva só os alimentos, sem gramas nem calorias.
+
+it: %d cibo in tutto
+en: %d food in all
+es: %d alimento en total
+fr: %d aliment en tout
+de: %d Lebensmittel insgesamt
+pt: %d alimento no total
+
+it: %d cibi in tutto
+en: %d foods in all
+es: %d alimentos en total
+fr: %d aliments en tout
+de: %d Lebensmittel insgesamt
+pt: %d alimentos no total

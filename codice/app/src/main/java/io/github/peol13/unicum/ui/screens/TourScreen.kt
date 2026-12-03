@@ -33,7 +33,7 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Restaurant
@@ -89,7 +89,8 @@ fun TourScreen(onClose: () -> Unit) {
             listOf(
                 tr("L'anello mostra le calorie mangiate rispetto all'obiettivo del giorno."),
                 tr("La linea colorata è il deficit: verde obiettivo raggiunto, giallo in deficit, rosso surplus. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora."),
-                tr("Tocca una card per i dettagli; tienila premuta per riordinare la Home.")
+                tr("Tocca una card per i dettagli; tienila premuta per riordinare la Home."),
+                tr("Profilo e impostazioni sono nel pallino in alto a destra.")
             ),
             preview = { CaloriesPreview() }
         ),
@@ -115,16 +116,24 @@ fun TourScreen(onClose: () -> Unit) {
             Icons.AutoMirrored.Rounded.DirectionsRun, tr("Allenamenti"),
             listOf(
                 tr("Corse, pesi e corpo libero arrivano dall'orologio, con mappa, parziali e battito."),
-                tr("Nella scheda Programma metti il tuo piano (PDF, Notion o a mano): le sedute fatte si segnano da sole."),
+                tr("Nella scheda Programma metti il tuo piano (PDF, Notion o a mano): le sedute fatte si segnano da sole, e ogni seduta si sposta o si cambia con un tocco."),
                 tr("Per i pesi gli esercizi vengono dal programma: se hai fatto altro, li correggi nella pagina della seduta.")
             )
         ),
         TourPage(
-            Icons.Rounded.EditNote, tr("Diario"),
+            Icons.Rounded.Restaurant, tr("Pasti"),
             listOf(
-                tr("Tutta la giornata nel dettaglio: calorie, pasti, attività, sonno e recupero."),
-                tr("Tocca un alimento per cambiare quantità o orario; copia un pasto in un altro giorno o ripeti quello di ieri."),
-                tr("Segna la giornata come completa quando hai registrato tutto. Scorri o usa le frecce per gli altri giorni.")
+                tr("Scrivi i pasti della settimana: vedi le calorie di ogni giorno rispetto all'obiettivo."),
+                tr("Le quantità sono facoltative: senza grammi le calorie si stimano con una porzione tipica."),
+                tr("Quando registri un pasto, \"Prendi dal piano\" lo copia con un tocco. Nella scheda Settimana c'è la lista della spesa.")
+            )
+        ),
+        TourPage(
+            Icons.Rounded.CalendarMonth, tr("Diario"),
+            listOf(
+                tr("Il mese a colpo d'occhio: ogni giorno colorato per calorie, sonno o prontezza; il puntino è un allenamento."),
+                tr("Tocca un giorno: sotto compare la sua giornata in ordine di orario, dalla notte alla cena."),
+                tr("Tocca un pasto per aprirlo: cambi quantità o orario, lo copi in un altro giorno o lo prendi dal piano.")
             )
         ),
         TourPage(

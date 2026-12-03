@@ -294,7 +294,11 @@ private fun DashboardHeader() {
                 UnicumChip(tr("Torna a oggi"), selected = false, onClick = { UnicumAppState.backToToday(context) })
             }
         }
-        RoundIconButton(Icons.Rounded.CalendarMonth, tr("Calendario")) { showCalendar = true }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RoundIconButton(Icons.Rounded.CalendarMonth, tr("Calendario")) { showCalendar = true }
+            Spacer(Modifier.width(10.dp))
+            io.github.peol13.unicum.ui.components.ProfileAvatar()
+        }
     }
 }
 

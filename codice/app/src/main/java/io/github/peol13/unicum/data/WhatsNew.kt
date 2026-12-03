@@ -12,6 +12,18 @@ object WhatsNew {
 
     val releases = listOf(
         Release(
+            "1.4.0", listOf(
+                tk("Nuova scheda Pasti: scrivi il piano dei pasti della settimana e vedi le calorie di ogni giorno. Le quantità sono facoltative."),
+                tk("\"Prendi dal piano\": registrando un pasto, nel Diario o nella ricerca, i cibi del piano entrano con un tocco."),
+                tk("Lista della spesa della settimana e copia del piano (o di quello che hai mangiato) dalla settimana scorsa."),
+                tk("Il programma di allenamento si modifica nell'app: sposta una seduta, cambia tipo, km o struttura. Le modifiche dell'app vincono su Notion."),
+                tk("Segna una seduta come fatta scegliendo l'allenamento giusto, anche fatta un altro giorno o senza orologio."),
+                tk("Il Registro corse di Notion non serve più: RPE, tipo e note si scrivono nell'app (quelli già letti restano)."),
+                tk("Profilo e impostazioni ora sono nel pallino in alto a destra."),
+                tk("Nella card Acqua e caffeina: \"Altro…\" anche per l'acqua, solo bevande con caffeina nell'altro e, nei dettagli, ml e caffeina delle quantità fisse modificabili.")
+            )
+        ),
+        Release(
             "1.3.0", listOf(
                 tk("Peso e grasso a mano: nei dettagli di Peso e composizione il + aggiunge una misurazione, che va anche in Health Connect per le altre app."),
                 tk("Acqua e caffeina: una card nella Home con i pulsanti rapidi e quanta caffeina avrai ancora in corpo all'ora di dormire."),

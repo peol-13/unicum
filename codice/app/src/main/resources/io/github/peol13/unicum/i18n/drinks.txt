@@ -700,3 +700,38 @@ es: Si bebiste durante, resta lo que ya has bebido; con calor hace falta más.
 fr: Si tu as bu pendant, enlève ce que tu as déjà bu ; par forte chaleur, il en faut plus.
 de: Wenn du währenddessen getrunken hast, zieh das ab; bei Hitze brauchst du mehr.
 pt: Se você bebeu durante, desconte o que já bebeu; no calor é preciso mais.
+
+it: Modifica le quantità
+en: Edit amounts
+es: Editar las cantidades
+fr: Modifier les quantités
+de: Mengen ändern
+pt: Editar as quantidades
+
+it: Aggiungi acqua
+en: Add water
+es: Añadir agua
+fr: Ajouter de l'eau
+de: Wasser hinzufügen
+pt: Adicionar água
+
+it: Aggiungi caffeina
+en: Add caffeine
+es: Añadir cafeína
+fr: Ajouter de la caféine
+de: Koffein hinzufügen
+pt: Adicionar cafeína
+
+it: Torna a %s
+en: Back to %s
+es: Volver a %s
+fr: Revenir à %s
+de: Zurück zu %s
+pt: Voltar a %s
+
+it: Nella card Acqua e caffeina: "Altro…" anche per l'acqua, solo bevande con caffeina nell'altro e, nei dettagli, ml e caffeina delle quantità fisse modificabili.
+en: In the Water and caffeine card: "Other…" for water too, only caffeinated drinks in the other one and, in the details, editable ml and caffeine for the preset amounts.
+es: En la tarjeta Agua y cafeína: "Otro…" también para el agua, solo bebidas con cafeína en el otro y, en los detalles, ml y cafeína de las cantidades fijas editables.
+fr: Dans la carte Eau et caféine : « Autre… » aussi pour l'eau, seulement des boissons caféinées dans l'autre et, dans les détails, ml et caféine des quantités fixes modifiables.
+de: In der Karte Wasser und Koffein: „Andere…“ auch für Wasser, beim anderen nur koffeinhaltige Getränke und in den Details ml und Koffein der festen Mengen änderbar.
+pt: No cartão Água e cafeína: "Outro…" também para a água, só bebidas com cafeína no outro e, nos detalhes, ml e cafeína das quantidades fixas editáveis.

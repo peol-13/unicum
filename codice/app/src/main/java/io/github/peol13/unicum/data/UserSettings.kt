@@ -179,23 +179,6 @@ object UserSettings {
         prefs.edit().putString("whats_new_seen", version).apply()
     }
 
-    /**
-     * Giorni segnati come "giornata completa" (yyyy-MM-dd): hai registrato tutto quello che hai mangiato.
-     * Appena ne segni uno, medie del deficit e peso stimato contano solo i giorni completi.
-     */
-    var completeDays by mutableStateOf<Set<String>>(emptySet())
-        private set
-
-    /** Usa le giornate complete (almeno un giorno segnato): le medie ignorano i giorni non completi. */
-    val usesCompleteDays: Boolean get() = completeDays.isNotEmpty()
-
-    fun isDayComplete(date: String): Boolean = date in completeDays
-
-    fun setDayComplete(date: String, complete: Boolean) {
-        completeDays = if (complete) completeDays + date else completeDays - date
-        prefs.edit().putStringSet("complete_days", completeDays).apply()
-    }
-
     /** Da mostrare la guida rapida (dopo il primo avvio, o chiesta dal Profilo). */
     var tourPending by mutableStateOf(false)
         private set
@@ -308,7 +291,6 @@ object UserSettings {
         firstStepsHidden = prefs.getBoolean("first_steps_hidden", false)
         tourPending = prefs.getBoolean("tour_pending", false)
         whatsNewSeen = prefs.getString("whats_new_seen", null)
-        completeDays = prefs.getStringSet("complete_days", emptySet())?.toSet() ?: emptySet()
         homeLayout = HomeLayout.decode(prefs.getString("home_layout", null))
         // 1.3.0: la card "Acqua e caffeina" entra una volta anche nelle Home già personalizzate (poi si può togliere)
         if (!prefs.getBoolean("home_card_drinks_added", false)) {
@@ -316,6 +298,7 @@ object UserSettings {
             prefs.edit().putBoolean("home_card_drinks_added", true).apply()
         }
         waterMinManual = prefs.getInt("water_min_ml", 0).takeIf { it > 0 }
+        DrinkKinds.customSizes = DrinkKinds.decodeSizes(prefs.getString("drink_sizes", null))
         hrvFromManual = prefs.getString("hrv_from_manual", null)?.let(::parseIsoDate)
         hrvFromAuto = prefs.getString("hrv_from_auto", null)?.let(::parseIsoDate)
         HrvData.reliableFrom = hrvReliableFrom
@@ -362,6 +345,18 @@ object UserSettings {
     fun chooseWaterMin(ml: Int?) {
         waterMinManual = ml?.takeIf { it > 0 }
         prefs.edit().putInt("water_min_ml", waterMinManual ?: 0).apply()
+    }
+
+    /** Quantità e caffeina di un tipo di bevanda fisso; [size] null = torna ai valori di partenza. */
+    fun chooseDrinkSize(key: String, size: DrinkKinds.Size?) {
+        val standard = DrinkKinds.DEFAULTS.firstOrNull { it.key == key } ?: return
+        val changed = size?.takeIf { it.ml != standard.ml || it.caffeineMg != standard.caffeineMg }
+        saveDrinkSizes(if (changed == null) DrinkKinds.customSizes - key else DrinkKinds.customSizes + (key to changed))
+    }
+
+    private fun saveDrinkSizes(sizes: Map<String, DrinkKinds.Size>) {
+        DrinkKinds.customSizes = sizes
+        prefs.edit().putString("drink_sizes", DrinkKinds.encodeSizes(sizes)).apply()
     }
 
     /** Salva l'ordine delle card della Home; null = torna a quello della modalità. */
@@ -540,8 +535,9 @@ object UserSettings {
         proteinPct = proteinPct, carbsPct = carbsPct, fatsPct = fatsPct,
         themeMode = themeMode.name, dashboardMode = dashboardMode.name, homeLayout = homeLayout?.let { HomeLayout.encode(it) },
         customFoods = customFoods, recentFoods = recentFoodNames, savedMeals = savedMeals,
-        hrvFrom = hrvFromManual?.toString(), completeDays = completeDays.sorted(), unitSystem = unitSystem.name,
-        waterMinMl = waterMinManual
+        hrvFrom = hrvFromManual?.toString(), unitSystem = unitSystem.name,
+        waterMinMl = waterMinManual,
+        drinkSizes = DrinkKinds.encodeSizes(DrinkKinds.customSizes).ifEmpty { null }
     )
 
     /** Ripristina profilo e preferenze dal backup; alimenti personali e recenti si uniscono a quelli presenti. */
@@ -560,15 +556,14 @@ object UserSettings {
         s.hrvFrom?.let(::parseIsoDate)?.let { chooseHrvFrom(it) }
         s.unitSystem?.let { runCatching { UnitSystem.valueOf(it) }.getOrNull() }?.let { chooseUnitSystem(it) }
         s.waterMinMl?.let { chooseWaterMin(it) }
+        s.drinkSizes?.let { saveDrinkSizes(DrinkKinds.customSizes + DrinkKinds.decodeSizes(it)) }
         if (s.onboarded) completeOnboarding()
         val mergedFoods = BackupCodec.mergeCustomFoods(customFoods, s.customFoods)
         persistCustomFoods(mergedFoods.filter { f -> customFoods.none { it.name.equals(f.name, true) } })
         customFoods = mergedFoods
         recentFoodNames = BackupCodec.mergeRecent(recentFoodNames, s.recentFoods)
         savedMeals = SavedMeal.merge(savedMeals, s.savedMeals)
-        completeDays = completeDays + s.completeDays
         prefs.edit()
-            .putStringSet("complete_days", completeDays)
             .putString("saved_meals", Json.encodeToString(savedMeals))
             .putString("recent_foods", recentFoodNames.joinToString("\n"))
             .apply()

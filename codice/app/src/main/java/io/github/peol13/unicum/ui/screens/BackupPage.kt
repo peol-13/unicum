@@ -343,7 +343,8 @@ private fun ImportConfirmDialog(p: PendingImport, onCancel: () -> Unit, onConfir
                     plan.newActivities.size.takeIf { it > 0 }?.let { trp(it, "%d allenamento", "%d allenamenti") },
                     plan.newFoods.size.takeIf { it > 0 }?.let { trp(it, "%d prodotto salvato", "%d prodotti salvati") },
                     plan.newDrinks.size.takeIf { it > 0 }?.let { trp(it, "%d bevanda", "%d bevande") },
-                    plan.newRunFeedback.takeIf { it > 0 }?.let { trp(it, "le sensazioni di %d allenamento", "le sensazioni di %d allenamenti") }
+                    plan.newRunFeedback.takeIf { it > 0 }?.let { trp(it, "le sensazioni di %d allenamento", "le sensazioni di %d allenamenti") },
+                    plan.newRoutes.takeIf { it > 0 }?.let { trp(it, "il percorso di %d allenamento", "i percorsi di %d allenamenti") }
                 ).ifEmpty { listOf(tr("solo le impostazioni")) }.joinToString(", ")) +
                     (if (plan.days > 0) ", " + trp(plan.days, "su %d giorno", "su %d giorni") + "." else "."),
                 color = UnicumDark, style = UnicumType.Body, lineHeight = 20.sp

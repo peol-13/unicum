@@ -108,8 +108,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.ContentCopy
 import io.github.peol13.unicum.i18n.trp
 import io.github.peol13.unicum.data.DateUtils
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.heightIn
@@ -569,6 +567,43 @@ private fun RepeatFromYesterday(type: String) {
     }
 }
 
+/**
+ * In un pasto vuoto con il piano alimentare: "Prendi dal piano" apre la registrazione del pasto con i cibi del piano e
+ * subito il riepilogo dei grammi da correggere: quelli del piano, o la porzione standard per i cibi senza grammi
+ * (scelta dell'utente del 3/12/2026; prima registrava tutto con un tocco).
+ */
+@Composable
+private fun TakeFromPlan(type: String) {
+    val context = LocalContext.current.applicationContext
+    val date = UnicumAppState.selectedDate
+    val plan = io.github.peol13.unicum.data.MealPlan
+    val foods = plan.meal(date, type)
+    val totals = io.github.peol13.unicum.data.PlanTotals.of(foods)
+    var taking by remember { mutableStateOf(false) }
+    if (taking) {
+        io.github.peol13.unicum.ui.components.AddMealDialog(
+            initialMealType = type,
+            date = date,
+            takePlan = true,
+            onDismiss = { taking = false },
+            onConfirmMeals = { UnicumAppState.addMeals(context, it); taking = false }
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(
+        Modifier.clip(RoundedCornerShape(12.dp)).clickable { taking = true }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Rounded.ContentCopy, null, tint = UnicumPrimary, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            tr("Prendi dal piano") + " · " + trp(foods.size, "%d cibo", "%d cibi") +
+                (if (plan.data.noWeights) "" else " · " + (if (totals.isEstimate) "~" else "") + "${fmt(totals.kcal)} kcal"),
+            color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
 /** Dove copiare un pasto: oggi, ieri o un giorno scelto dal calendario (non nel futuro). */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -658,7 +693,9 @@ internal fun MealSection(
         if (meals.isEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(tr("Nessun alimento registrato."), color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption)
-            RepeatFromYesterday(title)
+            // Con il pasto nel piano alimentare si prende da lì; altrimenti "Ripeti da ieri"
+            if (io.github.peol13.unicum.data.MealPlan.meal(UnicumAppState.selectedDate, title).isNotEmpty()) TakeFromPlan(title)
+            else RepeatFromYesterday(title)
         } else {
             // Toccando un alimento si modificano quantità, tipo di pasto e orario
             val context = LocalContext.current.applicationContext
@@ -1156,29 +1193,3 @@ internal fun SectionHeader(title: String, summary: String? = null, first: Boolea
     }
 }
 
-/**
- * "Giornata completa": si segna quando si è registrato tutto quello che si è mangiato. Da quando se ne segna
- * una, medie del deficit e peso stimato (Statistiche, racconto della settimana) contano solo i giorni completi.
- */
-@Composable
-internal fun CompleteDayCard(date: String) {
-    val complete = UserSettings.isDayComplete(date)
-    val haptics = io.github.peol13.unicum.ui.components.rememberHaptics()
-    UnicumCard(onClick = { haptics.tick(); UserSettings.setDayComplete(date, !complete) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (complete) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                null, tint = UnicumPrimary, modifier = Modifier.size(26.dp)
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(tr("Giornata completa"), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (complete) tr("Hai registrato tutto: questo giorno conta nelle medie e nel peso stimato.")
-                    else tr("Hai registrato tutto quello che hai mangiato? Segnalo: medie e peso stimato useranno solo i giorni completi."),
-                    color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
-                )
-            }
-        }
-    }
-}

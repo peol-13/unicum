@@ -52,6 +52,9 @@ import io.github.peol13.unicum.data.TrainingPlan
 import io.github.peol13.unicum.data.runKindLabel
 import io.github.peol13.unicum.data.NotionPlan
 import io.github.peol13.unicum.data.LocalPlan
+import io.github.peol13.unicum.data.PlanEdits
+import io.github.peol13.unicum.data.PlanMatch
+import io.github.peol13.unicum.data.PlannedRun
 import io.github.peol13.unicum.data.RunFeedback
 import io.github.peol13.unicum.data.RunProgress
 import io.github.peol13.unicum.data.Shoes
@@ -89,13 +92,19 @@ internal class RunList(
     val runs: List<WorkoutDetail>,
     val feedback: Map<String, WorkoutFeedback>,
     val strength: List<WorkoutDetail> = emptyList(),
-    val exercises: Map<String, List<Exercise>> = emptyMap()
+    val exercises: Map<String, List<Exercise>> = emptyMap(),
+    /** Il programma (con le modifiche dell'app) su cui è stato fatto l'abbinamento. */
+    val plan: List<PlannedRun> = emptyList(),
+    /** Sensazioni delle sedute fatte senza orologio (chiave [WorkoutFeedback.planKey]). */
+    val planFeedback: Map<String, WorkoutFeedback> = emptyMap()
 ) {
+    /** Sensazioni di allenamenti e sedute senza orologio insieme. */
+    val feedbackAll: Map<String, WorkoutFeedback> get() = feedback + planFeedback
+
     val all: List<WorkoutDetail> = (runs + strength).sortedByDescending { it.startMillis }
 
-    /** Allenamento registrato per giorno e famiglia di sport ([NotionPlan.doneKey]), per segnare le sedute fatte. */
-    val doneByKey: Map<String, WorkoutDetail> =
-        all.groupBy { NotionPlan.doneKey(it.date, Sport.ofWorkout(it.type)!!.family) }.mapValues { it.value.first() }
+    /** Seduta del programma → allenamento abbinato ([PlanMatch]), per segnare le sedute fatte. */
+    val matched: Map<String, WorkoutDetail> = PlanMatch.match(plan, all)
 }
 
 /**
@@ -103,23 +112,33 @@ internal class RunList(
  * riscaldamento o cammino). Tipo, RPE e nota arrivano dal Registro di Notion quando ci sono; ripetute ed esercizi
  * dal programma (vedi [RunFeedback]).
  */
+/**
+ * L'ultimo elenco calcolato: una pagina che si riapre (tornando da una corsa all'elenco completo) parte già con i
+ * dati, così la lista si disegna subito dove era invece di comparire un attimo in cima e poi saltare giù.
+ * Il calcolo riparte comunque e lo sostituisce appena è pronto.
+ */
+private var lastRunList: RunList? = null
+
 @Composable
 internal fun rememberRunList(): RunList? {
     val context = LocalContext.current
-    val data by produceState<RunList?>(null, UnicumAppState.health, NotionPlan.log, NotionPlan.runs, LocalPlan.data) {
+    val data by produceState(lastRunList, UnicumAppState.health, NotionPlan.runs, LocalPlan.data, PlanEdits.data) {
         // Doppioni, registro di Notion e ripetute dal programma: conti da non fare sul thread dell'interfaccia
+        val plan = TrainingPlan.runs
         val (followed, effective) = withContext(Dispatchers.Default) {
             val followed = WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context)).filter { Sport.ofWorkout(it.type) != null }
             followed to RunFeedback.load(context, followed)
         }
+        val planFeedback = UnicumRepository.loadWorkoutFeedback(context).filterKeys { WorkoutFeedback.isPlanKey(it) }
         val feedback = effective.mapValues { it.value.feedback }
         val (runs, strength) = followed.partition { Sport.ofWorkout(it.type) == Sport.RUN }
         // Le corse nuove vanno alla scarpa predefinita (se non ne è stata scelta un'altra)
         Shoes.autoAssign(runs)
         value = RunList(
             runs.map { it.corrected(feedback[it.externalId]) }, feedback, strength,
-            strength.associate { w -> w.externalId to (feedback[w.externalId]?.exercises ?: effective[w.externalId]?.planned?.exercises.orEmpty()) }
-        )
+            strength.associate { w -> w.externalId to (feedback[w.externalId]?.exercises ?: effective[w.externalId]?.planned?.exercises.orEmpty()) },
+            plan, planFeedback
+        ).also { lastRunList = it }
     }
     return data
 }
@@ -150,7 +169,7 @@ fun AllenamentiScreen(onNavigate: (Route) -> Unit) {
         onRefresh = { UnicumAppState.refresh(context) },
         isRefreshing = UnicumAppState.refreshing
     ) {
-        ScreenTitle(tr("Allenamenti"), if (tab == 0) tr("I tuoi allenamenti") else tr("Cosa ti aspetta"))
+        ScreenTitle(tr("Allenamenti"), if (tab == 0) tr("I tuoi allenamenti") else tr("Cosa ti aspetta")) { io.github.peol13.unicum.ui.components.ProfileAvatar() }
         Spacer(Modifier.height(12.dp))
         // Recupero dopo corse e allenamenti avviati a mano, visibile in entrambe le schede
         recovery?.let {
@@ -162,7 +181,7 @@ fun AllenamentiScreen(onNavigate: (Route) -> Unit) {
 
         if (tab == 1) {
             SectionTitle(tr("Sedute in programma"))
-            PlannedRunsSection(data?.doneByKey.orEmpty(), onNavigate)
+            PlannedRunsSection(data, onNavigate)
             if (data == null || runs.isEmpty()) return@UnicumScreen
             Spacer(Modifier.height(24.dp))
             SectionTitle(tr("Stime"))
@@ -192,11 +211,15 @@ fun AllenamentiScreen(onNavigate: (Route) -> Unit) {
         if (runs.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
             SectionTitle(tr("Corsa"))
-            RunStatsCard(progress, onOpenRun = { onNavigate(Route.Workout(it)) })
+            // Con le sedute fatte senza orologio (km e minuti del programma) per distanze, tempo e uscite
+            val withNoWatch = remember(progress, data) {
+                (progress + RunProgress.noWatchRuns(data.plan, data.matched, data.feedbackAll)).sortedBy { it.date }
+            }
+            RunStatsCard(withNoWatch, onOpenRun = { if (!WorkoutFeedback.isPlanKey(it)) onNavigate(Route.Workout(it)) })
             Spacer(Modifier.height(14.dp))
             CompareCard(progress)
             Spacer(Modifier.height(14.dp))
-            KindVolumeCard(progress)
+            KindVolumeCard(withNoWatch)
             Spacer(Modifier.height(24.dp))
             SectionTitle(tr("Scarpe"))
             ShoesSummaryCard(data, onNavigate)
@@ -207,7 +230,7 @@ fun AllenamentiScreen(onNavigate: (Route) -> Unit) {
             Spacer(Modifier.height(24.dp))
             SectionTitle(tr("Forza"))
             val adherence = remember(data, TrainingPlan.runs) {
-                StrengthStats.adherence(TrainingPlan.runs, data.doneByKey.keys, DateUtils.today())
+                StrengthStats.adherence(data.plan, data.matched, DateUtils.today())
             }
             StrengthStatsCard(data.strength, adherence)
             val loads = remember(data) { StrengthStats.loadProgress(data.strength, data.exercises) }

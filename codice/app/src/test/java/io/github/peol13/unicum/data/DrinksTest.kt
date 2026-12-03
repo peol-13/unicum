@@ -123,6 +123,24 @@ class DrinksTest {
     }
 
     @Test
+    fun `quantita cambiate dall'utente`() {
+        val sizes = mapOf("Borraccia" to DrinkKinds.Size(600, 0), "Bicchiere d'acqua" to DrinkKinds.Size(250, 0))
+        assertEquals(sizes, DrinkKinds.decodeSizes(DrinkKinds.encodeSizes(sizes)))
+        // Righe rovinate o di tipi sconosciuti si saltano
+        assertTrue(DrinkKinds.decodeSizes("boh|1|2\nBorraccia|x|0\n").isEmpty())
+        try {
+            DrinkKinds.customSizes = sizes
+            assertEquals(600, DrinkKinds.WATER_FLASK.ml)
+            assertEquals(600, DrinkKinds.byKey("Borraccia")!!.ml)
+        } finally {
+            DrinkKinds.customSizes = emptyMap()
+        }
+        assertEquals(850, DrinkKinds.WATER_FLASK.ml)
+        // L'acqua in quantità libera conta come acqua
+        assertTrue(DrinkKinds.isWater(DrinkKinds.WATER_FREE.key))
+    }
+
+    @Test
     fun `acqua e caffeina dai pasti`() {
         val meals = listOf(
             Meal("Caffè espresso", 1, "Colazione", 30, minuteOfDay = 8 * 60),

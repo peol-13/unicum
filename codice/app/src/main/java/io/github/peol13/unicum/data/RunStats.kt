@@ -42,7 +42,10 @@ object RunStats {
     fun totals(runs: List<Run>): Totals {
         val withKm = runs.filter { (it.km ?: 0.0) > 0 }
         val km = withKm.sumOf { it.km!! }
-        val pace = if (km > 0) (withKm.sumOf { it.seconds } / km).roundToInt() else null
+        // Il ritmo solo dalle corse registrate: quelle senza orologio hanno i valori del programma
+        val timed = withKm.filter { !it.noWatch && it.seconds > 0 }
+        val timedKm = timed.sumOf { it.km!! }
+        val pace = if (timedKm > 0) (timed.sumOf { it.seconds } / timedKm).roundToInt() else null
         val withHr = runs.filter { it.hr != null && it.seconds > 0 }
         val hr = if (withHr.isEmpty()) null
         else (withHr.sumOf { it.hr!!.toDouble() * it.seconds } / withHr.sumOf { it.seconds }).roundToInt()
@@ -66,7 +69,7 @@ object RunStats {
             avgCadence = cadence,
             avgRpe = runs.mapNotNull { it.rpe }.takeIf { it.isNotEmpty() }?.average(),
             longest = withKm.maxByOrNull { it.km!! },
-            fastest = withKm.filter { it.km!! >= MIN_KM_RECORD && it.paceSec != null }.minByOrNull { it.paceSec!! }
+            fastest = withKm.filter { !it.noWatch && it.km!! >= MIN_KM_RECORD && it.paceSec != null }.minByOrNull { it.paceSec!! }
         )
     }
 

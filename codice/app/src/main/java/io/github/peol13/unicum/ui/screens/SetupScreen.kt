@@ -395,7 +395,7 @@ private fun StepContent(step: Step, form: PersonalFormState) {
 
         Step.PLAN -> {
             Question(tr("Hai un programma di allenamento?"), tr("Le sedute compaiono in Allenamenti → Programma e gli allenamenti fatti si riconoscono dal giorno e dallo sport."))
-            BigOption(Icons.Rounded.ViewKanban, tr("Da Notion"), tr("Leggo il tuo database del programma (e il registro, se c'è)"),
+            BigOption(Icons.Rounded.ViewKanban, tr("Da Notion"), tr("Leggo il tuo database del programma"),
                 SetupDraft.plan == PlanChoice.NOTION) { SetupDraft.plan = PlanChoice.NOTION }
             Spacer(Modifier.height(10.dp))
             BigOption(Icons.Rounded.Description, tr("Da un PDF"), tr("Importo le sedute dal file del tuo allenatore o di un'app"),

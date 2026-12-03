@@ -21,14 +21,14 @@ class WeeklySummaryTest {
         assertFalse("mercoledì no", WeeklySummary.isDue(monday.plusDays(2), LocalTime.of(12, 0), null))
     }
 
-    private fun day(d: Int, deficit: Int?, minutes: Int = 0, sleep: Int? = null, counts: Boolean = true) = WeekDay(
+    private fun day(d: Int, deficit: Int?, minutes: Int = 0, sleep: Int? = null) = WeekDay(
         date = LocalDate.of(2026, 11, 16).plusDays(d.toLong()), isToday = false, isFuture = false, eatenKcal = 0,
-        activityMinutes = minutes, workouts = 0, deficitKcal = deficit, countsForAverages = counts, sleepMinutes = sleep
+        activityMinutes = minutes, workouts = 0, deficitKcal = deficit, sleepMinutes = sleep
     )
 
     @Test
     fun textSummarisesWeek() {
-        val days = listOf(day(0, 400, 30, 420), day(1, 600, 0, 440), day(2, null, 45, null), day(3, -2000, counts = false))
+        val days = listOf(day(0, 400, 30, 420), day(1, 600, 0, 440), day(2, null, 45, null))
         assertEquals(
             "Deficit medio 500 kcal · 75 min di attività · sonno medio 7 h 10. Tocca per il racconto della settimana.",
             WeeklySummary.text(days)

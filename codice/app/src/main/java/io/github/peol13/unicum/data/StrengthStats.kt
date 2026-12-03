@@ -76,14 +76,14 @@ object StrengthStats {
 
     /**
      * Costanza rispetto al programma: sedute di forza previste negli ultimi [days] giorni fino a oggi compreso e
-     * quante sono state fatte (allenamento registrato nel giorno o segnata come fatta). null se non ce n'erano.
+     * quante sono state fatte (allenamento abbinato, [matched] da [PlanMatch.match], o segnata come fatta). null se non ce n'erano.
      */
-    fun adherence(plan: List<PlannedRun>, doneKeys: Set<String>, today: LocalDate, days: Long = 28): Pair<Int, Int>? {
+    fun adherence(plan: List<PlannedRun>, matched: Map<String, WorkoutDetail>, today: LocalDate, days: Long = 28): Pair<Int, Int>? {
         val due = plan.filter { r ->
             val d = r.localDate ?: return@filter false
             r.sportKind.isStrength && !d.isAfter(today) && d.isAfter(today.minusDays(days))
         }
         if (due.isEmpty()) return null
-        return due.count { NotionPlan.isDone(it, doneKeys) } to due.size
+        return due.count { PlanMatch.isDone(it, matched) } to due.size
     }
 }

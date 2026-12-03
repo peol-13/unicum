@@ -205,26 +205,12 @@ fr: Retour
 de: Zurück
 pt: Voltar
 
-it: Il recap della giornata
-en: Your day at a glance
-es: El resumen del día
-fr: Le récap de la journée
-de: Der Tag im Überblick
-pt: O resumo do dia
-
-it: nessuno
-en: none
-es: ninguna
-fr: aucun
-de: keine
-pt: nenhuma
-
-it: nessun dato
-en: no data
-es: sin datos
-fr: aucune donnée
-de: keine Daten
-pt: sem dados
+it: Il mese e le tue giornate
+en: Your month and your days
+es: Tu mes y tus días
+fr: Ton mois et tes journées
+de: Dein Monat und deine Tage
+pt: Seu mês e seus dias
 
 it: Trascina dalla maniglia per cambiare l'ordine
 en: Drag the handle to change the order
@@ -843,13 +829,6 @@ fr: Courses, musculation et poids du corps arrivent de la montre, avec carte, te
 de: Läufe, Gewichte und Eigengewicht kommen von der Uhr, mit Karte, Zwischenzeiten und Puls.
 pt: Corridas, pesos e peso corporal chegam do relógio, com mapa, parciais e batimentos.
 
-it: Nella scheda Programma metti il tuo piano (PDF, Notion o a mano): le sedute fatte si segnano da sole.
-en: In the Plan tab add your plan (PDF, Notion or by hand): completed sessions are marked by themselves.
-es: En la pestaña Plan pon tu plan (PDF, Notion o a mano): las sesiones hechas se marcan solas.
-fr: Dans l'onglet Programme, ajoute ton plan (PDF, Notion ou à la main) : les séances faites se cochent toutes seules.
-de: Im Tab Plan trägst du deinen Plan ein (PDF, Notion oder von Hand): Erledigte Einheiten werden automatisch abgehakt.
-pt: Na aba Plano coloque o seu plano (PDF, Notion ou à mão): as sessões feitas são marcadas sozinhas.
-
 it: Per i pesi gli esercizi vengono dal programma: se hai fatto altro, li correggi nella pagina della seduta.
 en: For weights, exercises come from your plan: if you did something different, edit them on the session's page.
 es: Para las pesas, los ejercicios vienen del plan: si hiciste otra cosa, los corriges en la página de la sesión.
@@ -857,26 +836,26 @@ fr: Pour la musculation, les exercices viennent du programme : si tu as fait aut
 de: Bei Gewichten kommen die Übungen aus dem Plan: Hast du etwas anderes gemacht, korrigierst du sie auf der Seite der Einheit.
 pt: Nos pesos, os exercícios vêm do plano: se fez outra coisa, corrija na página da sessão.
 
-it: Tutta la giornata nel dettaglio: calorie, pasti, attività, sonno e recupero.
-en: The whole day in detail: calories, meals, activity, sleep and recovery.
-es: Todo el día en detalle: calorías, comidas, actividad, sueño y recuperación.
-fr: Toute la journée en détail : calories, repas, activité, sommeil et récupération.
-de: Der ganze Tag im Detail: Kalorien, Mahlzeiten, Aktivität, Schlaf und Erholung.
-pt: O dia inteiro em detalhe: calorias, refeições, atividade, sono e recuperação.
+it: Il mese a colpo d'occhio: ogni giorno colorato per calorie, sonno o prontezza; il puntino è un allenamento.
+en: Your month at a glance: each day coloured by calories, sleep or readiness; the dot is a workout.
+es: El mes de un vistazo: cada día coloreado por calorías, sueño o preparación; el punto es un entreno.
+fr: Le mois en un coup d'œil : chaque jour coloré selon les calories, le sommeil ou la forme ; le point est une séance.
+de: Der Monat auf einen Blick: jeder Tag nach Kalorien, Schlaf oder Bereitschaft gefärbt; der Punkt ist ein Training.
+pt: O mês num relance: cada dia colorido por calorias, sono ou prontidão; o ponto é um treino.
 
-it: Tocca un alimento per cambiare quantità o orario; copia un pasto in un altro giorno o ripeti quello di ieri.
-en: Tap a food to change amount or time; copy a meal to another day or repeat yesterday's.
-es: Toca un alimento para cambiar cantidad u hora; copia una comida a otro día o repite la de ayer.
-fr: Touche un aliment pour changer la quantité ou l'heure ; copie un repas vers un autre jour ou répète celui d'hier.
-de: Tippe auf ein Lebensmittel, um Menge oder Uhrzeit zu ändern; kopiere eine Mahlzeit auf einen anderen Tag oder wiederhole die von gestern.
-pt: Toque num alimento para mudar quantidade ou horário; copie uma refeição para outro dia ou repita a de ontem.
+it: Tocca un giorno: sotto compare la sua giornata in ordine di orario, dalla notte alla cena.
+en: Tap a day: below it you see that day in time order, from the night to dinner.
+es: Toca un día: debajo aparece su jornada en orden de hora, de la noche a la cena.
+fr: Touche un jour : en dessous apparaît sa journée dans l'ordre des heures, de la nuit au dîner.
+de: Tippe auf einen Tag: darunter erscheint sein Ablauf nach Uhrzeit, von der Nacht bis zum Abendessen.
+pt: Toque num dia: abaixo aparece o dia em ordem de horário, da noite ao jantar.
 
-it: Segna la giornata come completa quando hai registrato tutto. Scorri o usa le frecce per gli altri giorni.
-en: Mark the day as complete when you've logged everything. Swipe or use the arrows for other days.
-es: Marca el día como completo cuando lo hayas registrado todo. Desliza o usa las flechas para otros días.
-fr: Coche la journée comme complète quand tu as tout enregistré. Fais glisser ou utilise les flèches pour les autres jours.
-de: Markiere den Tag als vollständig, wenn du alles eingetragen hast. Wische oder nutze die Pfeile für andere Tage.
-pt: Marque o dia como completo quando tiver registrado tudo. Deslize ou use as setas para outros dias.
+it: Tocca un pasto per aprirlo: cambi quantità o orario, lo copi in un altro giorno o lo prendi dal piano.
+en: Tap a meal to open it: change amount or time, copy it to another day or take it from the plan.
+es: Toca una comida para abrirla: cambia cantidad u hora, cópiala a otro día o tómala del plan.
+fr: Touche un repas pour l'ouvrir : change la quantité ou l'heure, copie-le vers un autre jour ou prends-le dans le plan.
+de: Tippe auf eine Mahlzeit, um sie zu öffnen: Menge oder Uhrzeit ändern, auf einen anderen Tag kopieren oder aus dem Plan übernehmen.
+pt: Toque numa refeição para abri-la: mude quantidade ou horário, copie para outro dia ou pegue do plano.
 
 it: La settimana da lunedì a domenica: deficit medio e peso stimato, attività, sonno e recupero.
 en: The week from Monday to Sunday: average deficit and estimated weight, activity, sleep and recovery.

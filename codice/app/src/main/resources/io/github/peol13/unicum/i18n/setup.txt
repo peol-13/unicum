@@ -571,13 +571,6 @@ fr: Depuis Notion
 de: Aus Notion
 pt: Do Notion
 
-it: Leggo il tuo database del programma (e il registro, se c'è)
-en: I'll read your plan database (and the log, if there is one)
-es: Leo tu base de datos del plan (y el registro, si lo hay)
-fr: Je lis ta base de données du programme (et le journal, s'il existe)
-de: Ich lese deine Plan-Datenbank (und das Tagebuch, falls vorhanden)
-pt: Leio seu banco de dados do plano (e o registro, se houver)
-
 it: Da un PDF
 en: From a PDF
 es: Desde un PDF
@@ -870,3 +863,17 @@ es: Ningún problema: la app funciona igual.
 fr: Pas de souci : l'app fonctionne de la même façon.
 de: Kein Problem: Die App funktioniert genauso.
 pt: Sem problema: o app funciona do mesmo jeito.
+
+it: il percorso di %d allenamento
+en: the route of %d workout
+es: el recorrido de %d entreno
+fr: le parcours de %d séance
+de: die Strecke von %d Training
+pt: o percurso de %d treino
+
+it: i percorsi di %d allenamenti
+en: the routes of %d workouts
+es: los recorridos de %d entrenos
+fr: les parcours de %d séances
+de: die Strecken von %d Trainings
+pt: os percursos de %d treinos

@@ -12,7 +12,9 @@ data class Activity(
     val distanceMeters: Int? = null,
     val avgHeartRate: Int? = null,
     /** Orario di inizio, in minuti dalla mezzanotte; null per le voci vecchie. */
-    val startMinute: Int? = null
+    val startMinute: Int? = null,
+    /** Id della sessione nella fonte (Health Connect); null per quelli scritti a mano. */
+    val externalId: String? = null
 ) {
     val isManual: Boolean get() = source == "manual"
 }

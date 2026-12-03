@@ -75,6 +75,7 @@ data class BackupDrink(
 data class BackupNotion(
     val token: String,
     val database: String,
+    /** Registro corse dei backup fatti prima della 1.4.0: si legge ancora dai file vecchi ma si ignora. */
     val logDatabase: String? = null
 )
 
@@ -105,12 +106,12 @@ data class BackupSettings(
     val savedMeals: List<SavedMeal> = emptyList(),
     /** HRV confrontabile dal (yyyy-MM-dd) scelto a mano; null = automatico. */
     val hrvFrom: String? = null,
-    /** Giorni segnati come "giornata completa" (yyyy-MM-dd); si uniscono a quelli presenti. */
-    val completeDays: List<String> = emptyList(),
     /** Unità di misura (nome di [UnitSystem]); null = file vecchio, resta quella del telefono. */
     val unitSystem: String? = null,
     /** Minimo dell'acqua scelto a mano (ml); null = 2 litri. */
-    val waterMinMl: Int? = null
+    val waterMinMl: Int? = null,
+    /** Quantità delle bevande fisse cambiate (vedi [DrinkKinds.encodeSizes]). */
+    val drinkSizes: String? = null
 )
 
 /**
@@ -123,6 +124,13 @@ data class BackupSession(val id: String, val type: String, val source: String, v
 /** Sensazioni, correzioni a mano e ripetute di un allenamento ([id] = sessione di Health Connect). */
 @Serializable
 data class BackupRunFeedback(val id: String, val feedback: WorkoutFeedback)
+
+/**
+ * Percorso GPS di un allenamento ([id] = sessione di Health Connect), compresso con [RouteCodec]. Health Connect
+ * può non ridarlo più (consenso per sessione, app reinstallata, telefono nuovo): la copia che conta è questa.
+ */
+@Serializable
+data class BackupRoute(val id: String, val points: String)
 
 /** Orari dei promemoria dei pasti (tipo → minuto del giorno, -1 = spento) e avvisi sul recupero. */
 @Serializable
@@ -142,15 +150,18 @@ data class BackupPending(
     val sessions: List<BackupSession> = emptyList(),
     val runFeedback: List<BackupRunFeedback> = emptyList(),
     /** id della sessione → id della scarpa ("" = nessuna scarpa scelta a mano). */
-    val shoeRuns: Map<String, String> = emptyMap()
+    val shoeRuns: Map<String, String> = emptyMap(),
+    /** Percorsi GPS: nel file di backup; in attesa stanno in un file a parte (vedi `UnicumRepository`). */
+    val routes: List<BackupRoute> = emptyList()
 ) {
-    val isEmpty: Boolean get() = runFeedback.isEmpty() && shoeRuns.isEmpty()
+    val isEmpty: Boolean get() = runFeedback.isEmpty() && shoeRuns.isEmpty() && routes.isEmpty()
 
     /** Aggiunge [other]: a parità di sessione vince [other] (il backup importato per ultimo). */
     operator fun plus(other: BackupPending) = BackupPending(
         sessions = (other.sessions + sessions).distinctBy { it.id },
         runFeedback = (other.runFeedback + runFeedback).distinctBy { it.id },
-        shoeRuns = shoeRuns + other.shoeRuns
+        shoeRuns = shoeRuns + other.shoeRuns,
+        routes = (other.routes + routes).distinctBy { it.id }
     )
 }
 
@@ -176,10 +187,16 @@ data class BackupFile(
     /** Collegamento a Notion: nell'esportazione a mano se scelto, nel backup automatico se acceso (di base sì). */
     val notion: BackupNotion? = null,
     /** Acqua e caffeina bevute fuori dai pasti. */
-    val drinks: List<BackupDrink> = emptyList()
+    val drinks: List<BackupDrink> = emptyList(),
+    /** Modifiche al programma fatte nell'app (dalla 1.4.0). */
+    val planEdits: PlanEditsData? = null,
+    /** Piano dei pasti della settimana (dalla 1.4.0). */
+    val mealPlan: MealPlanData? = null,
+    /** Percorsi GPS degli allenamenti (dalla 1.4.0). */
+    val routes: List<BackupRoute> = emptyList()
 ) {
-    /** Quello che va assegnato alle sessioni di Health Connect (sensazioni e scarpe). */
-    val pending: BackupPending get() = BackupPending(sessions, runFeedback, shoes?.runs.orEmpty())
+    /** Quello che va assegnato alle sessioni di Health Connect (sensazioni, scarpe e percorsi). */
+    val pending: BackupPending get() = BackupPending(sessions, runFeedback, shoes?.runs.orEmpty(), routes)
 }
 
 object BackupCodec {
@@ -208,7 +225,6 @@ object BackupCodec {
         meals = file.meals.filter { isDay(it.date) },
         activities = file.activities.filter { isDay(it.date) },
         drinks = file.drinks.filter { isDay(it.date) },
-        settings = file.settings?.let { s -> s.copy(completeDays = s.completeDays.filter(::isDay)) },
         runGoals = file.runGoals?.let { g -> RunGoals(g.short?.takeIf(::validGoal), g.long?.takeIf(::validGoal)) }
     )
 
@@ -241,7 +257,11 @@ object BackupCodec {
         runGoals: RunGoals? = null,
         localPlan: LocalPlanData? = null,
         notion: BackupNotion? = null,
-        drinks: List<DrinkEntity> = emptyList()
+        drinks: List<DrinkEntity> = emptyList(),
+        planEdits: PlanEditsData? = null,
+        mealPlan: MealPlanData? = null,
+        /** Percorsi GPS salvati: id della sessione → punti. */
+        routes: Map<String, List<RoutePoint>> = emptyMap()
     ) = BackupFile(
         exportedAt = nowMillis,
         meals = meals.map {
@@ -264,14 +284,18 @@ object BackupCodec {
         shoes = shoes?.takeIf { it.shoes.isNotEmpty() },
         runFeedback = feedback.filterValues { it != WorkoutFeedback() }.map { (id, f) -> BackupRunFeedback(id, f) }.sortedBy { it.id },
         sessions = run {
-            val used = feedback.keys + shoes?.takeIf { it.shoes.isNotEmpty() }?.runs?.keys.orEmpty()
+            val used = feedback.keys + shoes?.takeIf { it.shoes.isNotEmpty() }?.runs?.keys.orEmpty() +
+                routes.filterValues { it.size >= 2 }.keys
             sessions.filter { it.id in used }.sortedBy { it.startMillis }
         },
         reminders = reminders,
         runGoals = runGoals,
         localPlan = localPlan?.takeIf { it.runs.isNotEmpty() },
         notion = notion?.takeIf { it.token.isNotBlank() && it.database.isNotBlank() },
-        drinks = drinks.map { BackupDrink(it.date, it.takenAt, it.kind, it.ml, it.caffeineMg) }
+        drinks = drinks.map { BackupDrink(it.date, it.takenAt, it.kind, it.ml, it.caffeineMg) },
+        planEdits = planEdits?.takeIf { it.edits.isNotEmpty() },
+        mealPlan = mealPlan?.takeIf { it.days.isNotEmpty() },
+        routes = routes.filterValues { it.size >= 2 }.map { (id, points) -> BackupRoute(id, RouteCodec.encode(points)) }.sortedBy { it.id }
     )
 
     // ---- sensazioni e scarpe sulle sessioni di questo telefono ----
@@ -290,7 +314,13 @@ object BackupCodec {
                 ?.id
 
     /** Sensazioni e scarpe portate sugli id di questo telefono; [left] = quelle di sessioni non ancora arrivate. */
-    data class Resolved(val feedback: Map<String, WorkoutFeedback>, val shoeRuns: Map<String, String>, val left: BackupPending)
+    data class Resolved(
+        val feedback: Map<String, WorkoutFeedback>,
+        val shoeRuns: Map<String, String>,
+        val left: BackupPending,
+        /** Percorsi per id della sessione di questo telefono (il [BackupRoute.id] resta quello del file). */
+        val routes: Map<String, BackupRoute> = emptyMap()
+    )
 
     fun resolve(p: BackupPending, local: List<BackupSession>): Resolved {
         val byId = p.sessions.associateBy { it.id }
@@ -304,8 +334,14 @@ object BackupCodec {
         val shoes = mutableMapOf<String, String>()
         val leftShoes = mutableMapOf<String, String>()
         p.shoeRuns.forEach { (id, shoe) -> target(id)?.let { shoes[it] = shoe } ?: leftShoes.put(id, shoe) }
-        val leftIds = leftFeedback.map { it.id }.toSet() + leftShoes.keys
-        return Resolved(feedback, shoes, BackupPending(p.sessions.filter { it.id in leftIds }, leftFeedback, leftShoes))
+        val routes = mutableMapOf<String, BackupRoute>()
+        val leftRoutes = mutableListOf<BackupRoute>()
+        p.routes.forEach { e ->
+            val id = target(e.id)
+            if (id == null) leftRoutes.add(e) else if (id !in routes) routes[id] = e
+        }
+        val leftIds = leftFeedback.map { it.id }.toSet() + leftShoes.keys + leftRoutes.map { it.id }
+        return Resolved(feedback, shoes, BackupPending(p.sessions.filter { it.id in leftIds }, leftFeedback, leftShoes, leftRoutes), routes)
     }
 
     /**
@@ -324,6 +360,12 @@ object BackupCodec {
             intervals = local.intervals ?: incoming.intervals,
             exercises = local.exercises ?: incoming.exercises
         )
+    }
+
+    /** Quanti allenamenti riavrebbero il percorso: [withRoute] = sessioni di questo telefono che ce l'hanno già. */
+    fun routeChanges(p: BackupPending, local: List<BackupSession>, withRoute: Set<String>): Int {
+        val r = resolve(p, local)
+        return r.routes.keys.count { it !in withRoute } + r.left.routes.size
     }
 
     /** Quante corse riceverebbero sensazioni nuove (anche quelle che arriveranno con la sincronizzazione). */
@@ -360,11 +402,13 @@ object BackupCodec {
         val hasPlan: Boolean = false,
         /** Il file porta il collegamento a Notion e l'app non è ancora collegata. */
         val hasNotion: Boolean = false,
-        val newDrinks: List<BackupDrink> = emptyList()
+        val newDrinks: List<BackupDrink> = emptyList(),
+        /** Allenamenti a cui il backup ridà il percorso GPS (anche quelli che arriveranno con la sincronizzazione). */
+        val newRoutes: Int = 0
     ) {
         val days: Int get() = (newMeals.map { it.date } + newActivities.map { it.date } + newDrinks.map { it.date }).distinct().size
         val isEmpty: Boolean get() = newMeals.isEmpty() && newActivities.isEmpty() && newFoods.isEmpty() && !hasSettings &&
-            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty()
+            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty() && newRoutes == 0
     }
 
     fun plan(
@@ -375,7 +419,8 @@ object BackupCodec {
         newRunFeedback: Int = file.runFeedback.size,
         /** L'app è già collegata a Notion: il collegamento del file non la tocca. */
         notionConnected: Boolean = false,
-        existingDrinks: List<DrinkEntity> = emptyList()
+        existingDrinks: List<DrinkEntity> = emptyList(),
+        newRoutes: Int = file.routes.size
     ): Plan {
         // Si contano le copie: due voci uguali nel file (lo stesso pane inserito due volte) entrano
         // entrambe, ma solo quante ne mancano nel database, così importare due volte non aggiunge nulla.
@@ -404,9 +449,10 @@ object BackupCodec {
             newRunFeedback = newRunFeedback,
             hasReminders = file.reminders != null,
             hasGoals = file.runGoals != null,
-            hasPlan = file.localPlan != null,
+            hasPlan = file.localPlan != null || file.planEdits != null || file.mealPlan != null,
             hasNotion = file.notion != null && !notionConnected,
-            newDrinks = drinks
+            newDrinks = drinks,
+            newRoutes = newRoutes
         )
     }
 

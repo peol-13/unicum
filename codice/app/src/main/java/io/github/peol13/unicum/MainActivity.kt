@@ -58,6 +58,8 @@ class MainActivity : ComponentActivity() {
         UserSettings.init(applicationContext)
         NotionPlan.init(applicationContext)
         io.github.peol13.unicum.data.LocalPlan.init(applicationContext)
+        io.github.peol13.unicum.data.PlanEdits.init(applicationContext)
+        io.github.peol13.unicum.data.MealPlan.init(applicationContext)
         Shoes.init(applicationContext)
         io.github.peol13.unicum.data.RunGoalStore.init(applicationContext)
         MealReminders.scheduleAll(applicationContext)
@@ -211,10 +213,19 @@ private fun AppContent() {
     var shoeReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Shoes) }
     // Dove tornava la corsa da cui si è aperta una scarpa: si ripristina tornando a quella corsa
     var shoeWorkoutReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Allenamenti) }
+    // Da quale schermata principale si è aperto il Profilo (pallino in alto a destra), per tornarci
+    var profileReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Home) }
+
+    // Stato di ogni pagina (posizione dello scorrimento, scheda, giorno scelti), per chiave della rotta. Le voci della
+    // barra lo tengono sempre; le altre pagine lo tengono finché c'è una pagina che ci torna con Indietro (elenco
+    // degli allenamenti → corsa → Indietro: si ritrova la riga toccata) e ripartono da capo quando si riaprono.
+    val saved = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 
     fun navigate(route: Route) {
         val from = screen
+        if (route !is Route.Tab && route.key != from.key) saved.removeState(route.key)
         if (route is Route.WeekStory && from !is Route.WeekStory) storyReturn = from
+        if (route == Route.Profilo && from != Route.Profilo) profileReturn = if (from is Route.Tab) from else Route.Home
         if (route is Route.Workout && from !is Route.Workout)
             workoutReturn = if (from == Route.WorkoutList || from is Route.Shoe) from else Route.Allenamenti
         if (route == Route.Shoes && from != Route.Shoes && from !is Route.Shoe) {
@@ -261,17 +272,31 @@ private fun AppContent() {
     // Una richiesta alla volta: dopo il primo avvio e mentre c'è la finestra delle novità aspetta
     if (!UnicumAppState.onboardedThisSession && !io.github.peol13.unicum.ui.screens.whatsNewPending()) UsageStatsConsentDialog()
 
-    // Il tasto Indietro riporta alla Home da qualsiasi schermata; dalla Home chiude l'app
-    BackHandler(enabled = screen != Route.Home) {
-        screen = Route.Home
+    // Il tasto Indietro riporta alla Home da qualsiasi schermata; dalla Home manda l'app in secondo piano.
+    // Senza questo, con le versioni recenti di Android Indietro chiudeva l'Activity: rientrando ripartiva il
+    // logo d'avvio e si perdeva lo stato (segnalato dall'utente il 3/12/2026)
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    BackHandler {
+        if (screen == Route.Home) activity?.moveTaskToBack(true)
+        else screen = if (screen == Route.Profilo) profileReturn else Route.Home
     }
 
+    // Lasciando una pagina che non è una voce della barra se ne butta lo stato, a meno che una pagina aperta da lì
+    // ci debba tornare (le rotte di ritorno qui sopra)
+    var shownKey by androidx.compose.runtime.remember { mutableStateOf(screen.key) }
+    LaunchedEffect(screen) {
+        val returns = listOf(storyReturn, workoutReturn, shoesReturn, shoeReturn, shoeWorkoutReturn, profileReturn).map { it.key }
+        if (shownKey != screen.key && Route.decode(shownKey) !is Route.Tab && shownKey !in returns) saved.removeState(shownKey)
+        shownKey = screen.key
+    }
+    saved.SaveableStateProvider(screen.key) {
     when (val current = screen) {
         Route.Home -> DashboardScreen(onNavigate = ::navigate)
         Route.Diario -> DiarioScreen(onNavigate = ::navigate)
         Route.Statistiche -> StatisticheScreen(onNavigate = ::navigate)
         Route.Allenamenti -> AllenamentiScreen(onNavigate = ::navigate)
-        Route.Profilo -> ProfiloScreen(onNavigate = ::navigate)
+        Route.Pasti -> io.github.peol13.unicum.ui.screens.PastiScreen(onNavigate = ::navigate)
+        Route.Profilo -> ProfiloScreen(onNavigate = ::navigate, onBack = { screen = profileReturn })
         Route.Consigli -> ConsigliScreen(onNavigate = ::navigate, onBack = { screen = Route.Home })
         is Route.Workout -> WorkoutScreen(
             externalId = current.id,
@@ -299,6 +324,7 @@ private fun AppContent() {
             onNavigate = ::navigate,
             onBack = { screen = Route.Home }
         )
+    }
     }
 }
 

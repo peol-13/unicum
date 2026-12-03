@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -75,6 +76,10 @@ import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -159,6 +164,58 @@ fun rememberHaptics(): Haptics {
 // Struttura schermata
 // ------------------------------------------------------------------
 
+/** Quanto si aspetta che i dati di una pagina tornata arrivino prima di rinunciare a ritrovare la posizione. */
+private const val KEEP_SCROLL_WAIT_MS = 2_500L
+
+/**
+ * Come `rememberScrollState`, ma tornando su una pagina ritrova la posizione anche se i dati arrivano un attimo
+ * dopo: le pagine che li caricano in background si disegnano prima corte e lo scorrimento normale veniva tagliato
+ * all'altezza della pagina vuota (si tornava in cima). La posizione voluta si ricorda a parte e si riprende appena
+ * la pagina è abbastanza lunga; se nel frattempo si scorre a mano, vince il dito.
+ */
+@Composable
+fun rememberKeptScrollState(): ScrollState {
+    val state = rememberScrollState()
+    var wanted by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(state) {
+        val target = wanted
+        if (target > 0) {
+            kotlinx.coroutines.withTimeoutOrNull(KEEP_SCROLL_WAIT_MS) {
+                snapshotFlow { state.isScrollInProgress || (state.maxValue != Int.MAX_VALUE && state.maxValue >= target) }.first { it }
+            }
+            if (!state.isScrollInProgress && state.value != target && state.maxValue != Int.MAX_VALUE) {
+                state.scrollTo(target.coerceAtMost(state.maxValue))
+            }
+        }
+        snapshotFlow { state.value }.collect { wanted = it }
+    }
+    return state
+}
+
+/** Lo stesso di [rememberKeptScrollState] per gli elenchi lazy: si riprende la riga in cima e lo spostamento. */
+@Composable
+fun rememberKeptLazyListState(): androidx.compose.foundation.lazy.LazyListState {
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    var wantedIndex by rememberSaveable { mutableIntStateOf(0) }
+    var wantedOffset by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(state) {
+        val index = wantedIndex
+        val offset = wantedOffset
+        if (index > 0 || offset > 0) {
+            kotlinx.coroutines.withTimeoutOrNull(KEEP_SCROLL_WAIT_MS) {
+                snapshotFlow { state.isScrollInProgress || state.layoutInfo.totalItemsCount > index }.first { it }
+            }
+            if (!state.isScrollInProgress && state.layoutInfo.totalItemsCount > 0 &&
+                (state.firstVisibleItemIndex != index || state.firstVisibleItemScrollOffset != offset)
+            ) state.scrollToItem(index.coerceAtMost(state.layoutInfo.totalItemsCount - 1), offset)
+        }
+        snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }.collect { (i, o) ->
+            wantedIndex = i; wantedOffset = o
+        }
+    }
+    return state
+}
+
 /** Scaffold comune: barra di navigazione, FAB opzionale, contenuto scrollabile. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -172,7 +229,7 @@ fun UnicumScreen(
     /** Se presente, uno swipe orizzontale cambia giorno: -1 = precedente, +1 = successivo; false se non si può. */
     onSwipeDay: ((Int) -> Boolean)? = null,
     /** Posizione dello scorrimento: chi mostra più pagine nella stessa schermata ne passa una per pagina. */
-    scrollState: ScrollState = rememberScrollState(),
+    scrollState: ScrollState = rememberKeptScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val haptics = rememberHaptics()
@@ -182,6 +239,9 @@ fun UnicumScreen(
         floatingActionButton = floatingActionButton,
         snackbarHost = { UndoSnackbar() }
     ) { innerPadding ->
+        // La barra in basso galleggia: il contenuto le scorre sotto e finisce più su della barra e del +
+        val topPad = Modifier.padding(top = innerPadding.calculateTopPadding())
+        val bottomPad = innerPadding.calculateBottomPadding() + 96.dp
         val body: @Composable () -> Unit = {
             Column(
                 modifier = Modifier
@@ -189,7 +249,7 @@ fun UnicumScreen(
                     .background(UnicumBackground)
                     .then(if (onSwipeDay != null) Modifier.daySwipe(onSwipeDay) else Modifier)
                     .verticalScroll(scrollState)
-                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = bottomPad)
             ) {
                 // Le card possono aprire altre schermate (es. il Profilo dagli stati vuoti)
                 CompositionLocalProvider(LocalNavigate provides onNavigate) { content() }
@@ -217,7 +277,7 @@ fun UnicumScreen(
                 isRefreshing = isRefreshing,
                 onRefresh = { haptics.confirm(); onRefresh() },
                 state = pullState,
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().then(topPad),
                 // Rotella nei colori dell'app (di default sarebbe lilla)
                 indicator = {
                     PullToRefreshDefaults.Indicator(
@@ -231,7 +291,7 @@ fun UnicumScreen(
                 content = { body(); scrim() }
             )
         } else {
-            Box(Modifier.fillMaxSize().padding(innerPadding)) { body(); scrim() }
+            Box(Modifier.fillMaxSize().then(topPad)) { body(); scrim() }
         }
     }
 }
@@ -248,8 +308,11 @@ fun UndoSnackbar() {
     LaunchedEffect(action) {
         if (action == null) return@LaunchedEffect
         host.currentSnackbarData?.dismiss()
-        // Resta UNDO_MS: allo scadere showSnackbar viene annullata e l'avviso sparisce
-        val result = kotlinx.coroutines.withTimeoutOrNull(UNDO_MS) {
+        // Resta UNDO_MS dalla nascita dell'azione, anche se nel frattempo si è cambiata schermata: allo scadere
+        // showSnackbar viene annullata e l'avviso sparisce
+        val left = undoMsLeft(action)
+        if (left <= 0) { io.github.peol13.unicum.UnicumAppState.clearUndo(action); return@LaunchedEffect }
+        val result = kotlinx.coroutines.withTimeoutOrNull(left) {
             host.showSnackbar(
                 message = action.message,
                 actionLabel = tr("Ripristina"),
@@ -262,18 +325,24 @@ fun UndoSnackbar() {
         }
         io.github.peol13.unicum.UnicumAppState.clearUndo(action)
     }
-    androidx.compose.material3.SnackbarHost(host) { data -> UndoCountdownSnackbar(data) }
+    androidx.compose.material3.SnackbarHost(host) { data -> UndoCountdownSnackbar(data, action) }
 }
 
 /** Quanto resta l'avviso "Ripristina" (millisecondi). */
 private const val UNDO_MS = 5_000L
 
+/** Millisecondi che restano all'avviso di [action] (UNDO_MS da quando è nata). */
+private fun undoMsLeft(action: io.github.peol13.unicum.UnicumAppState.UndoAction): Long =
+    (UNDO_MS - (System.currentTimeMillis() - action.createdAt)).coerceIn(0L, UNDO_MS)
+
 /** L'avviso con a sinistra un anello che si svuota in [UNDO_MS] e i secondi che restano al centro. */
 @Composable
-private fun UndoCountdownSnackbar(data: androidx.compose.material3.SnackbarData) {
-    val progress = remember(data) { Animatable(1f) }
+private fun UndoCountdownSnackbar(data: androidx.compose.material3.SnackbarData, action: io.github.peol13.unicum.UnicumAppState.UndoAction?) {
+    // L'anello parte da quanto resta davvero (dopo un cambio di schermata non è pieno)
+    val startLeft = remember(data) { action?.let(::undoMsLeft) ?: UNDO_MS }
+    val progress = remember(data) { Animatable(startLeft.toFloat() / UNDO_MS) }
     LaunchedEffect(data) {
-        progress.animateTo(0f, tween(UNDO_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing))
+        progress.animateTo(0f, tween(startLeft.toInt(), easing = androidx.compose.animation.core.LinearEasing))
     }
     val track = UnicumBackground.copy(alpha = .22f)
     val ring = UnicumAccent
@@ -323,6 +392,7 @@ private fun UndoCountdownSnackbar(data: androidx.compose.material3.SnackbarData)
 fun UnicumLazyScreen(
     selectedItem: Route,
     onNavigate: (Route) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = rememberKeptLazyListState(),
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
     Scaffold(
@@ -332,8 +402,11 @@ fun UnicumLazyScreen(
     ) { innerPadding ->
         CompositionLocalProvider(LocalNavigate provides onNavigate) {
             androidx.compose.foundation.lazy.LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).background(UnicumBackground),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
+                modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()).background(UnicumBackground),
+                state = listState,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 20.dp, end = 20.dp, top = 16.dp, bottom = innerPadding.calculateBottomPadding() + 96.dp
+                ),
                 content = content
             )
         }
@@ -465,6 +538,25 @@ fun RoundIconButton(icon: ImageVector, description: String, onClick: () -> Unit)
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, description, tint = UnicumDark, modifier = Modifier.size(22.dp))
+    }
+}
+
+/**
+ * Il pallino del Profilo in alto a destra delle schermate principali: dalla 1.4.0 il Profilo non è più nella barra in
+ * basso (al suo posto c'è Pasti, variante A scelta dall'utente l'1/12/2026). Apre il Profilo con [LocalNavigate].
+ */
+@Composable
+fun ProfileAvatar() {
+    val navigate = LocalNavigate.current
+    Box(
+        Modifier
+            .size(46.dp)
+            .clip(CircleShape)
+            .background(UnicumPrimary)
+            .clickable { navigate(io.github.peol13.unicum.ui.Route.Profilo) },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Rounded.Person, tr("Profilo e impostazioni"), tint = UnicumOnPrimary, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -653,7 +745,9 @@ fun UnicumChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    /** Margine ai lati del testo, quando più chip devono stare sulla stessa riga. */
+    sidePadding: Dp = if (compact) 12.dp else 14.dp
 ) {
     Box(
         modifier = modifier
@@ -661,7 +755,7 @@ fun UnicumChip(
             .background(if (selected) UnicumPrimary else UnicumSurface)
             .border(1.dp, if (selected) UnicumPrimary else UnicumAccent.copy(alpha = .6f), RoundedCornerShape(50))
             .clickable { onClick() }
-            .padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 6.dp else 8.dp),
+            .padding(horizontal = sidePadding, vertical = if (compact) 6.dp else 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

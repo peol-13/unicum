@@ -104,7 +104,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.School
 
 @Composable
-fun ProfiloScreen(onNavigate: (Route) -> Unit) {
+fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate(Route.Home) }) {
     // null = menu principale, altrimenti la sotto-pagina aperta
     var page by rememberSaveable { mutableStateOf<String?>(null) }
     var whatsNew by remember { mutableStateOf(false) }
@@ -118,7 +118,7 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit) {
     }
     // Ogni sotto-pagina parte dall'alto (prima ereditava lo scorrimento del menu: "Aspetto" si apriva già sul Tema);
     // il menu ricorda dov'era, così tornando indietro si ritrova la voce toccata
-    val menuScroll = rememberScrollState()
+    val menuScroll = io.github.peol13.unicum.ui.components.rememberKeptScrollState()
     val pageScroll = remember(page) { ScrollState(0) }
 
     UnicumScreen(selectedItem = Route.Profilo, onNavigate = onNavigate, scrollState = if (page == null) menuScroll else pageScroll) {
@@ -169,7 +169,7 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit) {
                 UsageStatsPage()
             }
             else -> {
-                ScreenTitle(tr("Profilo"), tr("Fonti dati, obiettivi e preferenze"))
+                PageHeader(tr("Profilo"), tr("Fonti dati, obiettivi e preferenze"), onBack = onBack)
                 Spacer(Modifier.height(16.dp))
                 // Fonti dati: Health Connect in evidenza (stato e "Sincronizza ora"), poi il programma
                 HealthConnectCard()

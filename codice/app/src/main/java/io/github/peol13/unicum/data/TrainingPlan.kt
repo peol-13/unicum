@@ -95,10 +95,14 @@ object TrainingPlan {
             else -> Source.NONE
         }
 
-    val runs: List<PlannedRun> get() = if (NotionPlan.connected) NotionPlan.runs else LocalPlan.runs
+    /** Il programma com'è nella fonte (Notion o app), senza le modifiche fatte nell'app. */
+    val baseRuns: List<PlannedRun> get() = if (NotionPlan.connected) NotionPlan.runs else LocalPlan.runs
 
-    /** Righe del Registro corse di Notion; senza Notion le sensazioni si scrivono nell'app. */
-    val log: List<LoggedRun> get() = if (NotionPlan.connected) NotionPlan.log else emptyList()
+    /** Il programma da usare ovunque: quello della fonte con le modifiche fatte nell'app ([PlanEdits]). */
+    val runs: List<PlannedRun> get() = PlanEdits.apply(baseRuns)
+
+    /** La seduta [id] com'è nella fonte (per "Notion: 10 km" e "Torna alla versione di Notion"). */
+    fun original(id: String): PlannedRun? = baseRuns.firstOrNull { it.id == id }
 
     /**
      * I tipi di seduta da proporre: quelli di Notion se collegato; altrimenti quelli predefiniti più quelli usati

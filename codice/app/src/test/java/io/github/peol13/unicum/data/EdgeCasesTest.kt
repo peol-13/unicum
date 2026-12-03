@@ -63,14 +63,12 @@ class EdgeCasesTest {
             meals = listOf(good, good.copy(date = "2026-13-40"), good.copy(date = "29/11/2026"), good.copy(date = "2026-1-5")),
             activities = listOf(BackupActivity("ieri", "Corsa", 30, 300), BackupActivity("2026-11-28", "Corsa", 30, 300)),
             drinks = listOf(BackupDrink("", 0L, "Espresso", 30, 65f), BackupDrink("2026-11-29", 0L, "Espresso", 30, 65f)),
-            settings = BackupSettings(completeDays = listOf("2026-11-28", "domani")),
             runGoals = RunGoals(short = RunGoal(10.0, 330, "mai"), long = RunGoal(21.1, 360, "2027-04-01"))
         )
         val back = BackupCodec.decode(BackupCodec.encode(file))!!
         assertEquals(listOf("2026-11-29"), back.meals.map { it.date })
         assertEquals(listOf("2026-11-28"), back.activities.map { it.date })
         assertEquals(listOf("2026-11-29"), back.drinks.map { it.date })
-        assertEquals(listOf("2026-11-28"), back.settings!!.completeDays)
         assertNull(back.runGoals!!.short)
         assertNotNull(back.runGoals!!.long)
     }

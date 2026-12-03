@@ -7,6 +7,8 @@ import io.github.peol13.unicum.data.BackupSettings
 import io.github.peol13.unicum.data.BackupFile
 import io.github.peol13.unicum.data.BackupNotion
 import io.github.peol13.unicum.data.RunGoal
+import io.github.peol13.unicum.data.RouteCodec
+import io.github.peol13.unicum.data.RoutePoint
 import io.github.peol13.unicum.data.RunGoals
 import org.junit.Assert.assertFalse
 import io.github.peol13.unicum.data.Food
@@ -220,7 +222,7 @@ class BackupTest {
     fun keepsNotionUnitsAndWeeklySummary() {
         // Backup automatico (1.1.0): collegamento a Notion, unità di misura e notifica del lunedì restano nel file
         val file = BackupFile(
-            settings = BackupSettings(unitSystem = "IMPERIAL", completeDays = listOf("2026-11-20")),
+            settings = BackupSettings(unitSystem = "IMPERIAL"),
             reminders = BackupReminders(weeklySummary = false),
             notion = BackupNotion("ntn_token", "db-programma", "db-registro")
         )
@@ -228,11 +230,58 @@ class BackupTest {
         assertEquals("ntn_token", back.notion?.token)
         assertEquals("db-registro", back.notion?.logDatabase)
         assertEquals("IMPERIAL", back.settings?.unitSystem)
-        assertEquals(listOf("2026-11-20"), back.settings?.completeDays)
         assertFalse(back.reminders!!.weeklySummary)
         // File delle versioni precedenti: i campi nuovi prendono il valore di base
         val old = BackupCodec.decode("""{"app":"unicum","version":1,"settings":{"age":30},"reminders":{"recoveryAlerts":false}}""")!!
         assertEquals(null, old.settings?.unitSystem)
         assertTrue(old.reminders!!.weeklySummary)
+    }
+
+    private fun route(n: Int, withAlt: Boolean = true) = (0 until n).map { i ->
+        RoutePoint(i * 2, 45.4642035 + i * 0.0000317, 9.1899815 - i * 0.0000412, if (!withAlt || i == 3) null else 120.4f + i * 0.3f)
+    }
+
+    @Test fun routeCodecKeepsPointsWithinCentimeters() {
+        val points = route(500)
+        val text = RouteCodec.encode(points)
+        val back = RouteCodec.decode(text)
+        assertEquals(points.size, back.size)
+        points.zip(back).forEach { (a, b) ->
+            assertEquals(a.t, b.t)
+            assertEquals(a.lat, b.lat, 1e-6)
+            assertEquals(a.lon, b.lon, 1e-6)
+            if (a.alt == null) assertNull(b.alt) else assertEquals(a.alt!!, b.alt!!, 0.06f)
+        }
+        // Molto più piccolo del JSON dei punti
+        assertTrue(text.length < points.size * 10)
+        assertTrue(RouteCodec.decode("").isEmpty())
+        // Un testo rovinato non fa chiudere l'app
+        assertTrue(RouteCodec.decode(text.dropLast(1) + "").isEmpty())
+        assertEquals(route(5, withAlt = false).map { it.alt }, RouteCodec.decode(RouteCodec.encode(route(5, withAlt = false))).map { it.alt })
+    }
+
+    @Test fun routesTravelInTheFileAndFindTheirRun() {
+        val file = BackupCodec.build(
+            emptyList(), emptyList(), emptyList(), null, 0L,
+            sessions = listOf(session("hs-old", 1_000_000, source = "nl.appyhapps.healthsync"), session("old-b", 9_000_000), session("senza", 5_000_000)),
+            routes = mapOf("hs-old" to route(50), "old-b" to route(20), "senza" to route(1))
+        )
+        val back = BackupCodec.decode(BackupCodec.encode(file))!!
+        // Un punto solo non è un percorso
+        assertEquals(listOf("hs-old", "old-b"), back.routes.map { it.id })
+        assertEquals(listOf("hs-old", "old-b"), back.sessions.map { it.id })
+        val local = listOf(session("hs-new", 1_020_000, source = "nl.appyhapps.healthsync"), session("samsung-new", 1_005_000))
+        // Sul telefono nuovo va alla copia della stessa app; l'altra corsa aspetta la sincronizzazione
+        val r = BackupCodec.resolve(back.pending, local)
+        assertEquals(setOf("hs-new"), r.routes.keys)
+        assertEquals(50, RouteCodec.decode(r.routes.getValue("hs-new").points).size)
+        assertEquals(listOf("old-b"), r.left.routes.map { it.id })
+        assertFalse(r.left.isEmpty)
+        // Conta solo dove manca: qui "hs-new" ha già la mappa, la seconda arriverà
+        assertEquals(1, BackupCodec.routeChanges(back.pending, local, setOf("hs-new")))
+        val plan = BackupCodec.plan(back, emptyList(), emptyList(), emptySet(), newRunFeedback = 0, newRoutes = 2)
+        assertFalse(plan.isEmpty)
+        // Un file senza percorsi (di una versione vecchia) si legge ancora
+        assertTrue(BackupCodec.decode("""{"app":"unicum","version":1}""")!!.routes.isEmpty())
     }
 }

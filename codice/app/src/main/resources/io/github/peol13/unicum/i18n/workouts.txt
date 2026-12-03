@@ -116,26 +116,12 @@ fr: Lecture en cours…
 de: Wird gelesen…
 pt: Lendo…
 
-it: %d sedute del programma e %d corse del registro, lette %s.
-en: %d plan sessions and %d log runs, read %s.
-es: %d sesiones del plan y %d carreras del registro, leídas %s.
-fr: %d séances du programme et %d courses du journal, lues %s.
-de: %d Plan-Einheiten und %d Tagebuch-Läufe, gelesen %s.
-pt: %d sessões do plano e %d corridas do registro, lidas %s.
-
 it: Non ancora letto.
 en: Not read yet.
 es: Aún no leído.
 fr: Pas encore lu.
 de: Noch nicht gelesen.
 pt: Ainda não lido.
-
-it: Dal Registro corse arrivano tipo, RPE e nota delle corse fatte (vincono su quelli scritti nell'app); dal Programma le prossime sedute e, per intervalli e progressivi, i pezzi della corsa. Si aggiorna all'apertura dell'app, quando tiri giù la pagina e con "Sincronizza ora" nel Profilo, insieme a Health Connect. L'app legge soltanto: per cambiare qualcosa modificalo in Notion.
-en: The run log provides type, RPE and notes for completed runs (they win over those written in the app); the plan provides upcoming sessions and, for intervals and progressions, the run's segments. It updates when the app opens, when you pull down the page and with "Sync now" in Profile, together with Health Connect. The app only reads: to change something, edit it in Notion.
-es: Del registro de carreras llegan tipo, RPE y nota de las carreras hechas (prevalecen sobre los escritos en la app); del plan, las próximas sesiones y, para series y progresivos, los tramos de la carrera. Se actualiza al abrir la app, al deslizar la página hacia abajo y con "Sincronizar ahora" en el perfil, junto con Health Connect. La app solo lee: para cambiar algo, edítalo en Notion.
-fr: Le journal des courses fournit type, RPE et note des courses faites (ils priment sur ceux saisis dans l'app) ; le programme fournit les prochaines séances et, pour les fractionnés et progressifs, les segments de la course. Mise à jour à l'ouverture de l'app, en tirant la page vers le bas et avec "Synchroniser" dans le profil, avec Health Connect. L'app lit seulement : pour changer quelque chose, modifie-le dans Notion.
-de: Aus dem Lauftagebuch kommen Typ, RPE und Notiz der absolvierten Läufe (sie haben Vorrang vor den Angaben in der App); aus dem Plan die nächsten Einheiten und bei Intervallen und Steigerungsläufen die Abschnitte. Aktualisierung beim Öffnen der App, beim Herunterziehen und mit "Jetzt synchronisieren" im Profil, zusammen mit Health Connect. Die App liest nur: Um etwas zu ändern, bearbeite es in Notion.
-pt: Do registro de corridas vêm tipo, RPE e nota das corridas feitas (prevalecem sobre os escritos no app); do plano, as próximas sessões e, para tiros e progressivos, os trechos da corrida. Atualiza ao abrir o app, ao puxar a página para baixo e com "Sincronizar agora" no perfil, junto com o Health Connect. O app só lê: para mudar algo, edite no Notion.
 
 it: Legge da
 en: Reads from
@@ -150,27 +136,6 @@ es: Plan de carreras
 fr: Programme de course
 de: Laufplan
 pt: Plano de corridas
-
-it: Registro
-en: Log
-es: Registro
-fr: Journal
-de: Tagebuch
-pt: Registro
-
-it: Registro corse
-en: Run log
-es: Registro de carreras
-fr: Journal des courses
-de: Lauftagebuch
-pt: Registro de corridas
-
-it: Nessun registro: tipo, RPE e nota delle corse si scrivono nell'app.
-en: No log: type, RPE and notes for runs are written in the app.
-es: Sin registro: tipo, RPE y nota de las carreras se escriben en la app.
-fr: Pas de journal : type, RPE et note des courses s'écrivent dans l'app.
-de: Kein Tagebuch: Typ, RPE und Notiz der Läufe trägst du in der App ein.
-pt: Sem registro: tipo, RPE e nota das corridas se escrevem no app.
 
 it: Scollega Notion
 en: Disconnect Notion
@@ -227,20 +192,6 @@ es: Base de datos del plan (enlace o id)
 fr: Base du programme (lien ou id)
 de: Plan-Datenbank (Link oder ID)
 pt: Banco de dados do plano (link ou id)
-
-it: Registro delle corse (facoltativo)
-en: Run log (optional)
-es: Registro de carreras (opcional)
-fr: Journal des courses (facultatif)
-de: Lauftagebuch (optional)
-pt: Registro de corridas (opcional)
-
-it: Se lasci vuoto il registro, l'app cerca tra i database condivisi quello con "Registro" nel nome o con il campo RPE.
-en: If you leave the log empty, the app looks among shared databases for one with "Registro" or "Log" in its name or an RPE field.
-es: Si dejas vacío el registro, la app busca entre las bases compartidas la que tenga "Registro" en el nombre o el campo RPE.
-fr: Si tu laisses le journal vide, l'app cherche parmi les bases partagées celle qui a "Registro" dans son nom ou un champ RPE.
-de: Wenn du das Tagebuch leer lässt, sucht die App unter den geteilten Datenbanken eine mit "Registro" im Namen oder einem RPE-Feld.
-pt: Se deixar o registro vazio, o app procura entre os bancos compartilhados o que tem "Registro" no nome ou o campo RPE.
 
 it: Collega e leggi
 en: Connect and read
@@ -400,13 +351,6 @@ fr: Ajoute les prochaines séances dans la base du programme sur Notion.
 de: Füge die nächsten Einheiten in der Plan-Datenbank in Notion hinzu.
 pt: Adicione as próximas sessões no banco de dados do plano no Notion.
 
-it: settimana %d
-en: week %d
-es: semana %d
-fr: semaine %d
-de: Woche %d
-pt: semana %d
-
 it: Ritmo: %s
 en: Pace: %s
 es: Ritmo: %s
@@ -414,33 +358,12 @@ fr: Allure : %s
 de: Pace: %s
 pt: Ritmo: %s
 
-it: Struttura della seduta
-en: Session structure
-es: Estructura de la sesión
-fr: Structure de la séance
-de: Aufbau der Einheit
-pt: Estrutura da sessão
-
-it: Focus
-en: Focus
-es: Enfoque
-fr: Objectif
-de: Fokus
-pt: Foco
-
 it: Fatta: %s
 en: Done: %s
 es: Hecha: %s
 fr: Faite : %s
 de: Erledigt: %s
 pt: Feita: %s
-
-it: Ultime 2 settimane: %d di %d sedute fatte
-en: Last 2 weeks: %d of %d sessions done
-es: Últimas 2 semanas: %d de %d sesiones hechas
-fr: 2 dernières semaines : %d séances faites sur %d
-de: Letzte 2 Wochen: %d von %d Einheiten erledigt
-pt: Últimas 2 semanas: %d de %d sessões feitas
 
 it: Piano %s → fatta %s
 en: Plan %s → done %s
@@ -584,12 +507,12 @@ fr: Données des nuits manquantes
 de: Nachtdaten fehlen
 pt: Faltam os dados das noites
 
-it: HRV %s rispetto alla notte prima
-en: HRV %s vs the night before
-es: HRV %s respecto a la noche anterior
-fr: HRV %s par rapport à la nuit précédente
-de: HRV %s gegenüber der Nacht davor
-pt: HRV %s em relação à noite anterior
+it: HRV %s rispetto alle ultime 3 notti
+en: HRV %s vs the last 3 nights
+es: HRV %s respecto a las últimas 3 noches
+fr: HRV %s par rapport aux 3 dernières nuits
+de: HRV %s gegenüber den letzten 3 Nächten
+pt: HRV %s em relação às últimas 3 noites
 
 it: sonno %s, di cui %s tra profondo e REM
 en: sleep %s, of which %s deep and REM
@@ -640,12 +563,12 @@ fr: −%d parce que tu es éveillé depuis %d heures
 de: −%d, weil du seit %d Stunden wach bist
 pt: −%d porque você está acordado há %d horas
 
-it: Al risveglio conta soprattutto se l'HRV sale o scende rispetto alla notte prima, poi il sonno profondo e REM. Durante il giorno scende dopo un allenamento e risale man mano che recuperi; dopo 16 ore da sveglio cala un po'.
-en: On waking, what counts most is whether HRV goes up or down compared with the night before, then deep and REM sleep. During the day it drops after a workout and climbs back as you recover; after 16 hours awake it dips a little.
-es: Al despertar cuenta sobre todo si la HRV sube o baja respecto a la noche anterior, y después el sueño profundo y REM. Durante el día baja tras un entrenamiento y vuelve a subir a medida que te recuperas; después de 16 horas despierto baja un poco.
-fr: Au réveil, ce qui compte le plus, c'est si la HRV monte ou baisse par rapport à la nuit précédente, puis le sommeil profond et REM. Pendant la journée, elle baisse après une séance et remonte à mesure que tu récupères ; après 16 heures d'éveil, elle diminue un peu.
-de: Beim Aufwachen zählt am meisten, ob die HRV gegenüber der Nacht davor steigt oder sinkt, dann Tief- und REM-Schlaf. Im Laufe des Tages sinkt sie nach einem Training und steigt wieder, während du dich erholst; nach 16 Stunden wach sinkt sie etwas.
-pt: Ao acordar conta sobretudo se a HRV sobe ou desce em relação à noite anterior, depois o sono profundo e REM. Durante o dia ela cai depois de um treino e volta a subir à medida que você se recupera; depois de 16 horas acordado ela cai um pouco.
+it: Al risveglio conta soprattutto se l'HRV sale o scende rispetto alle ultime 3 notti, poi il sonno profondo e REM. Durante il giorno scende dopo un allenamento e risale man mano che recuperi; dopo 16 ore da sveglio cala un po'.
+en: On waking, what counts most is whether HRV goes up or down compared with the last 3 nights, then deep and REM sleep. During the day it drops after a workout and climbs back as you recover; after 16 hours awake it dips a little.
+es: Al despertar cuenta sobre todo si la HRV sube o baja respecto a las últimas 3 noches, y después el sueño profundo y REM. Durante el día baja tras un entrenamiento y vuelve a subir a medida que te recuperas; después de 16 horas despierto baja un poco.
+fr: Au réveil, ce qui compte le plus, c'est si la HRV monte ou baisse par rapport aux 3 dernières nuits, puis le sommeil profond et REM. Pendant la journée, elle baisse après une séance et remonte à mesure que tu récupères ; après 16 heures d'éveil, elle diminue un peu.
+de: Beim Aufwachen zählt am meisten, ob die HRV gegenüber den letzten 3 Nächten steigt oder sinkt, dann Tief- und REM-Schlaf. Im Laufe des Tages sinkt sie nach einem Training und steigt wieder, während du dich erholst; nach 16 Stunden wach sinkt sie etwas.
+pt: Ao acordar conta sobretudo se a HRV sobe ou desce em relação às últimas 3 noites, depois o sono profundo e REM. Durante o dia ela cai depois de um treino e volta a subir à medida que você se recupera; depois de 16 horas acordado ela cai um pouco.
 
 it: Ultimo allenamento: %s
 en: Last workout: %s
@@ -1546,13 +1469,6 @@ es: del plan
 fr: du programme
 de: aus dem Plan
 pt: do plano
-
-it: Nota
-en: Note
-es: Nota
-fr: Note
-de: Notiz
-pt: Nota
 
 it: Nota (come ti sentivi, meteo…)
 en: Note (how you felt, weather…)
@@ -3022,33 +2938,12 @@ fr: Aucune séance prévue
 de: Keine Einheit geplant
 pt: Nenhuma sessão prevista
 
-it: Testo della seduta
-en: Session text
-es: Texto de la sesión
-fr: Texte de la séance
-de: Text der Einheit
-pt: Texto da sessão
-
-it: Fatta · esercizi fatti
-en: Done · exercises done
-es: Hecha · ejercicios hechos
-fr: Faite · exercices faits
-de: Erledigt · gemachte Übungen
-pt: Feita · exercícios feitos
-
 it: Piano e allenamenti fatti
 en: Plan and workouts done
 es: Plan y entrenos hechos
 fr: Programme et séances faites
 de: Plan und erledigte Trainings
 pt: Plano e treinos feitos
-
-it: Segnata come fatta · tocca per gli esercizi fatti
-en: Marked as done · tap for the exercises done
-es: Marcada como hecha · toca para los ejercicios hechos
-fr: Marquée comme faite · touche pour les exercices faits
-de: Als erledigt markiert · tippe für die gemachten Übungen
-pt: Marcada como feita · toque para os exercícios feitos
 
 it: Segnata come fatta (allenamento non registrato)
 en: Marked as done (workout not recorded)
@@ -3275,13 +3170,6 @@ es: Desde la primera
 fr: Depuis la première
 de: Seit der ersten
 pt: Desde a primeira
-
-it: Dal Registro di Notion
-en: From your Notion log
-es: Del Registro de Notion
-fr: Depuis le Journal Notion
-de: Aus dem Notion-Protokoll
-pt: Do Registro do Notion
 
 it: Giro
 en: Lap

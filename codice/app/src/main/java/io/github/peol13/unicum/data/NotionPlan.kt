@@ -43,7 +43,11 @@ data class PlannedRun(
     val week: Int? = null,
     val url: String? = null,
     /** [Sport.key] della seduta; null (programmi salvati prima) = corsa. */
-    val sport: String? = null
+    val sport: String? = null,
+    /** Giorno in cui è stata fatta davvero, se segnato nell'app ([PlanEdits]). */
+    val doneOn: String? = null,
+    /** Allenamento collegato a mano nell'app, oppure [PlanMatch.NO_WATCH] ([PlanEdits]). */
+    val workoutId: String? = null
 ) {
     val localDate: LocalDate? get() = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val sportKind: Sport get() = Sport.of(sport) ?: Sport.RUN
@@ -54,9 +58,8 @@ data class PlannedRun(
 }
 
 /**
- * Una riga del database Notion "Registro corse": quello che conta per l'app è tipo, RPE e nota (i numeri
- * della corsa arrivano da Health Connect). [km] serve solo a scegliere la corsa giusta se nello stesso
- * giorno ce n'è più di una; [plannedId] = seduta del programma collegata.
+ * Una riga del vecchio database Notion "Registro corse" (tolto nella 1.4.0): resta solo per copiare una volta nelle
+ * sensazioni dell'app le righe lette dalle versioni precedenti ([LegacyNotionLog]).
  */
 @Serializable
 data class LoggedRun(
@@ -88,8 +91,8 @@ data class NotionKind(val name: String, val color: String? = null)
  * Lettura del programma delle corse da Notion (API ufficiale, sola lettura). Serve un'integrazione
  * interna creata dall'utente su notion.so/profile/integrations, con accesso alla pagina dei database:
  * il token resta nelle preferenze dell'app. L'ultimo programma letto resta salvato, così la sezione
- * si vede anche senza rete. Il database del programma lo sceglie l'utente; il registro è facoltativo
- * (link a mano, oppure cercato tra i database condivisi con l'integrazione, vedi [pickLogDatabase]).
+ * si vede anche senza rete. Il database del programma lo sceglie l'utente. Il "Registro corse" non si legge più
+ * (dalla 1.4.0): tipo, RPE e nota si scrivono nell'app, e il programma si modifica nell'app ([PlanEdits]).
  */
 object NotionPlan {
     private const val API = "https://api.notion.com/v1"
@@ -102,16 +105,13 @@ object NotionPlan {
 
     var runs by mutableStateOf<List<PlannedRun>>(emptyList())
         private set
-    /** Righe del "Registro corse" (vuoto se non collegato o non leggibile). */
-    var log by mutableStateOf<List<LoggedRun>>(emptyList())
-        private set
     /**
-     * Tipi di seduta come sono ora in Notion: le opzioni di "Tipo" del Programma, poi quelle in più del Registro.
+     * Tipi di seduta come sono ora in Notion: le opzioni di "Tipo" del Programma.
      * Vuoto = mai letti (si usano quelli predefiniti, vedi [kindNames]).
      */
     var kinds by mutableStateOf<List<NotionKind>>(emptyList())
         private set
-    /** Database del programma e del registro con il nome letto da Notion (vedi [databaseSource]). */
+    /** Database del programma con il nome letto da Notion (vedi [databaseSource]). */
     var sources by mutableStateOf<List<NotionSource>>(emptyList())
         private set
     var lastSyncMillis by mutableStateOf(0L)
@@ -130,14 +130,12 @@ object NotionPlan {
         connected = !prefs.getString("token", null).isNullOrBlank()
         lastSyncMillis = prefs.getLong("synced", 0L)
         runs = runCatching { json.decodeFromString<List<PlannedRun>>(prefs.getString("plan", null) ?: "[]") }.getOrDefault(emptyList())
-        log = runCatching { json.decodeFromString<List<LoggedRun>>(prefs.getString("log", null) ?: "[]") }.getOrDefault(emptyList())
         kinds = runCatching { json.decodeFromString<List<NotionKind>>(prefs.getString("kinds", null) ?: "[]") }.getOrDefault(emptyList())
         sources = runCatching { json.decodeFromString<List<NotionSource>>(prefs.getString("sources", null) ?: "[]") }.getOrDefault(emptyList())
     }
 
-    /** Programma e registro: con nome e link se già letti, altrimenti solo l'id (null = database non scelto). */
+    /** Il programma: con nome e link se già letto, altrimenti solo l'id (null = database non scelto). */
     val planSource: NotionSource? get() = databaseId?.let { id -> sources.firstOrNull { it.id == id } ?: NotionSource(id) }
-    val logSource: NotionSource? get() = logDatabaseId?.let { id -> sources.firstOrNull { it.id == id } ?: NotionSource(id) }
 
     /** I tipi di seduta da proporre nell'app: quelli di Notion se letti, altrimenti quelli predefiniti. */
     val kindNames: List<String> get() = kinds.map { it.name }.ifEmpty { WorkoutFeedback.RUN_KINDS }
@@ -147,18 +145,12 @@ object NotionPlan {
 
     /** Database "Programma corse" scelto dall'utente (null = non ancora scelto). */
     val databaseId: String? get() = if (::prefs.isInitialized) prefs.getString("database", null) else null
-    /** Database "Registro corse": scelto a mano o trovato alla prima lettura (null = nessun registro). */
-    val logDatabaseId: String? get() = if (::prefs.isInitialized) prefs.getString("log_database", null) else null
 
-    /**
-     * Salva token, programma e registro (link o id). Registro vuoto = lo cerca l'app tra i database condivisi.
-     * Token vuoto = scollega e dimentica il programma.
-     */
-    fun connect(token: String, database: String, logDatabase: String = ""): String? {
+    /** Salva token e programma (link o id). Token vuoto = scollega e dimentica il programma. */
+    fun connect(token: String, database: String): String? {
         val id = parseDatabaseId(database) ?: return tr("Link del database del programma non valido.")
-        val logId = if (logDatabase.isBlank()) null else parseDatabaseId(logDatabase) ?: return tr("Link del registro non valido.")
         val t = token.trim()
-        prefs.edit().putString("token", t.ifEmpty { null }).putString("database", id).putString("log_database", logId).apply()
+        prefs.edit().putString("token", t.ifEmpty { null }).putString("database", id).remove("log_database").apply()
         connected = t.isNotEmpty()
         if (!connected) disconnect()
         return null
@@ -169,17 +161,16 @@ object NotionPlan {
         if (!::prefs.isInitialized) return null
         val token = prefs.getString("token", null)?.takeIf { it.isNotBlank() } ?: return null
         val database = databaseId ?: return null
-        return BackupNotion(token, database, logDatabaseId)
+        return BackupNotion(token, database)
     }
 
-    /** Ricollega Notion da un backup. Restituisce un errore se i database del file non sono validi. */
-    fun importConnection(b: BackupNotion): String? = connect(b.token, b.database, b.logDatabase.orEmpty())
+    /** Ricollega Notion da un backup (il registro dei backup vecchi si ignora). Errore se il database non è valido. */
+    fun importConnection(b: BackupNotion): String? = connect(b.token, b.database)
 
     fun disconnect() {
         prefs.edit().remove("token").remove("log_database").remove("plan").remove("log").remove("kinds").remove("sources").remove("synced").apply()
         connected = false
         runs = emptyList()
-        log = emptyList()
         kinds = emptyList()
         sources = emptyList()
         lastSyncMillis = 0L
@@ -187,16 +178,13 @@ object NotionPlan {
     }
 
     /**
-     * Rilegge il programma se collegato; con [force] = false solo se l'ultima lettura è vecchia. Il registro si copia
-     * nelle sensazioni dell'app ([RunFeedback.keepLog]) prima della lettura, dall'ultima lettura salvata (che una lettura
-     * senza registro, per esempio dopo averlo cancellato da Notion, sostituirebbe con una lista vuota), e dopo, se è cambiato.
+     * Rilegge il programma se collegato; con [force] = false solo se l'ultima lettura è vecchia. La prima volta copia nelle
+     * sensazioni dell'app l'ultimo Registro corse letto dalle versioni precedenti ([LegacyNotionLog]).
      */
     suspend fun sync(context: Context, force: Boolean = true) {
         init(context)
-        val before = log
-        runCatchingIo { RunFeedback.keepLog(context, before) }
+        runCatchingIo { LegacyNotionLog.keepOnce(context, prefs) }
         read(context, force)
-        if (log != before) runCatchingIo { RunFeedback.keepLog(context, log) }
     }
 
     private suspend fun read(context: Context, force: Boolean) {
@@ -209,31 +197,23 @@ object NotionPlan {
         val result = withContext(Dispatchers.IO) {
             runCatchingIo {
                 val plan = queryAll(token, planId, ::parsePage).sortedBy { it.date ?: "9999" }
-                // Registro: quello scelto, altrimenti si cerca una volta tra i database condivisi con l'integrazione
-                val logId = logDatabaseId ?: runCatching { findLogDatabase(token, planId) }.getOrNull()
-                    ?.also { prefs.edit().putString("log_database", it).apply() }
-                val logged = logId?.let { queryAll(token, it, ::parseLogPage).sortedBy { r -> r.date ?: "" } }.orEmpty()
-                // Schema dei due database: tag di "Tipo", nome e link (se la lettura non riesce restano i precedenti)
+                // Schema del database: tag di "Tipo", nome e link (se la lettura non riesce restano i precedenti)
                 val planDb = runCatching { get("$API/databases/$planId", token) }.getOrNull()
-                val logDb = logId?.let { runCatching { get("$API/databases/$it", token) }.getOrNull() }
-                val tags = if (planDb == null && logDb == null) null
-                else mergeKinds(planDb?.let(::kindOptions).orEmpty(), logDb?.let(::kindOptions).orEmpty())
-                val read = listOfNotNull(planDb?.let { databaseSource(planId, it) }, logDb?.let { databaseSource(logId, it) })
-                Synced(plan, logged, tags, read)
+                val tags = planDb?.let(::kindOptions)
+                val read = listOfNotNull(planDb?.let { databaseSource(planId, it) })
+                Synced(plan, tags, read)
             }
         }
         withContext(Dispatchers.Main) {
             syncing = false
-            result.onSuccess { (plan, logged, tags, read) ->
+            result.onSuccess { (plan, tags, read) ->
                 runs = plan
-                log = logged
                 if (tags != null) kinds = tags
                 if (read.isNotEmpty()) sources = (read + sources).distinctBy { it.id }
                 lastSyncMillis = System.currentTimeMillis()
                 error = null
                 prefs.edit()
                     .putString("plan", json.encodeToString(plan))
-                    .putString("log", json.encodeToString(logged))
                     .putString("kinds", json.encodeToString(kinds))
                     .putString("sources", json.encodeToString(sources))
                     .putLong("synced", lastSyncMillis).apply()
@@ -243,7 +223,6 @@ object NotionPlan {
 
     private data class Synced(
         val plan: List<PlannedRun>,
-        val logged: List<LoggedRun>,
         val tags: List<NotionKind>?,
         val sources: List<NotionSource>
     )
@@ -267,36 +246,6 @@ object NotionPlan {
             cursor = if (page.optBoolean("has_more")) page.optString("next_cursor").takeIf { it.isNotEmpty() } else null
         } while (cursor != null && all.size < 2000)
         return all
-    }
-
-    /** Il database del registro tra quelli che l'integrazione vede (POST /search), escluso il programma. */
-    private fun findLogDatabase(token: String, planId: String): String? {
-        val body = JSONObject().put("page_size", 100)
-            .put("filter", JSONObject().put("property", "object").put("value", "database"))
-        return pickLogDatabase(JSONObject(post("$API/search", token, body.toString())), planId)
-    }
-
-    /**
-     * Sceglie il registro tra i risultati di una ricerca di database: nome con "registro" o "log", campo "RPE",
-     * relazione "Sessione pianificata". Serve almeno un indizio; con più candidati vince quello con più indizi.
-     */
-    fun pickLogDatabase(search: JSONObject, planId: String): String? {
-        val results = search.optJSONArray("results") ?: return null
-        val plan = planId.replace("-", "").lowercase()
-        return (0 until results.length()).map { results.getJSONObject(it) }
-            .filter { it.optString("object") == "database" && !it.optBoolean("archived") && !it.optBoolean("in_trash") }
-            .mapNotNull { db ->
-                val id = db.optString("id").replace("-", "").lowercase().takeIf { it.length == 32 && it != plan }
-                    ?: return@mapNotNull null
-                val title = text(db, "title").orEmpty().lowercase()
-                val props = db.optJSONObject("properties")
-                var score = 0
-                if ("registro" in title || Regex("""\blog\b""").containsMatchIn(title)) score += 2
-                if (props?.has("RPE") == true) score++
-                if (props?.has("Sessione pianificata") == true) score++
-                if (score == 0) null else id to score
-            }
-            .maxByOrNull { it.second }?.first
     }
 
     private fun post(url: String, token: String, body: String): String = request("POST", url, token, body)
@@ -370,30 +319,7 @@ object NotionPlan {
         url = database.optString("url").takeIf { it.startsWith("http") }
     )
 
-    /** Prima i tipi del Programma, poi quelli che ci sono solo nel Registro (stesso nome = uno solo). */
-    fun mergeKinds(plan: List<NotionKind>, log: List<NotionKind>): List<NotionKind> =
-        (plan + log).distinctBy { it.name.lowercase() }
-
     fun parseResults(root: JSONObject): List<PlannedRun> = pages(root).mapNotNull(::parsePage)
-
-    fun parseLogResults(root: JSONObject): List<LoggedRun> = pages(root).mapNotNull(::parseLogPage)
-
-    private fun parseLogPage(page: JSONObject): LoggedRun? {
-        val p = page.optJSONObject("properties") ?: return null
-        return LoggedRun(
-            id = page.optString("id"),
-            name = text(p.optJSONObject("Corsa"), "title") ?: "Corsa",
-            date = date(p.optJSONObject("Data")),
-            kind = p.optJSONObject("Tipo")?.optJSONObject("select")?.optString("name")?.takeIf { it.isNotEmpty() },
-            rpe = number(p.optJSONObject("RPE"))?.let { Math.round(it).toInt() }?.takeIf { it in 1..10 },
-            note = text(p.optJSONObject("Note"), "rich_text"),
-            km = number(p.optJSONObject("Distanza km")),
-            plannedId = p.optJSONObject("Sessione pianificata")?.optJSONArray("relation")
-                ?.takeIf { it.length() > 0 }?.getJSONObject(0)?.optString("id")?.takeIf { it.isNotEmpty() },
-            url = page.optString("url").takeIf { it.isNotEmpty() },
-            exercisesText = text(p.optJSONObject("Esercizi"), "rich_text")
-        )
-    }
 
     private fun date(prop: JSONObject?): String? =
         prop?.optJSONObject("date")?.optString("start")?.takeIf { it.length >= 10 }?.take(10)

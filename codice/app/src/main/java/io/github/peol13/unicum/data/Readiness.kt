@@ -9,16 +9,16 @@ import kotlin.math.roundToInt
  * sveglio. È diversa dal recupero di [RecoveryEstimate], che guarda solo quanto manca a smaltire un allenamento preciso.
  * Logica pura, con test.
  *
- * **Al risveglio** ([compute]): formula lineare tarata sui valori di prontezza dell'app Ultrahuman dal 18 al 25/11/2026
- * (errore 0-6 punti):
- * - HRV della notte rispetto alla notte prima: +6,8 punti ogni 10% sopra. È quello che conta di più: dopo tre notti
- *   basse una notte che risale dà una prontezza alta, anche se è ancora vicina alla media;
- * - durata del sonno: +0,66 punti per ora (fino a 9,5 h);
- * - sonno profondo + REM: +2,5 punti per ora (fino a 5 h).
- * Le calorie attive di ieri non entrano: con 8 giorni il loro peso veniva zero (il 25/11, dopo la corsa del giorno
- * prima, Ultrahuman dava 90% e la vecchia formula, che le contava, 66%). Lo scarto dalla media delle notti dei
- * [BASE_DAYS] giorni prima si mostra ma non cambia il punteggio. La temperatura non entra: non spiegava niente (resta
- * l'avviso di [RecoveryAlerts]).
+ * **Al risveglio** ([compute]): formula lineare tarata sui valori di prontezza dell'app Ultrahuman dal 18/11 al 2/12/2026
+ * (15 giorni; errore medio 4,4 punti, massimo 11; validazione leave-one-out 5,1 punti):
+ * - HRV della notte rispetto alla media delle notti dei [RECENT_DAYS] giorni prima: +4,6 punti ogni 10% sopra. È quello
+ *   che conta di più: dopo notti basse una notte che risale dà una prontezza alta, anche se è vicina alla media lunga.
+ *   Con la sola notte prima (formula del 25/11) un calo dopo una notte molto alta pesava troppo (29/11: 56 contro 82);
+ * - sonno profondo + REM: +3,9 punti per ora (fino a 5 h).
+ * Con 15 giorni il peso della durata del sonno e delle calorie attive di ieri viene circa zero: non entrano. Lo scarto
+ * dalla media delle notti dei [BASE_DAYS] giorni prima si mostra ma non cambia il punteggio (con le ultime notti già nel
+ * conto non migliorava la previsione). La temperatura non entra: non spiegava niente (resta l'avviso di
+ * [RecoveryAlerts]).
  *
  * **Durante il giorno** ([duringDay], solo per la notte di oggi), sottraendo al valore del risveglio:
  * - ogni allenamento finito dopo il risveglio: [PER_RECOVERY_HOUR] punti per ogni ora del suo recupero che resta
@@ -30,12 +30,11 @@ import kotlin.math.roundToInt
  */
 object Readiness {
     private const val BASE_DAYS = 14L
-    /** Fino a quanti giorni indietro si cerca la notte prima; se non c'è si confronta con la media. */
-    private const val LAST_NIGHT_DAYS = 3L
-    private const val CONSTANT = 56.9
-    private const val PER_10_PCT_HRV_VS_LAST_NIGHT = 6.8
-    private const val PER_HOUR_SLEEP = 0.66
-    private const val PER_HOUR_RESTORATIVE = 2.5
+    /** Notti recenti con cui si confronta l'HRV; se nessuna è affidabile si confronta con la media dei [BASE_DAYS]. */
+    private const val RECENT_DAYS = 3L
+    private const val CONSTANT = 60.1
+    private const val PER_10_PCT_HRV_VS_RECENT = 4.6
+    private const val PER_HOUR_RESTORATIVE = 3.9
 
     const val PER_RECOVERY_HOUR = 0.65
     const val MAX_WORKOUT_POINTS = 45.0
@@ -52,8 +51,8 @@ object Readiness {
         val hrv: Double,
         /** Scarto % dell'HRV dalla media delle notti dei 14 giorni prima (solo da mostrare). */
         val hrvDeltaPct: Int,
-        /** Scarto % dell'HRV dalla notte prima (o dalla media, se la notte prima manca): entra nel punteggio. */
-        val hrvVsLastNightPct: Int,
+        /** Scarto % dell'HRV dalla media delle ultime 3 notti (o dei 14 giorni, se mancano): entra nel punteggio. */
+        val hrvVsRecentPct: Int,
         val sleepMinutes: Int,
         /** Profondo + REM. */
         val restorativeMinutes: Int,
@@ -84,10 +83,9 @@ object Readiness {
     }
 
     /** Il punteggio al risveglio dai dati già preparati (vedi [Result]). */
-    fun score(hrvVsLastNightPct: Double, sleepMinutes: Int, restorativeMinutes: Int): Int {
+    fun score(hrvVsRecentPct: Double, restorativeMinutes: Int): Int {
         val s = CONSTANT +
-            PER_10_PCT_HRV_VS_LAST_NIGHT * hrvVsLastNightPct.coerceIn(-40.0, 40.0) / 10 +
-            PER_HOUR_SLEEP * (sleepMinutes / 60.0).coerceAtMost(9.5) +
+            PER_10_PCT_HRV_VS_RECENT * hrvVsRecentPct.coerceIn(-40.0, 40.0) / 10 +
             PER_HOUR_RESTORATIVE * (restorativeMinutes / 60.0).coerceAtMost(5.0)
         return s.roundToInt().coerceIn(0, 100)
     }
@@ -111,16 +109,16 @@ object Readiness {
         if (base.size < 3) return null
         val mean = base.average()
         val pct = (h - mean) / mean * 100
-        val last = (1..LAST_NIGHT_DAYS).map { day.minusDays(it) }
-            .firstNotNullOfOrNull { d -> hrv[d]?.takeIf { HrvData.reliable(d) } }
-        val vsLast = last?.let { (h - it) / it * 100 } ?: pct
+        val recent = (1..RECENT_DAYS).map { day.minusDays(it) }
+            .mapNotNull { d -> hrv[d]?.takeIf { HrvData.reliable(d) } }
+        val vsRecent = if (recent.isEmpty()) pct else recent.average().let { (h - it) / it * 100 }
         val restorative = night.deepMinutes + night.remMinutes
         return Result(
             date = day,
-            score = score(vsLast, night.durationMinutes, restorative),
+            score = score(vsRecent, restorative),
             hrv = h,
             hrvDeltaPct = kotlin.math.round(pct).toInt(),
-            hrvVsLastNightPct = kotlin.math.round(vsLast).toInt(),
+            hrvVsRecentPct = kotlin.math.round(vsRecent).toInt(),
             sleepMinutes = night.durationMinutes,
             restorativeMinutes = restorative,
             wakeMillis = night.endMillis
@@ -149,7 +147,7 @@ object Readiness {
             score = (morning.morningScore - w - a).coerceIn(0, 100),
             hrv = morning.hrv,
             hrvDeltaPct = morning.hrvDeltaPct,
-            hrvVsLastNightPct = morning.hrvVsLastNightPct,
+            hrvVsRecentPct = morning.hrvVsRecentPct,
             sleepMinutes = morning.sleepMinutes,
             restorativeMinutes = morning.restorativeMinutes,
             wakeMillis = wake,

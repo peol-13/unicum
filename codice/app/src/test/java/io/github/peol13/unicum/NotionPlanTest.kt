@@ -151,20 +151,4 @@ class NotionPlanTest {
         assertNull(empty.title)
         assertNull(empty.url)
     }
-    @Test
-    fun logDatabaseFoundAmongSharedDatabases() {
-        fun db(id: String, title: String, vararg props: String) =
-            "{\"object\":\"database\",\"id\":\"$id\",\"title\":[{\"plain_text\":\"$title\"}]," +
-                "\"properties\":{" + props.joinToString(",") { "\"$it\":{}" } + "}}"
-        val plan = "11111111111111111111111111111111"
-        val search = JSONObject(
-            "{\"results\":[" +
-                db("11111111-1111-1111-1111-111111111111", "Programma corse", "RPE target") + "," +
-                db("22222222222222222222222222222222", "Spesa") + "," +
-                db("33333333333333333333333333333333", "Registro corse", "RPE", "Sessione pianificata") + "]}"
-        )
-        assertEquals("33333333333333333333333333333333", NotionPlan.pickLogDatabase(search, plan))
-        // Nessun indizio: nessun registro
-        assertNull(NotionPlan.pickLogDatabase(JSONObject("{\"results\":[" + db("22222222222222222222222222222222", "Spesa") + "]}"), plan))
-    }
 }

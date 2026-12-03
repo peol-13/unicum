@@ -93,12 +93,8 @@ class ShoesTest {
                 {"name":"Facile","color":"green"},{"name":"Intervalli","color":"red"},
                 {"name":"Progressivo","color":"orange"},{"name":"5km","color":"red"}]}}}}"""
         )
-        val log = JSONObject(
-            """{"properties":{"Tipo":{"type":"select","select":{"options":[
-                {"name":"Facile","color":"green"},{"name":"Lungo facile","color":"blue"},{"name":" "}]}}}}"""
-        )
-        val kinds = NotionPlan.mergeKinds(NotionPlan.kindOptions(plan), NotionPlan.kindOptions(log))
-        assertEquals(listOf("Facile", "Intervalli", "Progressivo", "5km", "Lungo facile"), kinds.map { it.name })
+        val kinds = NotionPlan.kindOptions(plan)
+        assertEquals(listOf("Facile", "Intervalli", "Progressivo", "5km"), kinds.map { it.name })
         assertEquals("red", kinds[3].color)
         assertTrue(NotionPlan.kindOptions(JSONObject("{}")).isEmpty())
     }
@@ -118,9 +114,7 @@ class ShoesTest {
     @Test
     fun senzaTipoValeQuelloDelProgramma() {
         val planned = PlannedRun("p", "Test 5 km", "2026-11-05", "5km", null)
-        assertEquals("5km", RunFeedback.merge(null, null, planned).kind)
-        assertEquals("Facile", RunFeedback.merge(WorkoutFeedback(kind = "Facile"), null, planned).kind)
-        val logged = LoggedRun("l", "x", "2026-11-05", kind = "Intervalli")
-        assertEquals("Intervalli", RunFeedback.merge(WorkoutFeedback(kind = "Facile"), logged, planned).kind)
+        assertEquals("5km", RunFeedback.merge(null, planned).kind)
+        assertEquals("Facile", RunFeedback.merge(WorkoutFeedback(kind = "Facile"), planned).kind)
     }
 }

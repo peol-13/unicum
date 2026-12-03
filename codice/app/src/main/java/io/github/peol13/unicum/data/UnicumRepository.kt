@@ -101,6 +101,19 @@ object UnicumRepository {
         dao(context).deleteActivityById(id)
     }
 
+    /**
+     * Giorni (yyyy-MM-dd) tra [from] e [to] con un allenamento vero: scritto a mano o con i dettagli di Health Connect.
+     * Le camminate automatiche restano fuori (non hanno dettagli).
+     */
+    suspend fun trainedDays(context: Context, from: String, to: String): Set<String> = withContext(Dispatchers.IO) {
+        val dao = dao(context)
+        val details = dao.workoutDetailIds().toSet()
+        dao.activitiesBetween(from, to).first()
+            .filter { it.source == "manual" || it.externalId in details }
+            .map { it.date }
+            .toSet()
+    }
+
     // ==============================
     // ULTIMI 7 GIORNI (per grafici e trend)
     // ==============================
@@ -255,17 +268,36 @@ object UnicumRepository {
                 UserSettings.exportSettings().copy(customFoods = d.allCustomFoods().map { it.toFood() }),
                 System.currentTimeMillis(),
                 Shoes.data, loadWorkoutFeedback(context), localSessions(context), exportReminders(context),
-                RunGoalStore.load(context), LocalPlan.load(context), notion, d.allDrinks()
+                RunGoalStore.load(context), LocalPlan.load(context), notion, d.allDrinks(),
+                PlanEdits.load(context), MealPlan.load(context), savedRoutes(context)
             )
         )
+    }
+
+    /** Solo il percorso del JSON di un dettaglio (le serie si saltano senza costruirle). */
+    @kotlinx.serialization.Serializable
+    private class RouteOnly(val route: List<RoutePoint> = emptyList())
+
+    /** I percorsi GPS salvati nell'app (id della sessione → punti), per il backup. */
+    private fun savedRoutes(context: Context): Map<String, List<RoutePoint>> {
+        val d = dao(context)
+        return d.workoutDetailIds().mapNotNull { id ->
+            val json = d.workoutDetailJson(id) ?: return@mapNotNull null
+            val route = runCatching { workoutJson.decodeFromString(RouteOnly.serializer(), json).route }.getOrNull()
+            route?.takeIf { it.size >= 2 }?.let { id to it }
+        }.toMap()
     }
 
     /** Cosa entrerebbe dal file [file] senza duplicare quanto c'è già. */
     suspend fun planImport(context: Context, file: BackupFile): BackupCodec.Plan = withContext(Dispatchers.IO) {
         val d = dao(context)
-        val feedback = BackupCodec.feedbackChanges(file.pending, localSessions(context), loadWorkoutFeedback(context))
+        val local = localSessions(context)
+        val feedback = BackupCodec.feedbackChanges(file.pending, local, loadWorkoutFeedback(context))
+        val routes = if (file.routes.isEmpty()) 0 else BackupCodec.routeChanges(file.pending, local, savedRoutes(context).keys)
         NotionPlan.init(context)
-        BackupCodec.plan(file, d.allMeals(), d.allActivities(), d.allFoods().map { it.id }.toSet(), feedback, NotionPlan.connected, d.allDrinks())
+        BackupCodec.plan(
+            file, d.allMeals(), d.allActivities(), d.allFoods().map { it.id }.toSet(), feedback, NotionPlan.connected, d.allDrinks(), routes
+        )
     }
 
     /** Le sessioni di Health Connect salvate, per abbinare sensazioni e scarpe di un backup. */
@@ -281,14 +313,33 @@ object UnicumRepository {
 
     private fun pendingPrefs(context: Context) = context.applicationContext.getSharedPreferences("backup_pending", Context.MODE_PRIVATE)
 
-    private fun loadPending(context: Context): BackupPending = runCatching {
-        workoutJson.decodeFromString(BackupPending.serializer(), pendingPrefs(context).getString("data", null) ?: "{}")
-    }.getOrDefault(BackupPending())
+    /** I percorsi in attesa possono essere qualche MB: stanno in un file, non nelle preferenze. */
+    private fun pendingRoutesFile(context: Context) = java.io.File(context.applicationContext.filesDir, "backup_pending_routes.json")
+
+    private fun loadPending(context: Context): BackupPending {
+        val main = runCatching {
+            workoutJson.decodeFromString(BackupPending.serializer(), pendingPrefs(context).getString("data", null) ?: "{}")
+        }.getOrDefault(BackupPending())
+        val routes = runCatching {
+            pendingRoutesFile(context).takeIf { it.exists() }?.let { workoutJson.decodeFromString(BackupPending.serializer(), it.readText()) }
+        }.getOrNull() ?: return main
+        return main + routes
+    }
 
     private fun savePending(context: Context, p: BackupPending) {
+        val mainIds = p.runFeedback.map { it.id }.toSet() + p.shoeRuns.keys
+        val main = p.copy(sessions = p.sessions.filter { it.id in mainIds }, routes = emptyList())
         pendingPrefs(context).edit().apply {
-            if (p.isEmpty) remove("data") else putString("data", workoutJson.encodeToString(BackupPending.serializer(), p))
+            if (main.isEmpty) remove("data") else putString("data", workoutJson.encodeToString(BackupPending.serializer(), main))
         }.commit()
+        val file = pendingRoutesFile(context)
+        if (p.routes.isEmpty()) file.delete()
+        else {
+            val routeIds = p.routes.map { it.id }.toSet()
+            val tmp = java.io.File(file.path + ".tmp")
+            tmp.writeText(workoutJson.encodeToString(BackupPending.serializer(), BackupPending(p.sessions.filter { it.id in routeIds }, routes = p.routes)))
+            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+        }
     }
 
     /**
@@ -305,6 +356,17 @@ object UnicumRepository {
             if (merged != existing[id]) saveWorkoutFeedback(context, id, merged)
         }
         if (r.shoeRuns.isNotEmpty()) withContext(Dispatchers.Main) { Shoes.init(context); Shoes.importRuns(r.shoeRuns) }
+        // Percorsi: solo dove l'app non ne ha già uno; orari spostati se la sessione di qui inizia un po' prima o dopo
+        if (r.routes.isNotEmpty()) {
+            val starts = pending.sessions.associate { it.id to it.startMillis }
+            val restored = r.routes.mapNotNull { (id, e) ->
+                val detail = decodeDetail(dao(context).workoutDetailJson(id))?.takeIf { it.route.size < 2 } ?: return@mapNotNull null
+                val shift = ((starts[e.id] ?: detail.startMillis) - detail.startMillis) / 1000
+                val points = RouteCodec.decode(e.points).map { it.copy(t = (it.t + shift).toInt()) }
+                if (points.size < 2) null else detail.copy(route = points, routeStatus = RouteStatus.DATA)
+            }
+            saveWorkoutDetails(context, restored)
+        }
         savePending(context, r.left)
     }
 
@@ -321,6 +383,8 @@ object UnicumRepository {
         file.shoes?.let { withContext(Dispatchers.Main) { Shoes.init(context); Shoes.importData(it.copy(runs = emptyMap())) } }
         file.runGoals?.let { withContext(Dispatchers.Main) { RunGoalStore.init(context); RunGoalStore.importGoals(it) } }
         file.localPlan?.let { withContext(Dispatchers.Main) { LocalPlan.init(context); LocalPlan.importBackup(it) } }
+        file.planEdits?.let { withContext(Dispatchers.Main) { PlanEdits.init(context); PlanEdits.importBackup(it) } }
+        file.mealPlan?.let { withContext(Dispatchers.Main) { MealPlan.init(context); MealPlan.importBackup(it) } }
         if (plan.hasNotion) file.notion?.let { n ->
             val error = withContext(Dispatchers.Main) { NotionPlan.init(context); NotionPlan.importConnection(n) }
             if (error == null) NotionPlan.sync(context)
@@ -339,7 +403,7 @@ object UnicumRepository {
 
     /** Corse del backup ancora in attesa della sincronizzazione. */
     suspend fun pendingBackupRuns(context: Context): Int = withContext(Dispatchers.IO) {
-        loadPending(context).let { p -> (p.runFeedback.map { it.id } + p.shoeRuns.keys).distinct().size }
+        loadPending(context).let { p -> (p.runFeedback.map { it.id } + p.shoeRuns.keys + p.routes.map { it.id }).distinct().size }
     }
 
     // ==============================
@@ -393,7 +457,6 @@ object UnicumRepository {
                     activityMinutes = dayActivities.sumOf { it.durationMinutes },
                     workouts = dayActivities.size,
                     deficitKcal = if (future || dayMeals.isEmpty()) null else DayEnergy.deficit(eaten, resting, extra),
-                    countsForAverages = !UserSettings.usesCompleteDays || UserSettings.isDayComplete(iso),
                     sleepMinutes = night?.durationMinutes,
                     sleepStartMillis = night?.startMillis,
                     sleepEndMillis = night?.endMillis,
@@ -541,6 +604,19 @@ object UnicumRepository {
     /** Toglie i dettagli dal giorno [from] in poi che non sono più tra le sessioni [present] di Health Connect. */
     suspend fun deleteWorkoutDetailsNotIn(context: Context, from: String, present: Set<String>): Int = withContext(Dispatchers.IO) {
         val gone = dao(context).workoutDetailIdsFrom(from).filter { it !in present }
+        if (gone.isEmpty()) return@withContext 0
+        // Se sparisce la copia con il percorso (es. quella di Health Sync) e resta la stessa sessione scritta da
+        // un'altra app, il percorso passa a quella: finché la corsa c'è, la mappa non si perde
+        val summaries = loadWorkoutSummaries(context)
+        val moved = gone.mapNotNull { id ->
+            val old = decodeDetail(dao(context).workoutDetailJson(id))?.takeIf { it.route.size >= 2 } ?: return@mapNotNull null
+            val twin = summaries.firstOrNull { it.externalId in present && it.externalId != id && WorkoutAnalysis.sameSession(it, old) }
+                ?: return@mapNotNull null
+            val full = decodeDetail(dao(context).workoutDetailJson(twin.externalId))?.takeIf { it.route.size < 2 } ?: return@mapNotNull null
+            val shift = (old.startMillis - full.startMillis) / 1000
+            full.copy(route = old.route.map { it.copy(t = (it.t + shift).toInt()) }, routeStatus = RouteStatus.DATA)
+        }
+        saveWorkoutDetails(context, moved.distinctBy { it.externalId })
         gone.chunked(500).forEach { dao(context).deleteWorkoutDetails(it) }
         gone.size
     }
@@ -801,7 +877,8 @@ object UnicumRepository {
         source = source,
         distanceMeters = distanceMeters,
         avgHeartRate = avgHeartRate,
-        startMinute = startMinute
+        startMinute = startMinute,
+        externalId = externalId
     )
 
     private fun Activity.toEntity(date: String) = ActivityEntity(
@@ -812,6 +889,7 @@ object UnicumRepository {
         source = source,
         distanceMeters = distanceMeters,
         avgHeartRate = avgHeartRate,
-        startMinute = startMinute
+        startMinute = startMinute,
+        externalId = externalId
     )
 }

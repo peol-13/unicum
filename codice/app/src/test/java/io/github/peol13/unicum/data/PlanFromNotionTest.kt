@@ -204,49 +204,28 @@ class PlanFromNotionTest {
     // ---------- registro corse
 
     @Test
-    fun logRowsAreParsedAndMatched() {
-        val json = JSONObject(
-            """{"results":[
-              {"id":"r1","url":"u","properties":{
-                "Corsa":{"title":[{"plain_text":"Ritmo test 3×4'"}]},
-                "Data":{"date":{"start":"2026-11-05"}},
-                "Tipo":{"select":{"name":"Intervalli"}},
-                "RPE":{"number":7},
-                "Note":{"rich_text":[{"plain_text":"Gambe buone"}]},
-                "Distanza km":{"number":3.97},
-                "Sessione pianificata":{"relation":[{"id":"40f3377b-6319-8184-851f-e81f24d9fede"}]}}},
-              {"id":"r2","properties":{
-                "Corsa":{"title":[{"plain_text":"Seconda"}]},
-                "Data":{"date":{"start":"2026-11-05T18:00:00.000+01:00"}},
-                "Tipo":{"select":null},"RPE":{"number":null},"Distanza km":{"number":2.0}}}
-            ]}"""
+    fun vecchioRegistroAbbinatoAlleCorse() {
+        // Il registro letto prima della 1.4.0 (salvato nelle preferenze) si abbina ancora alle corse, una volta
+        val log = listOf(
+            LoggedRun("r1", "u", "2026-11-05", kind = "Intervalli", rpe = 7, note = "Gambe buone", km = 3.97,
+                plannedId = "40f3377b-6319-8184-851f-e81f24d9fede"),
+            LoggedRun("r2", "", "2026-11-05", km = 2.0)
         )
-        val log = NotionPlan.parseLogResults(json)
-        assertEquals(2, log.size)
-        assertEquals("Intervalli", log[0].kind)
-        assertEquals(7, log[0].rpe)
-        assertEquals("Gambe buone", log[0].note)
-        assertEquals("40f3377b-6319-8184-851f-e81f24d9fede", log[0].plannedId)
-        assertEquals("2026-11-05", log[1].date)
-        assertNull(log[1].rpe)
 
         fun w(id: String, km: Double, start: Long) = WorkoutDetail(
             externalId = id, source = "s", date = "2026-11-05", type = "Corsa", exerciseType = 56,
             startMillis = start, endMillis = start + 1000, movingSeconds = 1, distanceM = km * 1000
         )
-        val match = RunFeedback.matchLog(listOf(w("mattina", 2.1, 0), w("sera", 4.0, 5000)), log)
+        val match = LegacyNotionLog.matchLog(listOf(w("mattina", 2.1, 0), w("sera", 4.0, 5000)), log)
         assertEquals("r1", match["sera"]!!.id)
         assertEquals("r2", match["mattina"]!!.id)
-
-        val plan = listOf(PlannedRun("40f3377b631981848 51fe81f24d9fede".replace(" ", ""), "Ritmo test", "2026-11-04", "Intervalli", "Completata"))
-        assertEquals("Ritmo test", RunFeedback.plannedFor(w("sera", 4.0, 0), log[0], plan)!!.name)
     }
 
     @Test
     fun notionWinsOnKindRpeAndNote() {
         val app = WorkoutFeedback(rpe = 5, kind = "Facile", note = "app", distanceM = 3500.0)
         val logged = LoggedRun("r", "x", "2026-11-05", kind = "Intervalli", rpe = 7)
-        val m = RunFeedback.merge(app, logged)
+        val m = LegacyNotionLog.merge(app, logged)
         assertEquals("Intervalli", m.kind)
         assertEquals(7, m.rpe)
         assertEquals("app", m.note) // nel registro manca: resta quella dell'app
@@ -271,12 +250,12 @@ class PlanFromNotionTest {
             "b" to WorkoutFeedback(rpe = 4, kind = "Lungo facile", distanceM = 7800.0), // già uguale: niente da scrivere
             "c" to WorkoutFeedback(rpe = 5, kind = "Facile", note = "app", distanceM = 3900.0)
         )
-        val keep = RunFeedback.logToKeep(runs, log, app)
+        val keep = LegacyNotionLog.logToKeep(runs, log, app)
         assertEquals(setOf("a", "c"), keep.keys)
         assertEquals(WorkoutFeedback(rpe = 7, kind = "Intervalli", note = "Gambe buone"), keep["a"])
         // Il registro vince su RPE; tipo, nota e correzione restano quelle dell'app
         assertEquals(WorkoutFeedback(rpe = 6, kind = "Facile", note = "app", distanceM = 3900.0), keep["c"])
         // Dopo la copia non resta niente da scrivere
-        assertTrue(RunFeedback.logToKeep(runs, log, app + keep).isEmpty())
+        assertTrue(LegacyNotionLog.logToKeep(runs, log, app + keep).isEmpty())
     }
 }

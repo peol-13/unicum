@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
@@ -110,8 +112,8 @@ private fun clock(millis: Long): String = MealTime.format(Caffeine.minuteOfDay(m
 @Composable
 fun DrinksHomeCard(onDetails: () -> Unit) {
     val day = UnicumAppState.drinkDay
-    var addingFree by remember { mutableStateOf(false) }
-    if (addingFree) AddDrinkDialog(onDismiss = { addingFree = false })
+    var addingCaffeine by remember { mutableStateOf(false) }
+    if (addingCaffeine) AddDrinkDialog(caffeineOnly = true, onDismiss = { addingCaffeine = false })
 
     UnicumCard(onClick = onDetails) {
         CardHeader(Icons.Rounded.WaterDrop, tr("Acqua e caffeina"), action = tr("Dettagli"), onAction = onDetails)
@@ -120,7 +122,7 @@ fun DrinksHomeCard(onDetails: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         CaffeineTotalBlock(day.caffeineMg)
         Spacer(Modifier.height(8.dp))
-        QuickCaffeineChips(day.quickCaffeine, onMore = { addingFree = true })
+        QuickCaffeineChips(day.quickCaffeine, onMore = { addingCaffeine = true })
         if (day.allDoses.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             SleepLine(day.allDoses, day.bedtime)
@@ -136,22 +138,26 @@ private fun waterGoal(): Int = UserSettings.waterGoalMl(UnicumAppState.dayData.a
 private fun WaterBlock(waterMl: Int, goalMl: Int, withChips: Boolean = true) {
     val context = LocalContext.current
     val haptics = rememberHaptics()
+    var addingWater by remember { mutableStateOf(false) }
+    if (addingWater) AddWaterDialog(onDismiss = { addingWater = false })
     AmountRow(waterText(waterMl), "/ " + waterText(goalMl), tr("acqua"))
     Spacer(Modifier.height(6.dp))
     ThinProgress(waterMl / goalMl.coerceAtLeast(1).toFloat(), color = UnicumSecondary, height = 8.dp)
     if (withChips) {
         Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Margini stretti: i tre recipienti e "Altro…" stanno su una riga (con testi lunghi si va a capo)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 DrinkKinds.WATER_GLASS to tr("+ bicchiere"),
                 DrinkKinds.WATER_BOTTLE to tr("+ bottiglietta"),
                 DrinkKinds.WATER_FLASK to tr("+ borraccia")
             ).forEach { (k, label) ->
-                UnicumChip(label, selected = false, compact = true, onClick = {
+                UnicumChip(label, selected = false, compact = true, sidePadding = 8.dp, onClick = {
                     haptics.tick()
                     UnicumAppState.addDrink(context, k.key, k.ml, 0f, withUndo = false)
                 })
             }
+            UnicumChip(tr("Altro…"), selected = false, compact = true, sidePadding = 8.dp, onClick = { addingWater = true })
         }
     }
 }
@@ -169,7 +175,9 @@ private fun QuickCaffeineChips(kinds: List<DrinkKinds.Kind>, onMore: () -> Unit)
     val context = LocalContext.current
     val haptics = rememberHaptics()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        kinds.forEach { k ->
+        kinds.forEach { quick ->
+            // La versione con le quantità di adesso (possono essere appena cambiate)
+            val k = DrinkKinds.byKey(quick.key) ?: quick
             UnicumChip("+ " + k.label.lowercase(io.github.peol13.unicum.i18n.I18n.locale), selected = false, compact = true, onClick = {
                 haptics.tick()
                 UnicumAppState.addDrink(context, k.key, k.ml, k.caffeineMg.toFloat(), withUndo = false)
@@ -244,6 +252,9 @@ private fun CaffeineCurveCard(
     val atBed = Caffeine.atSleep(doses, bedtime).roundToInt()
     val over = atBed > Caffeine.SLEEP_THRESHOLD_MG
 
+    var editingSizes by remember { mutableStateOf(false) }
+    if (editingSizes) DrinkSizesDialog(water = false, onDismiss = { editingSizes = false })
+
     UnicumCard {
         CardHeader(Icons.Rounded.Coffee, tr("Caffeina in corpo"))
         Spacer(Modifier.height(12.dp))
@@ -281,6 +292,9 @@ private fun CaffeineCurveCard(
             }
         }
         if (advice != null) Text(advice, color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.Medium)
+        TextButton(onClick = { editingSizes = true }) {
+            Text(tr("Modifica le quantità"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+        }
         Spacer(Modifier.height(8.dp))
         Text(
             tr("Stima: la caffeina sale in circa un'ora e si dimezza in circa %d ore, ma da persona a persona va da 3 a 7.", Caffeine.HALF_LIFE_H.toInt()) + " " +
@@ -445,6 +459,8 @@ private fun CaffeineChart(
 private fun WaterDetailCard(waterMl: Int, mealWaterMl: Int) {
     var editing by remember { mutableStateOf(false) }
     if (editing) WaterGoalDialog(onDismiss = { editing = false })
+    var editingSizes by remember { mutableStateOf(false) }
+    if (editingSizes) DrinkSizesDialog(water = true, onDismiss = { editingSizes = false })
     val workoutKcal = UnicumAppState.dayData.activities.sumOf { it.calories }
     val goal = waterGoal()
     UnicumCard {
@@ -463,8 +479,13 @@ private fun WaterDetailCard(waterMl: Int, mealWaterMl: Int) {
                  else tr("Nei giorni di allenamento sale in base allo sforzo.")),
             color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
         )
-        TextButton(onClick = { editing = true }) {
-            Text(tr("Cambia il minimo"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+        FlowRow {
+            TextButton(onClick = { editing = true }) {
+                Text(tr("Cambia il minimo"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+            }
+            TextButton(onClick = { editingSizes = true }) {
+                Text(tr("Modifica le quantità"), color = UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -645,15 +666,18 @@ private fun DrinkInsightsCard() {
 // Aggiungere una bevanda
 // ------------------------------------------------------------------
 
-/** Scelta del tipo, quantità, caffeina (calcolata, modificabile) e orario. [initial] = tipo già scelto. */
+/**
+ * Scelta del tipo, quantità, caffeina (calcolata, modificabile) e orario. Con [caffeineOnly] si vedono solo le
+ * bevande con caffeina.
+ */
 @Composable
-fun AddDrinkDialog(initial: DrinkKinds.Kind? = null, onDismiss: () -> Unit) {
+fun AddDrinkDialog(caffeineOnly: Boolean = false, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val haptics = rememberHaptics()
-    var kindKey by remember { mutableStateOf(initial?.key ?: DrinkKinds.ESPRESSO.key) }
+    var kindKey by remember { mutableStateOf(DrinkKinds.ESPRESSO.key) }
     val kind = DrinkKinds.byKey(kindKey)
-    var mlText by remember { mutableStateOf((initial ?: DrinkKinds.ESPRESSO).ml.toString()) }
-    var mgText by remember { mutableStateOf((initial ?: DrinkKinds.ESPRESSO).caffeineMg.toString()) }
+    var mlText by remember { mutableStateOf(DrinkKinds.ESPRESSO.ml.toString()) }
+    var mgText by remember { mutableStateOf(DrinkKinds.ESPRESSO.caffeineMg.toString()) }
     var mgTouched by remember { mutableStateOf(false) }
     var minute by remember { mutableStateOf(if (UnicumAppState.isToday) MealTime.now() else 12 * 60) }
     var minuteTouched by remember { mutableStateOf(false) }
@@ -664,12 +688,13 @@ fun AddDrinkDialog(initial: DrinkKinds.Kind? = null, onDismiss: () -> Unit) {
     }
     val mg = mgText.toIntOrNull() ?: 0
     val noMl = kind != null && kind.ml == 0
-    val valid = (noMl || ml in 1..3000) && mg in 0..1000 && (ml > 0 || mg > 0)
+    val valid = (noMl || ml in 1..3000) && mg in 0..1000 && (ml > 0 || mg > 0) && (!caffeineOnly || mg > 0)
+    val kinds = if (caffeineOnly) DrinkKinds.ALL.filter { it.caffeineMg > 0 } else DrinkKinds.ALL
 
     UnicumDialog(onDismiss, spacing = 12.dp) {
-        Text(tr("Aggiungi una bevanda"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+        Text(if (caffeineOnly) tr("Aggiungi caffeina") else tr("Aggiungi una bevanda"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (DrinkKinds.ALL.map { it.key } + DrinkKinds.OTHER_KEY).forEach { key ->
+            (kinds.map { it.key } + DrinkKinds.OTHER_KEY).forEach { key ->
                 UnicumChip(DrinkKinds.label(key), selected = key == kindKey, compact = true, onClick = {
                     kindKey = key
                     mgTouched = false
@@ -715,4 +740,114 @@ fun AddDrinkDialog(initial: DrinkKinds.Kind? = null, onDismiss: () -> Unit) {
             Text(tr("Annulla"), color = UnicumDark.copy(alpha = .7f))
         }
     }
+}
+
+/** Acqua in una quantità diversa da quelle fisse: si sceglie o si scrive, con l'orario. */
+@Composable
+private fun AddWaterDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val haptics = rememberHaptics()
+    var mlText by remember { mutableStateOf(DrinkKinds.WATER_FREE.ml.toString()) }
+    var minute by remember { mutableStateOf(if (UnicumAppState.isToday) MealTime.now() else 12 * 60) }
+    var minuteTouched by remember { mutableStateOf(false) }
+    val ml = mlText.toIntOrNull() ?: 0
+
+    UnicumDialog(onDismiss, spacing = 12.dp) {
+        Text(tr("Aggiungi acqua"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(100, 250, 330, 750, 1000, 1500).forEach { v ->
+                UnicumChip(waterText(v), selected = v == ml, compact = true, onClick = { mlText = v.toString() })
+            }
+        }
+        NumberField(mlText, { mlText = it }, tr("Quantità"), "ml")
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Orario"), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            MealTimePill(minute, { minute = it; minuteTouched = true }, title = tr("Orario della bevanda"))
+        }
+        UnicumButton(tr("Aggiungi"), enabled = ml in 1..3000, onClick = {
+            haptics.confirm()
+            UnicumAppState.addDrink(context, DrinkKinds.WATER_FREE.key, ml, 0f, minute.takeIf { minuteTouched || !UnicumAppState.isToday })
+            onDismiss()
+        })
+        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+            Text(tr("Annulla"), color = UnicumDark.copy(alpha = .7f))
+        }
+    }
+}
+
+/** "600 ml", "80 mg" o "200 ml · 80 mg". */
+private fun sizeText(k: DrinkKinds.Kind): String =
+    listOfNotNull(k.ml.takeIf { it > 0 }?.let { "$it ml" }, k.caffeineMg.takeIf { it > 0 }?.let { "$it mg" }).joinToString(" · ")
+
+/** Le bevande fisse (acqua o con caffeina): toccandone una si cambiano i suoi ml e la caffeina. */
+@Composable
+private fun DrinkSizesDialog(water: Boolean, onDismiss: () -> Unit) {
+    var editingKey by remember { mutableStateOf<String?>(null) }
+    val kinds = DrinkKinds.ALL.filter { (it.group == DrinkKinds.Group.WATER) == water }
+    val editing = kinds.firstOrNull { it.key == editingKey }
+
+    UnicumDialog(onDismiss, spacing = 12.dp) {
+        if (editing == null) {
+            Text(tr("Modifica le quantità"), color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+            Column {
+                kinds.forEach { k ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { editingKey = k.key }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(k.label, color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        Text(sizeText(k), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail)
+                        Spacer(Modifier.width(10.dp))
+                        Icon(Icons.Rounded.Edit, tr("Modifica"), tint = UnicumPrimary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(tr("Chiudi"), color = UnicumPrimary)
+            }
+        } else {
+            DrinkSizeEditor(editing, onDone = { editingKey = null })
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.DrinkSizeEditor(kind: DrinkKinds.Kind, onDone: () -> Unit) {
+    val standard = DrinkKinds.DEFAULTS.first { it.key == kind.key }
+    val hasMl = standard.ml > 0
+    val hasMg = standard.caffeineMg > 0
+    var mlText by remember(kind.key) { mutableStateOf(kind.ml.toString()) }
+    var mgText by remember(kind.key) { mutableStateOf(kind.caffeineMg.toString()) }
+    val ml = if (hasMl) mlText.toIntOrNull() ?: 0 else 0
+    val mg = if (hasMg) mgText.toIntOrNull() ?: 0 else 0
+    val valid = (!hasMl || ml in 1..3000) && (!hasMg || mg in 1..1000)
+
+    Text(kind.label, color = UnicumDark, style = UnicumType.Section, fontWeight = FontWeight.SemiBold)
+    if (hasMl) NumberField(mlText, { mlText = it }, tr("Quantità"), "ml")
+    if (hasMg) NumberField(mgText, { mgText = it }, tr("Caffeina"), "mg")
+    UnicumButton(tr("Salva"), enabled = valid, onClick = { UserSettings.chooseDrinkSize(kind.key, DrinkKinds.Size(ml, mg)); onDone() })
+    if (kind != standard) {
+        TextButton(onClick = { UserSettings.chooseDrinkSize(kind.key, null); onDone() }, modifier = Modifier.fillMaxWidth()) {
+            Text(tr("Torna a %s", sizeText(standard)), color = UnicumPrimary)
+        }
+    }
+    TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+        Text(tr("Indietro"), color = UnicumDark.copy(alpha = .7f))
+    }
+}
+
+@Composable
+private fun NumberField(value: String, onChange: (String) -> Unit, label: String, suffix: String) {
+    OutlinedTextField(
+        textStyle = unicumFieldTextStyle(),
+        value = value,
+        onValueChange = { onChange(it.filter(Char::isDigit).take(4)) },
+        label = { Text(label) },
+        suffix = { Text(suffix) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = RoundedCornerShape(14.dp),
+        colors = unicumFieldColors(),
+        modifier = Modifier.fillMaxWidth()
+    )
 }
