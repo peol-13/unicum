@@ -247,7 +247,7 @@ fun UnicumScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(UnicumBackground)
-                    .then(if (onSwipeDay != null) Modifier.daySwipe(onSwipeDay) else Modifier)
+                    .then(if (onSwipeDay != null) Modifier.pageSwipe(onSwipeDay) else Modifier)
                     .verticalScroll(scrollState)
                     .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = bottomPad)
             ) {
@@ -414,11 +414,13 @@ fun UnicumLazyScreen(
 }
 
 /**
- * Swipe tra i giorni: il contenuto segue un po' il dito e, oltre una soglia, si passa al giorno prima
- * (verso destra) o dopo (verso sinistra). I grafici toccabili (ipnogramma, peso) hanno la precedenza.
+ * Swipe tra pagine (giorni, settimane, mesi): il contenuto segue un po' il dito e, oltre una soglia, si passa a
+ * quella prima (verso destra) o dopo (verso sinistra). I grafici toccabili (ipnogramma, peso) hanno la precedenza,
+ * come uno swipe annidato più interno. [onSwipe] si chiama quando il vecchio contenuto è già uscito: chiamandolo
+ * prima, quello nuovo si vedrebbe uscire e poi rientrare (due volte).
  */
 @Composable
-private fun Modifier.daySwipe(onSwipe: (Int) -> Boolean): Modifier {
+internal fun Modifier.pageSwipe(onSwipe: (Int) -> Boolean): Modifier {
     val threshold = with(LocalDensity.current) { 90.dp.toPx() }
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -438,15 +440,17 @@ private fun Modifier.daySwipe(onSwipe: (Int) -> Boolean): Modifier {
                     val dir = if (total < 0) 1 else -1
                     val width = size.width.toFloat()
                     scope.launch {
-                        if (abs(total) > threshold && currentOnSwipe(dir)) {
-                            haptics.tick()
-                            // Il vecchio giorno esce, il nuovo entra dal lato opposto
+                        if (abs(total) > threshold) {
+                            // Il vecchio contenuto esce, poi il nuovo entra dal lato opposto
                             offset.animateTo(-dir * width * .35f, tween(110, easing = FastOutLinearInEasing))
-                            offset.snapTo(dir * width * .35f)
-                            offset.animateTo(0f, tween(260, easing = LinearOutSlowInEasing))
-                        } else {
-                            offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+                            if (currentOnSwipe(dir)) {
+                                haptics.tick()
+                                offset.snapTo(dir * width * .35f)
+                                offset.animateTo(0f, tween(260, easing = LinearOutSlowInEasing))
+                                return@launch
+                            }
                         }
+                        offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
                     }
                 },
                 onDragCancel = { scope.launch { offset.animateTo(0f) } },

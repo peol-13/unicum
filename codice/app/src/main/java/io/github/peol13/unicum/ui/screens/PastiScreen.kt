@@ -153,12 +153,17 @@ fun PastiScreen(onNavigate: (Route) -> Unit) {
     if (shopping) ShoppingSheet(monday, onDismiss = { shopping = false })
     if (intro) PlanIntroSheet(monday, onDone = { intro = false })
 
-    UnicumScreen(selectedItem = Route.Pasti, onNavigate = onNavigate) {
+    UnicumScreen(
+        selectedItem = Route.Pasti,
+        onNavigate = onNavigate,
+        // Swipe = settimana prima o dopo, come le frecce
+        onSwipeDay = { dir -> dayText = day.plusWeeks(dir.toLong()).toString(); true }
+    ) {
         ScreenTitle(tr("Pasti"), tr("Il tuo piano della settimana")) { ProfileAvatar() }
         Spacer(Modifier.height(8.dp))
         DateStepper(
             label = if (monday == DateUtils.weekStart(today)) tr("Questa settimana") else DateUtils.weekLabel(monday),
-            subtitle = DateUtils.weekLabel(monday),
+            subtitle = if (monday == DateUtils.weekStart(today)) DateUtils.weekLabel(monday) else monday.year.toString(),
             onPrevious = { dayText = day.minusDays(7).toString() },
             onNext = { dayText = day.plusDays(7).toString() },
             canGoNext = true

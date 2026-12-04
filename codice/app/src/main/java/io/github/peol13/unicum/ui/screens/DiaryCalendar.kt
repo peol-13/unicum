@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +47,7 @@ import io.github.peol13.unicum.ui.components.DeficitRed
 import io.github.peol13.unicum.ui.components.DeficitYellow
 import io.github.peol13.unicum.ui.components.UnicumCard
 import io.github.peol13.unicum.ui.components.UnicumSegmented
+import io.github.peol13.unicum.ui.components.pageSwipe
 import io.github.peol13.unicum.ui.components.rememberHaptics
 import io.github.peol13.unicum.ui.theme.UnicumDark
 import io.github.peol13.unicum.ui.theme.UnicumPrimary
@@ -56,7 +58,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 /**
- * Calendario del Diario: in alto cosa colora i giorni (calorie, sonno, prontezza), poi il mese con le frecce
+ * Calendario del Diario: in alto cosa colora i giorni (calorie, sonno, prontezza), poi il mese con le frecce (o lo swipe)
  * e la griglia. Il puntino sotto il numero = allenamento. Toccando un giorno passato o oggi lo si sceglie.
  * [days] = null finché il mese non è caricato (caselle senza colore).
  */
@@ -80,59 +82,67 @@ internal fun DiaryCalendar(
         onSelect = { onMode(DiaryColorMode.entries[it]) }
     )
     Spacer(Modifier.height(4.dp))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { haptics.tick(); onMonth(month.minusMonths(1)) }) {
-            Icon(Icons.Rounded.ChevronLeft, tr("Mese precedente"), tint = UnicumPrimary, modifier = Modifier.size(30.dp))
+    // Swipe sul mese = mese prima o dopo, come le frecce (niente mesi futuri)
+    Column(
+        Modifier.fillMaxWidth().pageSwipe { dir ->
+            val target = month.plusMonths(dir.toLong())
+            (target <= current).also { if (it) onMonth(target) }
         }
-        Text(
-            monthLabel(month), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
-        )
-        val canNext = month < current
-        IconButton(onClick = { haptics.tick(); onMonth(month.plusMonths(1)) }, enabled = canNext) {
-            Icon(
-                Icons.Rounded.ChevronRight, tr("Mese successivo"),
-                tint = if (canNext) UnicumPrimary else UnicumDark.copy(alpha = .25f), modifier = Modifier.size(30.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { haptics.tick(); onMonth(month.minusMonths(1)) }) {
+                Icon(Icons.Rounded.ChevronLeft, tr("Mese precedente"), tint = UnicumPrimary, modifier = Modifier.size(30.dp))
+            }
+            Text(
+                monthLabel(month), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
             )
-        }
-    }
-
-    UnicumCard(padding = 12.dp) {
-        val cells = DiaryMonth.grid(month)
-        // Iniziali da lunedì a domenica (la prima settimana piena qualunque va bene)
-        val monday = DateUtils.weekStart(month.atDay(1))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            DateUtils.weekDays(monday).forEach {
-                Text(
-                    DateUtils.weekdayInitial(it), color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption,
-                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
+            val canNext = month < current
+            IconButton(onClick = { haptics.tick(); onMonth(month.plusMonths(1)) }, enabled = canNext) {
+                Icon(
+                    Icons.Rounded.ChevronRight, tr("Mese successivo"),
+                    tint = if (canNext) UnicumPrimary else UnicumDark.copy(alpha = .25f), modifier = Modifier.size(30.dp)
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
-        val goal = UserSettings.targetDeficitKcal
-        cells.chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                week.forEach { date ->
-                    Box(Modifier.weight(1f).aspectRatio(1f)) {
-                        if (date != null) {
-                            val day = byDate[date]
-                            DayCell(
-                                date = date,
-                                level = day?.let { DiaryMonth.level(it, mode, goal) } ?: DiaryLevel.NONE,
-                                trained = day?.trained == true,
-                                isToday = date == DateUtils.today(),
-                                isFuture = date.isAfter(DateUtils.today()),
-                                isSelected = date == selected,
-                                onClick = { haptics.tick(); onSelect(date) }
-                            )
+
+        UnicumCard(padding = 12.dp) {
+            val cells = DiaryMonth.grid(month)
+            // Iniziali da lunedì a domenica (la prima settimana piena qualunque va bene)
+            val monday = DateUtils.weekStart(month.atDay(1))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                DateUtils.weekDays(monday).forEach {
+                    Text(
+                        DateUtils.weekdayInitial(it), color = UnicumDark.copy(alpha = .5f), style = UnicumType.Caption,
+                        textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            val goal = UserSettings.targetDeficitKcal
+            cells.chunked(7).forEach { week ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    week.forEach { date ->
+                        Box(Modifier.weight(1f).aspectRatio(1f)) {
+                            if (date != null) {
+                                val day = byDate[date]
+                                DayCell(
+                                    date = date,
+                                    level = day?.let { DiaryMonth.level(it, mode, goal) } ?: DiaryLevel.NONE,
+                                    trained = day?.trained == true,
+                                    isToday = date == DateUtils.today(),
+                                    isFuture = date.isAfter(DateUtils.today()),
+                                    isSelected = date == selected,
+                                    onClick = { haptics.tick(); onSelect(date) }
+                                )
+                            }
                         }
                     }
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            Legend(mode)
         }
-        Spacer(Modifier.height(4.dp))
-        Legend(mode)
     }
 }
 

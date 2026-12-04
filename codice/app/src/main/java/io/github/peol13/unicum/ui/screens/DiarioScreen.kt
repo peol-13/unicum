@@ -1,6 +1,8 @@
 package io.github.peol13.unicum.ui.screens
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +27,7 @@ import io.github.peol13.unicum.ui.components.AddEntryDialogs
 import io.github.peol13.unicum.ui.components.AddFabMenu
 import io.github.peol13.unicum.ui.components.ScreenTitle
 import io.github.peol13.unicum.ui.components.UnicumScreen
+import io.github.peol13.unicum.ui.components.pageSwipe
 import io.github.peol13.unicum.ui.components.rememberAddEntryState
 import java.time.YearMonth
 
@@ -58,7 +61,6 @@ fun DiarioScreen(onNavigate: (Route) -> Unit) {
     UnicumScreen(
         selectedItem = Route.Diario,
         onNavigate = onNavigate,
-        onSwipeDay = { UnicumAppState.shiftDay(context, it) },
         floatingActionButton = {
             AddFabMenu(onAddMeal = { adding.addMeal() }, onAddActivity = adding::addActivity)
         }
@@ -77,6 +79,9 @@ fun DiarioScreen(onNavigate: (Route) -> Unit) {
         )
         Spacer(Modifier.height(20.dp))
 
-        DayTimeline(onNavigate = onNavigate, adding = adding, onAddDrink = { addingDrink = true })
+        // Swipe sulla linea = giorno prima o dopo (sul calendario cambia il mese)
+        Column(Modifier.fillMaxWidth().pageSwipe { UnicumAppState.shiftDay(context, it) }) {
+            DayTimeline(onNavigate = onNavigate, adding = adding, onAddDrink = { addingDrink = true })
+        }
     }
 }
