@@ -1,0 +1,3 @@
+# Copia in .dev.vars (ignorato da git) per provare in locale con `npm run dev`.
+APP_TOKEN=prova-app
+MCP_SECRET=prova-mcp

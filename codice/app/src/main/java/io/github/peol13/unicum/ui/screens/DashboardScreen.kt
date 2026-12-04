@@ -105,6 +105,7 @@ fun DashboardScreen(onNavigate: (Route) -> Unit) {
         Spacer(Modifier.height(14.dp))
         UpdateBanner()
         WhatsNewOnUpdate()
+        McpRequestsOnHome()
         if (UnicumAppState.isToday) FirstStepsCard(onAddMeal = { adding.addMeal() })
         if (UnicumAppState.isToday) FeedbackCard()
         if (UnicumAppState.isToday) WeekStoryTeaser(onOpen = { onNavigate(Route.WeekStory(lastCompletedWeek())) })

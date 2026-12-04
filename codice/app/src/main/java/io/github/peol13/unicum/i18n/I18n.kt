@@ -41,7 +41,7 @@ object I18n {
 
     /** File del catalogo, in ordine; ogni voce può stare in uno qualunque. */
     val FILES = listOf(
-        "common", "home", "meals", "workouts", "profile", "setup", "stats", "data", "drinks", "plan"
+        "common", "home", "meals", "workouts", "profile", "setup", "stats", "data", "drinks", "plan", "mcp"
     )
 
     private val current = mutableStateOf(AppLanguage.IT)

@@ -1,0 +1,14 @@
+name = "unicum-mcp"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# I segreti NON stanno qui: si impostano con
+#   npx wrangler secret put APP_TOKEN    (lo usa l'app per mandare i dati)
+#   npx wrangler secret put MCP_SECRET   (va nell'indirizzo da dare a Claude: /mcp/<MCP_SECRET>)
+# In locale stanno in .dev.vars (ignorato da git, modello .dev.vars.example).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unicum-mcp"
+# Scritto da `wrangler d1 create unicum-mcp`; in locale basta un valore qualsiasi.
+database_id = "00000000-0000-0000-0000-000000000000"

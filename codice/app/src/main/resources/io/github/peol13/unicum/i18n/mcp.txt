@@ -1,0 +1,135 @@
+# Traduzioni di UNICUM (1.5.0): collegamento alla tua AI (server MCP) e richieste da confermare.
+# it: = testo scritto nel codice (chiave). Segnaposto %d %s uguali in tutte le lingue; \n = a capo.
+
+it: Richiesta dalla tua AI
+en: Request from your AI
+es: Solicitud de tu IA
+fr: Demande de ton IA
+de: Anfrage deiner KI
+pt: Pedido da sua IA
+
+it: Non applicata: %s
+en: Not applied: %s
+es: No aplicada: %s
+fr: Non appliquée : %s
+de: Nicht übernommen: %s
+pt: Não aplicada: %s
+
+it: Altre in attesa: %d
+en: Others waiting: %d
+es: Otras en espera: %d
+fr: Autres en attente : %d
+de: Weitere wartend: %d
+pt: Outras aguardando: %d
+
+it: Accetta
+en: Accept
+es: Aceptar
+fr: Accepter
+de: Annehmen
+pt: Aceitar
+
+it: Scarta
+en: Discard
+es: Descartar
+fr: Rejeter
+de: Verwerfen
+pt: Descartar
+
+it: Più tardi
+en: Later
+es: Más tarde
+fr: Plus tard
+de: Später
+pt: Mais tarde
+
+it: Aggiungere %d seduta al programma
+en: Add %d session to the plan
+es: Añadir %d sesión al plan
+fr: Ajouter %d séance au programme
+de: %d Einheit zum Plan hinzufügen
+pt: Adicionar %d sessão ao plano
+
+it: Aggiungere %d sedute al programma
+en: Add %d sessions to the plan
+es: Añadir %d sesiones al plan
+fr: Ajouter %d séances au programme
+de: %d Einheiten zum Plan hinzufügen
+pt: Adicionar %d sessões ao plano
+
+it: Il programma passa da Notion all'app: le sedute di Notion vengono copiate nell'app e Notion si scollega.
+en: The plan moves from Notion to the app: Notion's sessions are copied into the app and Notion is disconnected.
+es: El plan pasa de Notion a la app: las sesiones de Notion se copian en la app y Notion se desconecta.
+fr: Le programme passe de Notion à l'app : les séances de Notion sont copiées dans l'app et Notion est déconnecté.
+de: Der Plan wechselt von Notion in die App: Die Einheiten aus Notion werden in die App kopiert und Notion wird getrennt.
+pt: O plano passa do Notion para o app: as sessões do Notion são copiadas para o app e o Notion é desconectado.
+
+it: Modificare la seduta "%s"
+en: Change the session "%s"
+es: Modificar la sesión "%s"
+fr: Modifier la séance « %s »
+de: Einheit „%s“ ändern
+pt: Alterar a sessão "%s"
+
+it: Togliere la seduta "%s" dal programma
+en: Remove the session "%s" from the plan
+es: Quitar la sesión "%s" del plan
+fr: Retirer la séance « %s » du programme
+de: Einheit „%s“ aus dem Plan entfernen
+pt: Remover a sessão "%s" do plano
+
+it: Registrare %d cibo nel diario
+en: Log %d food in the diary
+es: Registrar %d alimento en el diario
+fr: Enregistrer %d aliment dans le journal
+de: %d Lebensmittel ins Tagebuch eintragen
+pt: Registrar %d alimento no diário
+
+it: Registrare %d cibi nel diario
+en: Log %d foods in the diary
+es: Registrar %d alimentos en el diario
+fr: Enregistrer %d aliments dans le journal
+de: %d Lebensmittel ins Tagebuch eintragen
+pt: Registrar %d alimentos no diário
+
+it: Scrivere il piano dei pasti di %d giorno
+en: Write the meal plan for %d day
+es: Escribir el plan de comidas de %d día
+fr: Écrire le plan de repas de %d jour
+de: Den Mahlzeitenplan für %d Tag schreiben
+pt: Escrever o plano de refeições de %d dia
+
+it: Scrivere il piano dei pasti di %d giorni
+en: Write the meal plan for %d days
+es: Escribir el plan de comidas de %d días
+fr: Écrire le plan de repas de %d jours
+de: Den Mahlzeitenplan für %d Tage schreiben
+pt: Escrever o plano de refeições de %d dias
+
+it: Scrivere le sensazioni di un allenamento
+en: Write how a workout felt
+es: Escribir las sensaciones de un entrenamiento
+fr: Écrire les sensations d'un entraînement
+de: Notieren, wie sich ein Training angefühlt hat
+pt: Escrever as sensações de um treino
+
+it: Richiesta non riconosciuta
+en: Request not recognized
+es: Solicitud no reconocida
+fr: Demande non reconnue
+de: Anfrage nicht erkannt
+pt: Pedido não reconhecido
+
+it: Seduta non trovata
+en: Session not found
+es: Sesión no encontrada
+fr: Séance introuvable
+de: Einheit nicht gefunden
+pt: Sessão não encontrada
+
+it: Data non valida
+en: Invalid date
+es: Fecha no válida
+fr: Date non valide
+de: Ungültiges Datum
+pt: Data inválida

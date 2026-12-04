@@ -43,13 +43,16 @@ android {
         targetSdk = 37
         // versionCode: +1 a ogni APK pubblicato (Android installa sopra solo se è più alto)
         versionCode = 8
-        versionName = "1.4.0"
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "PERSONAL_HRV_FROM", personalField("hrv_from"))
         buildConfigField("String", "PERSONAL_NOTION_PLAN", personalField("notion_plan_database"))
         buildConfigField("String", "PERSONAL_RUN_GOAL_SHORT", personalField("run_goal_short"))
+        // Server MCP (1.5, prova solo per chi compila): indirizzo e token con cui l'app manda i dati. Vuoti = spento.
+        buildConfigField("String", "PERSONAL_MCP_URL", personalField("mcp_url"))
+        buildConfigField("String", "PERSONAL_MCP_TOKEN", personalField("mcp_token"))
         buildConfigField(
             "String", "ANON_COUNT_URL",
             if (anonSite.isEmpty()) "\"\"" else "\"https://$anonSite.goatcounter.com/api/v0/count\""

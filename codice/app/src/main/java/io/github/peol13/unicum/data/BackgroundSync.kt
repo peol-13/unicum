@@ -81,6 +81,7 @@ object BackgroundSync {
             }
         }
         step("Notion") { NotionPlan.sync(app, force = false) }
+        step("MCP") { McpSync.sync(app) }
         step("Backup automatico") {
             when (val r = AutoBackup.run(app)) {
                 is AutoBackup.Outcome.Saved -> notes += tr("backup fatto")

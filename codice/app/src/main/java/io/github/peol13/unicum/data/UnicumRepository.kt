@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import io.github.peol13.unicum.data.db.ActivityEntity
 import io.github.peol13.unicum.data.db.DailyMetricEntity
+import io.github.peol13.unicum.data.db.DrinkEntity
 import io.github.peol13.unicum.data.db.SleepEntity
 import io.github.peol13.unicum.data.db.MealEntity
 import io.github.peol13.unicum.data.db.UnicumDatabase
@@ -78,6 +79,14 @@ object UnicumRepository {
 
     suspend fun mealEntitiesBetween(context: Context, from: String, to: String): List<MealEntity> =
         withContext(Dispatchers.IO) { dao(context).mealsBetween(from, to).first() }
+
+    /** Allenamenti e attività (a mano e importati) dei giorni da [from] a [to]. */
+    suspend fun activityEntitiesBetween(context: Context, from: String, to: String): List<ActivityEntity> =
+        withContext(Dispatchers.IO) { dao(context).activitiesBetween(from, to).first() }
+
+    /** Acqua e caffeina bevute fuori dai pasti dei giorni da [from] a [to]. */
+    suspend fun drinkEntitiesBetween(context: Context, from: String, to: String): List<DrinkEntity> =
+        withContext(Dispatchers.IO) { dao(context).drinksBetween(from, to) }
 
     suspend fun deleteMeal(context: Context, id: Long) = withContext(Dispatchers.IO) {
         dao(context).deleteMealById(id)

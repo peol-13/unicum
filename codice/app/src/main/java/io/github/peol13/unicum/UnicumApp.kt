@@ -409,6 +409,7 @@ object UnicumAppState {
                     }
                 }
                 reload(context)
+                launch { io.github.peol13.unicum.data.McpSync.sync(context, force = true) }
             } finally {
                 val left = 700 - (System.currentTimeMillis() - started)
                 if (left > 0) kotlinx.coroutines.delay(left)
@@ -420,6 +421,8 @@ object UnicumAppState {
     /** Sincronizza all'apertura dell'app se ci sono permessi e l'ultima volta è passato un po'. */
     fun autoSync(context: Context, minIntervalMillis: Long = 10 * 60_000L) {
         scope.launch { NotionPlan.sync(context, force = false) }
+        // Copia dei dati per la tua AI (server MCP, se configurato) e richieste in attesa
+        scope.launch { io.github.peol13.unicum.data.McpSync.sync(context) }
         // Backup automatico: se è passato un giorno dall'ultimo
         scope.launch { AutoBackup.run(context) }
         val resync = (UserSettings.needsStagesResync || UserSettings.needsHealthHistory) && UserSettings.lastSyncMillis != 0L

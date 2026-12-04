@@ -66,9 +66,18 @@ object LocalPlan {
         save(LocalPlanData(if (replace) fresh else data.runs + fresh, sourceName ?: data.sourceName, System.currentTimeMillis()))
     }
 
+    /**
+     * Il programma preso da Notion (con le modifiche fatte nell'app) diventa quello dell'app, **con gli stessi id**:
+     * sensazioni delle sedute senza orologio ([WorkoutFeedback.planKey]) e abbinamenti restano validi. Lo usa il
+     * passaggio da Notion all'app quando l'AI scrive il programma ([McpSync]).
+     */
+    fun adopt(runs: List<PlannedRun>, sourceName: String?) =
+        save(LocalPlanData(runs.distinctBy { it.id }, sourceName, System.currentTimeMillis()))
+
     /** Aggiunge o sostituisce (stesso id) una seduta. */
     fun upsert(run: PlannedRun) {
-        val r = if (run.id.startsWith(ID_PREFIX)) run else run.copy(id = newId())
+        // Le sedute venute da Notion ([adopt]) tengono il loro id: cambiarlo creerebbe un doppione
+        val r = if (run.id.startsWith(ID_PREFIX) || data.runs.any { it.id == run.id }) run else run.copy(id = newId())
         save(data.copy(runs = data.runs.filter { it.id != r.id } + r))
     }
 

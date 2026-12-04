@@ -8,3 +8,6 @@ hrv_from=
 notion_plan_database=
 # Obiettivo di corsa a breve termine: km|ritmo|scadenza, per esempio 10|5:45|2027-06-30
 run_goal_short=
+# Server MCP di UNICUM (cartella mcp/ del repository): indirizzo del Worker e APP_TOKEN. Vuoti = spento.
+mcp_url=
+mcp_token=
