@@ -1,0 +1,240 @@
+# Traduzioni di UNICUM: account (accesso e registrazione con codice per email).
+# it: = testo scritto nel codice (chiave). Segnaposto %d %s uguali in tutte le lingue; \n = a capo.
+
+it: Accedi o registrati
+en: Sign in or sign up
+es: Inicia sesión o regístrate
+fr: Connecte-toi ou inscris-toi
+de: Anmelden oder registrieren
+pt: Entra ou regista-te
+
+it: Account
+en: Account
+es: Cuenta
+fr: Compte
+de: Konto
+pt: Conta
+
+it: Per il backup sul cloud e per l'AI
+en: For cloud backup and for the AI
+es: Para la copia de seguridad en la nube y para la IA
+fr: Pour la sauvegarde dans le cloud et pour l'IA
+de: Für das Cloud-Backup und für die KI
+pt: Para a cópia de segurança na nuvem e para a IA
+
+it: Ti serve un account solo per il backup sul cloud e per l'AI. Il resto di UNICUM funziona anche senza. Scrivi la tua email: ti mandiamo un codice di 6 cifre, e se non hai ancora un account si crea da solo.
+en: You only need an account for cloud backup and for the AI. The rest of UNICUM works without one. Write your email: we send you a 6-digit code, and if you don't have an account yet, one is created for you.
+es: Solo necesitas una cuenta para la copia en la nube y para la IA. El resto de UNICUM funciona sin ella. Escribe tu correo: te enviamos un código de 6 cifras y, si aún no tienes cuenta, se crea sola.
+fr: Il te faut un compte seulement pour la sauvegarde dans le cloud et pour l'IA. Le reste d'UNICUM fonctionne sans. Écris ton e-mail : on t'envoie un code à 6 chiffres, et si tu n'as pas encore de compte, il se crée tout seul.
+de: Ein Konto brauchst du nur für das Cloud-Backup und für die KI. Der Rest von UNICUM funktioniert auch ohne. Schreib deine E-Mail: Wir schicken dir einen 6-stelligen Code, und wenn du noch kein Konto hast, wird es automatisch angelegt.
+pt: Só precisas de uma conta para a cópia de segurança na nuvem e para a IA. O resto do UNICUM funciona sem ela. Escreve o teu e-mail: enviamos-te um código de 6 dígitos e, se ainda não tens conta, ela cria-se sozinha.
+
+it: Email
+en: Email
+es: Correo electrónico
+fr: E-mail
+de: E-Mail
+pt: E-mail
+
+it: Invia il codice
+en: Send the code
+es: Enviar el código
+fr: Envoyer le code
+de: Code senden
+pt: Enviar o código
+
+it: Puoi chiederne un altro tra %d s
+en: You can ask for another in %d s
+es: Puedes pedir otro dentro de %d s
+fr: Tu peux en demander un autre dans %d s
+de: Du kannst in %d s einen neuen anfordern
+pt: Podes pedir outro dentro de %d s
+
+it: Ti abbiamo scritto a %s. Il codice vale 10 minuti: guarda anche nella posta indesiderata.
+en: We wrote to %s. The code is valid for 10 minutes: check your spam folder too.
+es: Te hemos escrito a %s. El código vale 10 minutos: mira también en el correo no deseado.
+fr: On t'a écrit à %s. Le code est valable 10 minutes : regarde aussi dans les courriers indésirables.
+de: Wir haben an %s geschrieben. Der Code gilt 10 Minuten: Schau auch im Spam-Ordner nach.
+pt: Escrevemos para %s. O código é válido por 10 minutos: vê também no correio não solicitado.
+
+it: Codice di 6 cifre
+en: 6-digit code
+es: Código de 6 cifras
+fr: Code à 6 chiffres
+de: 6-stelliger Code
+pt: Código de 6 dígitos
+
+it: Controllo…
+en: Checking…
+es: Comprobando…
+fr: Vérification…
+de: Prüfe…
+pt: A verificar…
+
+it: Entra
+en: Sign in
+es: Entrar
+fr: Entrer
+de: Anmelden
+pt: Entrar
+
+it: Rimanda il codice tra %d s
+en: Resend the code in %d s
+es: Reenviar el código en %d s
+fr: Renvoyer le code dans %d s
+de: Code erneut senden in %d s
+pt: Reenviar o código em %d s
+
+it: Rimanda il codice
+en: Resend the code
+es: Reenviar el código
+fr: Renvoyer le code
+de: Code erneut senden
+pt: Reenviar o código
+
+it: Il tuo account
+en: Your account
+es: Tu cuenta
+fr: Ton compte
+de: Dein Konto
+pt: A tua conta
+
+it: Con l'account potrai tenere il backup sul cloud e usare l'AI. Per ora hai solo creato l'accesso: non viene caricato nessun dato.
+en: With the account you will be able to keep a cloud backup and use the AI. For now you have only created the login: no data is uploaded.
+es: Con la cuenta podrás tener la copia en la nube y usar la IA. Por ahora solo has creado el acceso: no se sube ningún dato.
+fr: Avec le compte tu pourras garder la sauvegarde dans le cloud et utiliser l'IA. Pour l'instant tu as seulement créé l'accès : aucune donnée n'est envoyée.
+de: Mit dem Konto kannst du das Cloud-Backup behalten und die KI nutzen. Bisher hast du nur den Zugang angelegt: Es werden keine Daten hochgeladen.
+pt: Com a conta poderás ter a cópia na nuvem e usar a IA. Por agora só criaste o acesso: não é enviado nenhum dado.
+
+it: Esco…
+en: Signing out…
+es: Saliendo…
+fr: Déconnexion…
+de: Abmelden…
+pt: A sair…
+
+it: Esci da questo telefono
+en: Sign out of this phone
+es: Salir de este teléfono
+fr: Se déconnecter de ce téléphone
+de: Auf diesem Handy abmelden
+pt: Sair deste telemóvel
+
+it: Elimina l'account
+en: Delete the account
+es: Eliminar la cuenta
+fr: Supprimer le compte
+de: Konto löschen
+pt: Eliminar a conta
+
+it: Eliminare l'account?
+en: Delete the account?
+es: ¿Eliminar la cuenta?
+fr: Supprimer le compte ?
+de: Konto löschen?
+pt: Eliminar a conta?
+
+it: Il server cancella il tuo account e tutto quello che c'è collegato. I dati dell'app sul telefono restano.
+en: The server deletes your account and everything linked to it. The app data on your phone stays.
+es: El servidor borra tu cuenta y todo lo que está vinculado. Los datos de la app en el teléfono se quedan.
+fr: Le serveur supprime ton compte et tout ce qui y est lié. Les données de l'app sur le téléphone restent.
+de: Der Server löscht dein Konto und alles, was damit verbunden ist. Die App-Daten auf dem Handy bleiben.
+pt: O servidor apaga a tua conta e tudo o que está ligado a ela. Os dados da app no telemóvel ficam.
+
+it: Nessuna connessione al server: controlla la rete e riprova
+en: Can't reach the server: check your network and try again
+es: Sin conexión con el servidor: revisa la red e inténtalo de nuevo
+fr: Pas de connexion au serveur : vérifie le réseau et réessaie
+de: Keine Verbindung zum Server: Prüfe das Netz und versuche es erneut
+pt: Sem ligação ao servidor: verifica a rede e tenta de novo
+
+it: Controlla l'indirizzo email
+en: Check the email address
+es: Revisa la dirección de correo
+fr: Vérifie l'adresse e-mail
+de: Prüfe die E-Mail-Adresse
+pt: Verifica o endereço de e-mail
+
+it: Codice sbagliato: controlla le cifre
+en: Wrong code: check the digits
+es: Código incorrecto: revisa las cifras
+fr: Code incorrect : vérifie les chiffres
+de: Falscher Code: Prüfe die Ziffern
+pt: Código errado: verifica os dígitos
+
+it: Codice scaduto: chiedine uno nuovo
+en: Code expired: ask for a new one
+es: Código caducado: pide uno nuevo
+fr: Code expiré : demandes-en un nouveau
+de: Code abgelaufen: Fordere einen neuen an
+pt: Código expirado: pede um novo
+
+it: Aspetta qualche secondo prima di chiedere un altro codice
+en: Wait a few seconds before asking for another code
+es: Espera unos segundos antes de pedir otro código
+fr: Attends quelques secondes avant de demander un autre code
+de: Warte ein paar Sekunden, bevor du einen weiteren Code anforderst
+pt: Espera alguns segundos antes de pedir outro código
+
+it: Troppi codici richiesti: riprova tra un'ora
+en: Too many codes requested: try again in an hour
+es: Demasiados códigos pedidos: inténtalo dentro de una hora
+fr: Trop de codes demandés : réessaie dans une heure
+de: Zu viele Codes angefordert: Versuche es in einer Stunde erneut
+pt: Demasiados códigos pedidos: tenta de novo daqui a uma hora
+
+it: Non sono riuscito a mandare l'email: riprova tra poco
+en: I couldn't send the email: try again shortly
+es: No he podido enviar el correo: inténtalo de nuevo en un rato
+fr: Je n'ai pas pu envoyer l'e-mail : réessaie dans un instant
+de: Die E-Mail konnte nicht gesendet werden: Versuche es gleich noch einmal
+pt: Não consegui enviar o e-mail: tenta de novo daqui a pouco
+
+it: Il codice ha 6 cifre
+en: The code has 6 digits
+es: El código tiene 6 cifras
+fr: Le code a 6 chiffres
+de: Der Code hat 6 Ziffern
+pt: O código tem 6 dígitos
+
+it: Errore del server (%d)
+en: Server error (%d)
+es: Error del servidor (%d)
+fr: Erreur du serveur (%d)
+de: Serverfehler (%d)
+pt: Erro do servidor (%d)
+
+it: Ti serve un account solo per il backup sul cloud e per l'AI. Il resto di UNICUM funziona anche senza. Entra con il tuo account Google: se non hai ancora un account UNICUM si crea da solo. Di Google usiamo solo la tua email.
+en: You only need an account for cloud backup and for the AI. The rest of UNICUM works without one. Sign in with your Google account: if you don't have a UNICUM account yet, one is created for you. From Google we only use your email.
+es: Solo necesitas una cuenta para la copia en la nube y para la IA. El resto de UNICUM funciona sin ella. Entra con tu cuenta de Google: si aún no tienes cuenta de UNICUM, se crea sola. De Google solo usamos tu correo.
+fr: Il te faut un compte seulement pour la sauvegarde dans le cloud et pour l'IA. Le reste d'UNICUM fonctionne sans. Connecte-toi avec ton compte Google : si tu n'as pas encore de compte UNICUM, il se crée tout seul. De Google, on n'utilise que ton e-mail.
+de: Ein Konto brauchst du nur für das Cloud-Backup und für die KI. Der Rest von UNICUM funktioniert auch ohne. Melde dich mit deinem Google-Konto an: Wenn du noch kein UNICUM-Konto hast, wird es automatisch angelegt. Von Google verwenden wir nur deine E-Mail.
+pt: Só precisas de uma conta para a cópia de segurança na nuvem e para a IA. O resto do UNICUM funciona sem ela. Entra com a tua conta Google: se ainda não tens conta UNICUM, ela cria-se sozinha. Da Google usamos só o teu e-mail.
+
+it: Continua con Google
+en: Continue with Google
+es: Continuar con Google
+fr: Continuer avec Google
+de: Weiter mit Google
+pt: Continuar com a Google
+
+it: Accesso con Google non ancora configurato
+en: Google sign-in is not set up yet
+es: El acceso con Google aún no está configurado
+fr: La connexion avec Google n'est pas encore configurée
+de: Die Anmeldung mit Google ist noch nicht eingerichtet
+pt: O acesso com a Google ainda não está configurado
+
+it: Accesso con Google non riuscito: riprova
+en: Google sign-in failed: try again
+es: No se pudo entrar con Google: inténtalo de nuevo
+fr: Échec de la connexion avec Google : réessaie
+de: Anmeldung mit Google fehlgeschlagen: Versuche es erneut
+pt: O acesso com a Google falhou: tenta de novo
+
+it: Non c'è nessun account Google su questo telefono: aggiungilo dalle impostazioni di Android
+en: There is no Google account on this phone: add one from Android settings
+es: No hay ninguna cuenta de Google en este teléfono: añádela desde los ajustes de Android
+fr: Il n'y a aucun compte Google sur ce téléphone : ajoute-en un depuis les réglages d'Android
+de: Auf diesem Handy gibt es kein Google-Konto: Füge eines in den Android-Einstellungen hinzu
+pt: Não há nenhuma conta Google neste telemóvel: adiciona uma nas definições do Android

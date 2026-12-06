@@ -11,6 +11,7 @@ import {
   listWrites,
   stats,
 } from "./store";
+import { FoodData, searchFoods } from "./foods";
 
 type Args = Record<string, unknown>;
 
@@ -22,7 +23,7 @@ export interface Tool {
   description: string;
   inputSchema: Record<string, unknown>;
   annotations: { readOnlyHint: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint: boolean };
-  run: (env: Env, owner: string, args: Args) => Promise<unknown>;
+  run: (env: Env, owner: string, args: Args, zone: string) => Promise<unknown>;
 }
 
 // ---- controlli sugli argomenti ----
@@ -50,25 +51,24 @@ function shift(d: string, n: number): string {
   return new Date(Date.parse(d + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** Fuso orario dell'utente (mandato dall'app); "oggi" si calcola lì, non in UTC. */
-let zone = "Europe/Rome";
-
-export function setZone(tz: unknown) {
-  if (typeof tz !== "string" || tz.length === 0) return;
+/** Fuso orario dell'utente (mandato dall'app): "oggi" si calcola lì, non in UTC. Passato a ogni chiamata, mai
+ * globale: lo stesso processo serve più utenti insieme. */
+export function zoneOf(tz: unknown): string {
+  if (typeof tz !== "string" || tz.length === 0) return "Europe/Rome";
   try {
     new Intl.DateTimeFormat("en-CA", { timeZone: tz });
-    zone = tz;
+    return tz;
   } catch {
-    // fuso sconosciuto: resta quello di prima
+    return "Europe/Rome";
   }
 }
 
-function today(): string {
+function today(zone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
-function range(args: Args, maxDays: number, defaultDays: number): { from: string; to: string } {
-  const to = day(args, "al", today());
+function range(args: Args, maxDays: number, defaultDays: number, zone: string): { from: string; to: string } {
+  const to = day(args, "al", today(zone));
   const from = day(args, "dal", shift(to, -(defaultDays - 1)));
   if (from > to) throw new ToolError(`"dal" viene dopo "al"`);
   if (daysBetween(from, to) >= maxDays) throw new ToolError(`al massimo ${maxDays} giorni per volta: dividi l'intervallo`);
@@ -201,6 +201,7 @@ function mealFields(o: Args): Args {
     protein: optNum(o, "proteine", 0, 1000) ?? 0,
     carbs: optNum(o, "carboidrati", 0, 1000) ?? 0,
     fats: optNum(o, "grassi", 0, 1000) ?? 0,
+    barcode: barcode(o),
   };
 }
 
@@ -212,11 +213,25 @@ function planFood(o: Args): Args {
     proteinPer100g: optNum(o, "proteine_100g", 0, 100) ?? 0,
     carbsPer100g: optNum(o, "carboidrati_100g", 0, 100) ?? 0,
     fatsPer100g: optNum(o, "grassi_100g", 0, 100) ?? 0,
+    barcode: barcode(o),
   };
 }
 
 const QUEUED =
+  "Registrata: entra nell'app da sola alla prossima sincronizzazione (di solito quando l'utente apre UNICUM), senza conferma; se è sbagliata l'utente la corregge a mano. Puoi controllarla con lo strumento 'richieste'.";
+const CONFIRMED =
   "Richiesta registrata: si applica quando l'utente apre UNICUM e la conferma. Puoi controllarla con lo strumento 'richieste'.";
+
+/** Prima di scrivere cibi: cercare l'alimento, per usare quelli dell'app invece di inventarne. */
+const USE_FOODS =
+  "Prima cerca ogni cibo con 'cerca_alimenti' e usa un alimento trovato, con il suo 'nome' identico e il suo 'codice' se c'è: va bene anche un prodotto di un'altra marca se è lo stesso cibo con valori simili. Dai un nome nuovo solo se non c'è niente di adatto (es. un piatto fatto in casa), senza quantità nel nome: la quantità va solo in 'grammi'. ";
+
+/** Codice a barre di un prodotto trovato con 'cerca_alimenti'. */
+function barcode(o: Args): string | undefined {
+  const v = optStr(o, "codice", 20);
+  if (v !== undefined && !/^\d{6,20}$/.test(v)) throw new ToolError(`"codice" è il codice a barre dato da cerca_alimenti (solo cifre)`);
+  return v;
+}
 
 const dateRange = {
   dal: { type: "string", description: "Primo giorno, aaaa-mm-gg" },
@@ -233,7 +248,7 @@ export const TOOLS: Tool[] = [
       "Da chiamare per primo. Profilo (sesso, età, peso, obiettivi di calorie e macro), quando l'app ha mandato i dati l'ultima volta, che giorni e allenamenti ci sono, da dove viene il programma, obiettivi di corsa, scarpe, richieste in attesa.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true, openWorldHint: false },
-    run: async (env, owner) => {
+    run: async (env, owner, _args, zone) => {
       const [profile, sync, goals, shoes, plan, s] = await Promise.all([
         getMeta(env, owner, "profile"),
         getMeta(env, owner, "sync"),
@@ -243,7 +258,7 @@ export const TOOLS: Tool[] = [
         stats(env, owner),
       ]);
       return {
-        oggi: today(),
+        oggi: today(zone),
         ultimaSincronizzazione: sync,
         giorni: s.days,
         allenamenti: s.workouts,
@@ -271,8 +286,8 @@ export const TOOLS: Tool[] = [
       },
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
-    run: async (env, owner, args) => {
-      const { from, to } = range(args, 62, 7);
+    run: async (env, owner, args, zone) => {
+      const { from, to } = range(args, 62, 7, zone);
       const days = await getDays(env, owner, from, to);
       const parts = Array.isArray(args.parti) ? (args.parti as unknown[]).filter((p): p is string => typeof p === "string") : null;
       const out = parts && parts.length > 0
@@ -291,8 +306,8 @@ export const TOOLS: Tool[] = [
       properties: { ...dateRange, sport: { type: "string", description: "Filtra per sport (es. Corsa, Palestra, Corpo libero)" } },
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
-    run: async (env, owner, args) => {
-      const { from, to } = range(args, 400, 30);
+    run: async (env, owner, args, zone) => {
+      const { from, to } = range(args, 400, 30, zone);
       const sport = optStr(args, "sport", 40);
       return { dal: from, al: to, allenamenti: await getWorkouts(env, owner, from, to, sport) };
     },
@@ -324,11 +339,15 @@ export const TOOLS: Tool[] = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (env, owner, args) => {
-      const plan = await getMeta<{ source?: string; runs?: Array<{ date?: string | null }> }>(env, owner, "plan");
+      const plan = await getMeta<{ source?: string; runs?: Array<{ data?: string | null; date?: string | null }> }>(env, owner, "plan");
       if (!plan) return { fonte: null, sedute: [] };
       const from = args.dal !== undefined ? day(args, "dal") : null;
       const to = args.al !== undefined ? day(args, "al") : null;
-      const runs = (plan.runs ?? []).filter((r) => (!from || (r.date ?? "") >= from) && (!to || (r.date ?? "9999") <= to));
+      // L'app manda la data della seduta come "data" (prima del 4/12/2026 il filtro guardava "date" e non trovava niente)
+      const runs = (plan.runs ?? []).filter((r) => {
+        const d = r.data ?? r.date ?? null;
+        return (!from || (d ?? "") >= from) && (!to || (d ?? "9999") <= to);
+      });
       return { ...plan, runs: undefined, fonte: plan.source ?? null, sedute: runs };
     },
   },
@@ -338,10 +357,10 @@ export const TOOLS: Tool[] = [
     description: "Il piano dei pasti scritto nell'app (tab Pasti): per ogni giorno i cibi di Colazione, Pranzo, Altro (spuntino) e Cena.",
     inputSchema: { type: "object", properties: dateRange },
     annotations: { readOnlyHint: true, openWorldHint: false },
-    run: async (env, owner, args) => {
+    run: async (env, owner, args, zone) => {
       const plan = await getMeta<{ days?: Record<string, unknown> }>(env, owner, "mealPlan");
-      const to = day(args, "al", shift(today(), 13));
-      const from = day(args, "dal", shift(today(), -7));
+      const to = day(args, "al", shift(today(zone), 13));
+      const from = day(args, "dal", shift(today(zone), -7));
       const days = Object.fromEntries(Object.entries(plan?.days ?? {}).filter(([d]) => d >= from && d <= to));
       return { dal: from, al: to, ...plan, days: undefined, giorni: days };
     },
@@ -360,12 +379,33 @@ export const TOOLS: Tool[] = [
       return { richieste: await listWrites(env, owner, st) };
     },
   },
-  // ---- scrittura (sempre confermata nell'app) ----
+  {
+    name: "cerca_alimenti",
+    title: "Cerca alimenti",
+    description:
+      "Cerca cibi tra gli alimenti dell'utente (suoi, già mangiati, database dell'app) e, se lì non c'è, tra i prodotti confezionati di Open Food Facts. Da usare prima di 'aggiungi_pasti' e 'imposta_piano_pasti'. Valori per 100 g. Se non trovi niente riprova con un sinonimo o meno parole (es. 'panate' invece di 'impanate').",
+    inputSchema: {
+      type: "object",
+      properties: {
+        nomi: { type: "array", items: { type: "string" }, maxItems: 15, description: "I cibi da cercare, senza quantità" },
+      },
+      required: ["nomi"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    run: async (env, owner, args) => {
+      const v = args.nomi;
+      if (!Array.isArray(v) || v.length === 0 || v.length > 15 || v.some((n) => typeof n !== "string" || !n.trim() || n.length > 80))
+        throw new ToolError(`"nomi" deve essere un elenco di 1-15 cibi`);
+      const data = await getMeta<FoodData>(env, owner, "foods");
+      return await searchFoods(data, v.map((n) => (n as string).trim()), env.OFF_SEARCH_URL);
+    },
+  },
+  // ---- scrittura (si applica da sola nell'app; chiede conferma solo per togliere) ----
   {
     name: "aggiungi_sedute",
     title: "Aggiungi sedute al programma",
     description:
-      "Aggiunge sedute al programma di allenamento dell'app (es. un nuovo blocco quando il piano finisce). Se il programma oggi viene da Notion, alla conferma l'app copia nell'app tutte le sedute di Notion, scollega Notion e aggiunge queste. Prima leggi 'programma' e gli allenamenti recenti. " +
+      "Aggiunge sedute al programma di allenamento dell'app (es. un nuovo blocco quando il piano finisce). Se il programma oggi viene da Notion, la richiesta aspetta la conferma nell'app, che poi copia tutte le sedute di Notion, scollega Notion e aggiunge queste. Prima leggi 'programma' e gli allenamenti recenti. " +
       QUEUED,
     inputSchema: {
       type: "object",
@@ -404,13 +444,13 @@ export const TOOLS: Tool[] = [
   {
     name: "elimina_seduta",
     title: "Elimina una seduta",
-    description: "Toglie una seduta dal programma (id da 'programma'). " + QUEUED,
+    description: "Toglie una seduta dal programma (id da 'programma'). " + CONFIRMED,
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     run: async (env, owner, args) => {
       const id = reqStr(args, "id", 200);
       const w = await addWrite(env, owner, "delete_planned", { id });
-      return { richiesta: w, stato: "in attesa", nota: QUEUED };
+      return { richiesta: w, stato: "in attesa", nota: CONFIRMED };
     },
   },
   {
@@ -418,6 +458,8 @@ export const TOOLS: Tool[] = [
     title: "Registra pasti",
     description:
       "Registra nel diario cibi mangiati, uno per voce, con grammi, kcal e macro della porzione. 'pasto' = Colazione, Pranzo, Cena, Altro (o il nome di uno spuntino). " +
+      USE_FOODS +
+      "Se l'app ha l'alimento, calcola lei kcal e macro dai grammi. " +
       QUEUED,
     inputSchema: {
       type: "object",
@@ -437,6 +479,7 @@ export const TOOLS: Tool[] = [
               proteine: { type: "number", description: "g della porzione" },
               carboidrati: { type: "number", description: "g della porzione" },
               grassi: { type: "number", description: "g della porzione" },
+              codice: { type: "string", description: "Codice a barre del prodotto, se 'cerca_alimenti' lo dà" },
             },
             required: ["data", "pasto", "nome", "grammi", "kcal"],
           },
@@ -456,6 +499,7 @@ export const TOOLS: Tool[] = [
     title: "Scrivi il piano dei pasti",
     description:
       "Scrive il piano dei pasti (tab Pasti) dei giorni passati: per ogni giorno sostituisce i pasti indicati. Valori nutrizionali per 100 g; grammi facoltativi. " +
+      USE_FOODS +
       QUEUED,
     inputSchema: {
       type: "object",
@@ -481,6 +525,7 @@ export const TOOLS: Tool[] = [
                       proteine_100g: { type: "number" },
                       carboidrati_100g: { type: "number" },
                       grassi_100g: { type: "number" },
+                      codice: { type: "string", description: "Codice a barre del prodotto, se 'cerca_alimenti' lo dà" },
                     },
                     required: ["nome", "kcal_100g"],
                   },

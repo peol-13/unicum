@@ -681,14 +681,17 @@ fun UnicumButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** Versione più bassa e con testo più piccolo, per i tasti di servizio (es. "Sincronizza ora"). */
+    compact: Boolean = false
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
         // Almeno 52 dp, non esattamente: con il carattere grande del telefono il testo va a capo e deve restare visibile
-        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 38.dp else 52.dp),
+        shape = RoundedCornerShape(if (compact) 12.dp else 16.dp),
+        contentPadding = if (compact) androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp) else ButtonDefaults.ContentPadding,
         colors = ButtonDefaults.buttonColors(
             containerColor = UnicumPrimary,
             contentColor = UnicumOnPrimary,
@@ -696,7 +699,7 @@ fun UnicumButton(
             disabledContentColor = UnicumOnPrimary.copy(alpha = .85f)
         )
     ) {
-        Text(text, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, style = if (compact) UnicumType.Detail else UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

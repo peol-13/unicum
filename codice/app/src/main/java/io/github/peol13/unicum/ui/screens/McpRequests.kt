@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,8 +31,9 @@ import io.github.peol13.unicum.ui.theme.UnicumType
 import kotlinx.coroutines.launch
 
 /**
- * Le richieste di scrittura dell'AI in attesa ([McpSync.pending]): una per volta, con "Accetta" o "Scarta".
- * Niente si scrive nei dati dell'app senza questa conferma. "Più tardi" chiude la finestra fino alla prossima apertura.
+ * Le richieste dell'AI che aspettano conferma ([McpSync.needsConfirmation]: quelle che tolgono qualcosa), una per volta
+ * con "Accetta" o "Scarta"; le altre si applicano da sole. Qui si dice anche se una di quelle non è andata.
+ * "Più tardi" chiude la finestra fino alla prossima apertura.
  */
 @Composable
 fun McpRequestsOnHome() {
@@ -39,25 +43,33 @@ fun McpRequestsOnHome() {
     var later by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val w = McpSync.pending.firstOrNull()
-    if (later || (w == null && problem == null)) return
+    val waiting = McpSync.pending.filter { McpSync.needsConfirmation(it) }
+    val w = waiting.firstOrNull()
+    val shownProblem = problem ?: McpSync.applyProblem
+    if (later || (w == null && shownProblem == null)) return
+    val clearProblem = { problem = null; McpSync.applyProblem = null }
 
     UnicumDialog(onDismiss = { later = true }, spacing = 12.dp) {
         Text(tr("Richiesta dalla tua AI"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
-        problem?.let {
+        shownProblem?.let {
             Text(tr("Non applicata: %s", it), color = UnicumDark.copy(alpha = .85f), style = UnicumType.Detail)
         }
         if (w != null) {
             UnicumCard {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Tutta la richiesta, anche se lunga (scorre): niente si accetta senza poterlo leggere
+                Column(
+                    Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(McpSync.describe(w), color = UnicumDark, style = UnicumType.Detail)
                 }
             }
-            if (McpSync.pending.size > 1) {
-                Text(tr("Altre in attesa: %d", McpSync.pending.size - 1), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail)
+            if (waiting.size > 1) {
+                Text(tr("Altre in attesa: %d", waiting.size - 1), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail)
             }
             UnicumButton(tr("Accetta"), enabled = !busy, onClick = {
                 busy = true
+                clearProblem()
                 scope.launch {
                     problem = McpSync.apply(context, w)
                     UnicumAppState.reloadFromDatabase(context)
@@ -68,12 +80,12 @@ fun McpRequestsOnHome() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(enabled = !busy, onClick = {
                     McpSync.reject(context, w)
-                    problem = null
+                    clearProblem()
                 }) { Text(tr("Scarta"), color = UnicumPrimary) }
                 TextButton(onClick = { later = true }) { Text(tr("Più tardi"), color = UnicumPrimary) }
             }
         } else {
-            UnicumButton(tr("Fatto"), onClick = { problem = null })
+            UnicumButton(tr("Fatto"), onClick = { clearProblem() })
         }
     }
 }

@@ -1,0 +1,35 @@
+name = "unicum-account"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# Account di UNICUM (accesso con codice per email). Worker separato da `unicum-ai` (server MCP).
+# I segreti NON stanno qui: si impostano con
+#   npx wrangler secret put TOKEN_KEY        (48+ caratteri casuali: firma le impronte dei codici; cambiarla invalida i codici in corso)
+#   npx wrangler secret put RESEND_API_KEY   (chiave di Resend per mandare le email)
+#   npx wrangler secret put MAIL_FROM        (mittente, es. "UNICUM <accesso@tuodominio.it>"; senza dominio verificato Resend manda solo a te)
+# In locale stanno in .dev.vars (ignorato da git, modello .dev.vars.example).
+
+# Pulizia di ogni notte: codici scaduti e sessioni scadute
+[triggers]
+crons = ["23 3 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unicum-account"
+# Scritto da `wrangler d1 create unicum-account --jurisdiction eu`; in locale basta un valore qualsiasi.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Limiti di frequenza (al minuto, per IP)
+[[ratelimits]]
+name = "RL_CODE"
+namespace_id = "2001"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "RL_AUTH"
+namespace_id = "2002"
+simple = { limit = 30, period = 60 }
+
+# ID cliente Web di Google (pubblico): destinatario dei token accettati da /v1/google
+[vars]
+GOOGLE_CLIENT_ID = "504454742155-sfpav62tr46oc5lu684rvrat6oh322t9.apps.googleusercontent.com"

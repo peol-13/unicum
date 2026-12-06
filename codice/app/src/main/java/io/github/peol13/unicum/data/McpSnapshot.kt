@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * La copia dei dati che l'app manda al server MCP ([McpSync]) perché la legga l'AI: profilo, giorni (bilancio,
- * pasti, bevande, attività, sonno, metriche), allenamenti con parziali e zone FC, programma, piano dei pasti,
+ * pasti, bevande, attività, sonno, metriche), alimenti conosciuti, allenamenti con parziali e zone FC, programma, piano dei pasti,
  * obiettivi e scarpe. **Mai** token (Notion), statistiche dell'app o identificativi del telefono.
  * Le chiavi dei giorni sono le "parti" dello strumento `giorni` del server (mcp/src/tools.ts).
  */
@@ -130,6 +130,7 @@ object McpSnapshot {
             put("profile", profile())
             put("plan", plan())
             put("mealPlan", mealPlan())
+            put("foods", McpFoods.snapshot(app))
             put("goals", runCatching { mcpJson.encodeToJsonElement(RunGoals.serializer(), RunGoalStore.load(app)) }.getOrDefault(JsonNull))
             put("shoes", JsonArray(Shoes.data.shoes.map { mcpJson.encodeToJsonElement(Shoe.serializer(), it) }))
             put("days", dayList)

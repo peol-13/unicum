@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
         io.github.peol13.unicum.data.LocalPlan.init(applicationContext)
         io.github.peol13.unicum.data.PlanEdits.init(applicationContext)
         io.github.peol13.unicum.data.MealPlan.init(applicationContext)
+        io.github.peol13.unicum.data.McpSync.init(applicationContext)
         Shoes.init(applicationContext)
         io.github.peol13.unicum.data.RunGoalStore.init(applicationContext)
         MealReminders.scheduleAll(applicationContext)
@@ -166,6 +167,15 @@ class MainActivity : ComponentActivity() {
 
     /** Dal widget o da un promemoria: apre la registrazione del pasto o la sezione Allenamenti (una volta sola per Intent). */
     private fun handleIntent(intent: Intent?) {
+        // "Apri UNICUM" o QR della pagina di collegamento della tua AI (App Link https://<server>/collega/<id>)
+        if (intent?.action == Intent.ACTION_VIEW) {
+            io.github.peol13.unicum.data.McpSync.linkIdOf(intent.data)?.let {
+                io.github.peol13.unicum.data.McpSync.linkHandoff = intent.data?.getQueryParameter("m") == "1"
+                intent.data = null
+                io.github.peol13.unicum.data.McpSync.linkFromOutside = true
+                io.github.peol13.unicum.data.McpSync.linkRequest = it
+            }
+        }
         intent?.getStringExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)?.let {
             intent.removeExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)
             io.github.peol13.unicum.data.AnonCount.event("/aperta-da/$it")
@@ -201,6 +211,8 @@ private fun AppContent() {
     // Chi aveva già l'app: promemoria pasti e avvisi sul recupero partono accesi, ma da Android 13 serve il
     // permesso delle notifiche, chiesto una volta sola
     NotificationPermissionPrompt()
+    // Collegamento della tua AI aperto dalla sua pagina ("Apri UNICUM" o QR)
+    io.github.peol13.unicum.ui.screens.McpLinkPrompt()
 
     // Salvata: resta la stessa anche se Android ricrea l'Activity (rotazione, tema del telefono)
     var screen by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Home) }

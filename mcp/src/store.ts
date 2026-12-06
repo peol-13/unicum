@@ -2,14 +2,30 @@
 
 export interface Env {
   DB: D1Database;
-  /** Token con cui l'app manda i dati e legge le richieste (header Authorization: Bearer ...). */
-  APP_TOKEN: string;
-  /** Parte segreta dell'indirizzo MCP da dare a Claude: /mcp/<MCP_SECRET>. */
-  MCP_SECRET: string;
+  /** Chiave per firmare i token di accesso delle AI e le impronte degli IP nei limiti (segreto, almeno 32 caratteri). */
+  TOKEN_KEY: string;
+  /** Impronte SHA-256 della firma dell'APK, separate da virgola, per l'App Link (`/.well-known/assetlinks.json`). */
+  APP_CERT_SHA256?: string;
+  /** Origini in più ammesse sull'endpoint MCP (separate da virgola), oltre a quelle delle AI conosciute. */
+  ALLOWED_ORIGINS?: string;
+  /** Limiti di frequenza (binding di Cloudflare): auth = pagine e codici, app = invii dell'app, mcp = chiamate delle AI. */
+  RL_AUTH?: RateLimit;
+  RL_APP?: RateLimit;
+  RL_MCP?: RateLimit;
+  /** Solo per le prove: indirizzo della ricerca prodotti al posto di Open Food Facts. */
+  OFF_SEARCH_URL?: string;
 }
 
-/** Nel prototipo c'è un solo utente; con l'apertura a tutti diventa l'id dell'utente collegato. */
-export const OWNER = "owner";
+/** Giorni tenuti sul server: i più vecchi si cancellano (l'app ne manda al massimo 400). */
+export const KEEP_DAYS = 450;
+/** Dopo quanti giorni senza invii dall'app l'utente si cancella da solo (app disinstallata, telefono perso). */
+export const IDLE_DAYS = 30;
+/** Tetto di spazio per utente: oltre, gli invii si rifiutano finché i dati non scendono (pulizia di ogni notte). */
+export const MAX_OWNER_BYTES = 25_000_000;
+/** Un singolo giorno, allenamento o gruppo di dati generali non può superare questi byte. */
+const MAX_DAY_BYTES = 100_000;
+const MAX_WORKOUT_BYTES = 300_000;
+const MAX_META_BYTES = 1_000_000;
 
 /** Campi pesanti tolti dal riepilogo di un allenamento (restano nel dettaglio). */
 const HEAVY = ["$.splits", "$.hrZones", "$.intervals", "$.exercises", "$.laps", "$.series"];
@@ -48,6 +64,7 @@ export interface Snapshot {
   mealPlan?: unknown;
   goals?: unknown;
   shoes?: unknown;
+  foods?: unknown;
   days?: Array<{ date: string } & Record<string, unknown>>;
   workouts?: Array<{ id: string; date: string; sport?: string } & Record<string, unknown>>;
   /** Invio solo delle differenze: giorni e allenamenti mandati prima che nell'app non ci sono più. */
@@ -61,9 +78,17 @@ export async function saveSnapshot(env: Env, owner: string, snap: Snapshot): Pro
   const db = env.DB;
   const now = Date.now();
   const stmts: D1PreparedStatement[] = [];
-  const days = (snap.days ?? []).filter((d) => d && typeof d.date === "string" && DAY.test(d.date));
-  const workouts = (snap.workouts ?? []).filter(
-    (w) => w && typeof w.id === "string" && w.id.length > 0 && typeof w.date === "string" && DAY.test(w.date)
+  // Solo date plausibili (niente giorni di 10 anni fa per riempire il database) e pezzi di dimensione ragionevole
+  const oldest = new Date(now - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const newest = new Date(now + 2 * 86_400_000).toISOString().slice(0, 10);
+  const inWindow = (d: string) => DAY.test(d) && d >= oldest && d <= newest;
+  const days = (Array.isArray(snap.days) ? snap.days : []).filter(
+    (d) => d && typeof d.date === "string" && inWindow(d.date) && JSON.stringify(d).length <= MAX_DAY_BYTES
+  );
+  const workouts = (Array.isArray(snap.workouts) ? snap.workouts : []).filter(
+    (w) =>
+      w && typeof w.id === "string" && w.id.length > 0 && w.id.length <= 200 && typeof w.date === "string" &&
+      inWindow(w.date) && JSON.stringify(w).length <= MAX_WORKOUT_BYTES
   );
   if (snap.full) {
     stmts.push(db.prepare("DELETE FROM days WHERE owner = ?1").bind(owner));
@@ -105,20 +130,34 @@ export async function saveSnapshot(env: Env, owner: string, snap: Snapshot): Pro
     mealPlan: snap.mealPlan,
     goals: snap.goals,
     shoes: snap.shoes,
+    foods: snap.foods,
   };
   for (const [key, value] of Object.entries(meta)) {
     if (value === undefined) continue;
+    const json = JSON.stringify(value);
+    if (json.length > MAX_META_BYTES) continue;
     stmts.push(
       db
         .prepare("INSERT OR REPLACE INTO meta (owner, key, json, updated_at) VALUES (?1, ?2, ?3, ?4)")
-        .bind(owner, key, JSON.stringify(value), now)
+        .bind(owner, key, json, now)
     );
   }
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);
   stmts.push(
     db
       .prepare("INSERT OR REPLACE INTO meta (owner, key, json, updated_at) VALUES (?1, 'sync', ?2, ?3)")
-      .bind(owner, JSON.stringify({ generatedAt: snap.generatedAt, receivedAt: now, appVersion: snap.appVersion ?? null, timeZone: snap.timeZone ?? null }), now)
+      .bind(
+        owner,
+        JSON.stringify({
+          generatedAt: typeof snap.generatedAt === "number" ? snap.generatedAt : null,
+          receivedAt: now,
+          appVersion: str(snap.appVersion, 30),
+          timeZone: str(snap.timeZone, 60),
+        }),
+        now
+      )
   );
+  stmts.push(db.prepare("UPDATE users SET last_seen_at = ?2 WHERE owner = ?1").bind(owner, now));
   await db.batch(stmts);
   return { days: days.length, workouts: workouts.length, deletedDays: delDays.length, deletedWorkouts: delWorkouts.length };
 }
@@ -198,7 +237,7 @@ export async function listWrites(env: Env, owner: string, status?: string, limit
   }));
 }
 
-/** L'app dice com'è andata: applicata (confermata dall'utente) o scartata. */
+/** L'app dice com'è andata: applicata o scartata. */
 export async function ackWrites(
   env: Env,
   owner: string,
@@ -207,13 +246,57 @@ export async function ackWrites(
   const ok = results.filter((r) => r && typeof r.id === "string" && (r.status === "applied" || r.status === "rejected"));
   if (ok.length === 0) return 0;
   const now = Date.now();
-  await env.DB.batch(
+  const res = await env.DB.batch(
     ok.map((r) =>
       env.DB.prepare("UPDATE writes SET status = ?3, result = ?4, done_at = ?5 WHERE owner = ?1 AND id = ?2 AND status = 'pending'")
-        .bind(owner, r.id, r.status, r.message ?? null, now)
+        .bind(owner, r.id, r.status, typeof r.message === "string" ? r.message.slice(0, 500) : null, now)
     )
   );
-  return ok.length;
+  // Quante richieste sono cambiate davvero (quelle di altri utenti o già chiuse non contano)
+  return res.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
+}
+
+/** "Scollega e cancella": tutti i dati, le richieste e i collegamenti dell'utente. */
+export async function deleteOwner(env: Env, owner: string): Promise<void> {
+  const tables = ["meta", "days", "workouts", "writes", "grants", "auth_codes", "pair_codes", "link_requests", "users"];
+  await env.DB.batch(tables.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE owner = ?1`).bind(owner)));
+}
+
+/**
+ * Pulizia di ogni notte (cron): utenti fermi da 30 giorni, richieste e codici scaduti, giorni troppo vecchi,
+ * richieste chiuse da un mese, client registrati e mai usati; poi blocca chi supera il tetto di spazio.
+ */
+export async function cleanup(env: Env): Promise<Record<string, number>> {
+  const now = Date.now();
+  const db = env.DB;
+  const idle = now - IDLE_DAYS * 86_400_000;
+  const { results: gone } = await db.prepare("SELECT owner FROM users WHERE last_seen_at < ?1 LIMIT 500").bind(idle).all<{ owner: string }>();
+  for (const g of gone) await deleteOwner(env, g.owner);
+  const oldest = new Date(now - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const month = now - 30 * 86_400_000;
+  const res = await db.batch([
+    db.prepare("DELETE FROM link_requests WHERE expires_at < ?1").bind(now - 3_600_000),
+    db.prepare("DELETE FROM pair_codes WHERE expires_at < ?1").bind(now),
+    db.prepare("DELETE FROM auth_codes WHERE expires_at < ?1").bind(now),
+    db.prepare("DELETE FROM grants WHERE refresh_expires_at < ?1").bind(now),
+    db.prepare("DELETE FROM days WHERE date < ?1").bind(oldest),
+    db.prepare("DELETE FROM workouts WHERE date < ?1").bind(oldest),
+    db.prepare("DELETE FROM writes WHERE status != 'pending' AND done_at < ?1").bind(month),
+    db.prepare("DELETE FROM writes WHERE status = 'pending' AND created_at < ?1").bind(month),
+    db.prepare(
+      "DELETE FROM oauth_clients WHERE created_at < ?1 AND client_id NOT IN (SELECT client_id FROM grants)"
+    ).bind(month),
+    // Spazio di ognuno: chi è sopra il tetto non può più mandare dati finché non scende
+    db.prepare(
+      `UPDATE users SET blocked = CASE WHEN COALESCE((SELECT sum(length(json)) FROM days WHERE days.owner = users.owner), 0)
+         + COALESCE((SELECT sum(length(json) + length(summary)) FROM workouts WHERE workouts.owner = users.owner), 0)
+         + COALESCE((SELECT sum(length(json)) FROM meta WHERE meta.owner = users.owner), 0) > ?1 THEN 1 ELSE 0 END`
+    ).bind(MAX_OWNER_BYTES),
+  ]);
+  const names = ["link", "pair", "codes", "grants", "days", "workouts", "writesDone", "writesOld", "clients", "spaceChecked"];
+  const out: Record<string, number> = { idleUsers: gone.length };
+  res.forEach((r, i) => (out[names[i]] = r.meta.changes ?? 0));
+  return out;
 }
 
 /** Una richiesta ancora in attesa si può ritirare (l'AI ha sbagliato o l'utente ha cambiato idea). */

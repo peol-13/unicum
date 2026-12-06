@@ -1,0 +1,5 @@
+# Copia in .dev.vars (ignorato da git) per provare in locale con `npm run dev`.
+TOKEN_KEY=prova-chiave-locale-lunga-almeno-trentadue-caratteri
+# Solo in locale: la risposta di /v1/code contiene il codice (nessuna email). Mai in produzione.
+DEV_ECHO=1
+# In produzione (secret del Worker): RESEND_API_KEY e MAIL_FROM

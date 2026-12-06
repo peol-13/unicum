@@ -1,14 +1,14 @@
 {
   "name": "unicum-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Server MCP di UNICUM: fa leggere e scrivere i dati dell'app alla tua AI (Claude, ChatGPT, ...)",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:local": "wrangler d1 execute unicum-mcp --local --file=schema.sql",
-    "db:remote": "wrangler d1 execute unicum-mcp --remote --file=schema.sql",
+    "db:local": "wrangler d1 execute unicum-ai --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute unicum-ai --remote --file=schema.sql",
     "typecheck": "tsc --noEmit",
     "test": "node test/smoke.mjs"
   },
@@ -20,5 +20,8 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "workerd@1.20261201.1": true
+  },
+  "dependencies": {
+    "uqr": "0.1.3"
   }
 }

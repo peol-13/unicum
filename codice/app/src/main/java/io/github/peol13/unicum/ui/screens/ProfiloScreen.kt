@@ -102,6 +102,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.AutoAwesome
 
 @Composable
 fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate(Route.Home) }) {
@@ -163,6 +164,16 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 Spacer(Modifier.height(14.dp))
                 AboutPage(onWhatsNew = { whatsNew = true })
             }
+            "ai" -> {
+                PageHeader(tr("La tua AI"), tr("Fai leggere i tuoi dati a Claude o a un'altra AI"), onBack = { page = null })
+                Spacer(Modifier.height(14.dp))
+                YourAiPage()
+            }
+            "account" -> {
+                PageHeader(tr("Account"), tr("Per il backup sul cloud e per l'AI"), onBack = { page = null })
+                Spacer(Modifier.height(14.dp))
+                AccountPage()
+            }
             "statistiche" -> {
                 PageHeader(tr("Statistiche anonime"), tr("Facoltative: cosa viene inviato"), onBack = { page = null })
                 Spacer(Modifier.height(14.dp))
@@ -171,8 +182,11 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
             else -> {
                 PageHeader(tr("Profilo"), tr("Fonti dati, obiettivi e preferenze"), onBack = onBack)
                 Spacer(Modifier.height(16.dp))
-                // Fonti dati: Health Connect in evidenza (stato e "Sincronizza ora"), poi il programma
-                HealthConnectCard()
+                // Account (accedi o registrati) sopra a tutto
+                AccountEntry(onOpen = { page = "account" })
+                Spacer(Modifier.height(14.dp))
+                // Fonti dati: Health Connect (stato e "Sincronizza ora", tasto piccolo), poi il programma
+                HealthConnectCard(compactSync = true)
 
                 MenuSection(tr("Tu"))
                 ProfileMenuRow(
@@ -199,6 +213,10 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 ) { page = "recupero" }
 
                 MenuSection(tr("App"))
+                ProfileMenuRow(
+                    Icons.Rounded.AutoAwesome, tr("La tua AI"), yourAiSummary
+                ) { page = "ai" }
+                Spacer(Modifier.height(10.dp))
                 ProfileMenuRow(
                     Icons.Rounded.Notifications, tr("Notifiche"),
                     tr("Promemoria agli orari dei pasti e avviso quando il recupero è più basso del solito")
@@ -487,7 +505,7 @@ private fun backupSummary(): String {
 
 /** Collegamento a Health Connect: permessi, sincronizzazione manuale e stato (Profilo e primo avvio). */
 @Composable
-internal fun HealthConnectCard() {
+internal fun HealthConnectCard(compactSync: Boolean = false) {
     val context = LocalContext.current
     var status by remember { mutableStateOf<HealthConnectSource.Status?>(null) }
     val scope = rememberCoroutineScope()
@@ -542,6 +560,7 @@ internal fun HealthConnectCard() {
                     UnicumButton(
                         text = if (busy) tr("Sincronizzo...") else tr("Sincronizza ora"),
                         enabled = !busy,
+                        compact = compactSync,
                         onClick = { UnicumAppState.sync(context, days = 30) }
                     )
                     if (NotionPlan.connected) Text(

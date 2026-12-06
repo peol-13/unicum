@@ -15,7 +15,7 @@ import kotlinx.serialization.json.contentOrNull
  * Chiavi delle impronte: `d:<giorno>`, `w:<giorno>|<id>`, `m:<nome>`.
  */
 object McpDiff {
-    val META_KEYS = listOf("profile", "plan", "mealPlan", "goals", "shoes")
+    val META_KEYS = listOf("profile", "plan", "mealPlan", "goals", "shoes", "foods")
 
     data class Result(
         val snapshot: JsonObject,
