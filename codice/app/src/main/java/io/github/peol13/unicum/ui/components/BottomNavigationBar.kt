@@ -51,13 +51,13 @@ private data class NavItem(val route: Route.Tab?, val icon: ImageVector?)
 
 /**
  * Le voci della barra. Dall'8/12/2026 al centro c'è il segno di Unica al posto dei Pasti (il piano dei pasti si apre dal
- * Riepilogo): chi non ha Unica ha quattro voci.
+ * Riepilogo). Finché Unica non c'è (1.4) il segno apre "Unica sta arrivando".
  */
 private val navItems: List<NavItem>
-    get() = listOfNotNull(
+    get() = listOf(
         NavItem(Route.Home, Icons.Rounded.Home),
         NavItem(Route.Allenamenti, Icons.AutoMirrored.Rounded.DirectionsRun),
-        NavItem(null, null).takeIf { io.github.peol13.unicum.data.UnicaQuota.visible },
+        NavItem(null, null),
         NavItem(Route.Statistiche, Icons.Rounded.BarChart),
         NavItem(Route.Diario, Icons.Rounded.CalendarMonth)
     )
@@ -93,7 +93,7 @@ fun BottomNavigationBar(
         ) {
             navItems.forEach { item ->
                 if (item.route == null) {
-                    val label = tr("chatta con %s", "Unica")
+                    val label = if (io.github.peol13.unicum.data.UnicaQuota.visible) tr("chatta con %s", "Unica") else tr("Unica sta arrivando")
                     Box(
                         Modifier
                             .weight(1f)

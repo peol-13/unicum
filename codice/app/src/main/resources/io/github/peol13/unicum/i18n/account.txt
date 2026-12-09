@@ -546,3 +546,74 @@ es: La IA aún no está activa en el servidor
 fr: L'IA n'est pas encore active sur le serveur
 de: Die KI ist auf dem Server noch nicht aktiv
 pt: A IA ainda não está ativa no servidor
+
+# --- Unica sta arrivando e novità 1.4.0
+it: Unica sta arrivando
+en: Unica is on the way
+es: Unica está en camino
+fr: Unica arrive bientôt
+de: Unica ist unterwegs
+pt: A Unica está chegando
+
+it: Intanto registrati o accedi: attivi il backup sul cloud e ti prepari per accedere a Unica.
+en: Meanwhile, sign up or sign in: turn on cloud backup and get ready for Unica.
+es: Mientras tanto, regístrate o inicia sesión: activa la copia en la nube y prepárate para Unica.
+fr: En attendant, inscris-toi ou connecte-toi : active la sauvegarde cloud et prépare-toi pour Unica.
+de: Registriere dich oder melde dich schon an: Schalte das Cloud-Backup ein und sei bereit für Unica.
+pt: Enquanto isso, regista-te ou entra: ativa a cópia na nuvem e prepara-te para a Unica.
+
+it: Hai già l'account: quando Unica arriva sei pronto. Intanto puoi attivare il backup sul cloud.
+en: You already have an account: you're ready for when Unica arrives. Meanwhile you can turn on cloud backup.
+es: Ya tienes cuenta: estás listo para cuando llegue Unica. Mientras tanto puedes activar la copia en la nube.
+fr: Tu as déjà un compte : tu es prêt pour l'arrivée d'Unica. En attendant, tu peux activer la sauvegarde cloud.
+de: Du hast schon ein Konto: Du bist bereit, wenn Unica kommt. Bis dahin kannst du das Cloud-Backup einschalten.
+pt: Já tens conta: estás pronto para quando a Unica chegar. Entretanto podes ativar a cópia na nuvem.
+
+it: Pronto per Unica
+en: Ready for Unica
+es: Listo para Unica
+fr: Prêt pour Unica
+de: Bereit für Unica
+pt: Pronto para a Unica
+
+it: Unica sarà la tua AI dentro UNICUM: per usarla servirà questo account.
+en: Unica will be your AI inside UNICUM: you'll need this account to use it.
+es: Unica será tu IA dentro de UNICUM: para usarla necesitarás esta cuenta.
+fr: Unica sera ton IA dans UNICUM : il faudra ce compte pour l'utiliser.
+de: Unica wird deine KI in UNICUM: Zum Nutzen brauchst du dieses Konto.
+pt: A Unica será a tua IA dentro do UNICUM: para a usar vais precisar desta conta.
+
+it: Per il backup sul cloud e, più avanti, per Unica
+en: For cloud backup and, later, for Unica
+es: Para la copia en la nube y, más adelante, para Unica
+fr: Pour la sauvegarde cloud et, plus tard, pour Unica
+de: Für das Cloud-Backup und später für Unica
+pt: Para a cópia na nuvem e, mais tarde, para a Unica
+
+it: Pasti della settimana: nel Riepilogo scrivi cosa mangerai, giorno per giorno, e hai la lista della spesa.
+en: Weekly meals: in Summary write what you'll eat, day by day, and get your shopping list.
+es: Comidas de la semana: en Resumen escribe lo que comerás, día a día, y ten la lista de la compra.
+fr: Repas de la semaine : dans le Bilan, écris ce que tu mangeras, jour par jour, et obtiens la liste de courses.
+de: Mahlzeiten der Woche: Schreib in der Übersicht Tag für Tag auf, was du isst, und erhalte die Einkaufsliste.
+pt: Refeições da semana: no Resumo escreve o que vais comer, dia a dia, e fica com a lista de compras.
+
+it: Diario nuovo: il mese a colpo d'occhio e, sotto, la linea del giorno.
+en: New Diary: your month at a glance and, below, the timeline of the day.
+es: Diario nuevo: el mes de un vistazo y, debajo, la línea del día.
+fr: Nouveau Journal : le mois en un coup d'œil et, en dessous, le fil de la journée.
+de: Neues Tagebuch: der Monat auf einen Blick und darunter der Tagesverlauf.
+pt: Novo Diário: o mês de relance e, em baixo, a linha do dia.
+
+it: Backup sul cloud: entra con Google e i tuoi dati si salvano da soli, cifrati. Senza account tutto il resto funziona come prima.
+en: Cloud backup: sign in with Google and your data saves itself, encrypted. Without an account everything else works as before.
+es: Copia en la nube: entra con Google y tus datos se guardan solos, cifrados. Sin cuenta todo lo demás funciona como antes.
+fr: Sauvegarde cloud : connecte-toi avec Google et tes données se sauvegardent seules, chiffrées. Sans compte, tout le reste fonctionne comme avant.
+de: Cloud-Backup: Melde dich mit Google an und deine Daten sichern sich selbst, verschlüsselt. Ohne Konto geht alles andere wie bisher.
+pt: Cópia na nuvem: entra com o Google e os teus dados guardam-se sozinhos, encriptados. Sem conta, tudo o resto funciona como antes.
+
+it: Unica sta arrivando: il segno al centro della barra è il suo posto.
+en: Unica is on the way: the symbol in the middle of the bar is its place.
+es: Unica está en camino: el símbolo del centro de la barra es su sitio.
+fr: Unica arrive : le symbole au centre de la barre est sa place.
+de: Unica ist unterwegs: Das Zeichen in der Mitte der Leiste ist ihr Platz.
+pt: A Unica está chegando: o símbolo no centro da barra é o lugar dela.

@@ -113,6 +113,14 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
     var whatsNew by remember { mutableStateOf(false) }
     if (whatsNew) WhatsNewDialog(onDismiss = { whatsNew = false })
     BackHandler(enabled = page != null) { page = null }
+    // Una sotto-pagina chiesta da fuori (il backup, da "Unica sta arrivando")
+    val requested = io.github.peol13.unicum.UnicumAppState.pendingProfilePage
+    LaunchedEffect(requested) {
+        if (requested != null) {
+            page = requested
+            io.github.peol13.unicum.UnicumAppState.pendingProfilePage = null
+        }
+    }
     LaunchedEffect(page) {
         page?.let {
             io.github.peol13.unicum.data.UsageStats.screen("Profilo/$it")
@@ -172,7 +180,7 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 AboutPage(onWhatsNew = { whatsNew = true })
             }
             "account" -> {
-                PageHeader(tr("Account"), tr("Per il backup sul cloud e per l'AI"), onBack = { page = null })
+                PageHeader(tr("Account"), if (io.github.peol13.unicum.data.UnicaQuota.visible) tr("Per il backup sul cloud e per l'AI") else tr("Per il backup sul cloud e, più avanti, per Unica"), onBack = { page = null })
                 Spacer(Modifier.height(14.dp))
                 AccountPage()
             }

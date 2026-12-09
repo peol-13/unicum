@@ -2,13 +2,6 @@
 # it: = testo scritto nel codice (chiave). Segnaposto %d %s %.1f… uguali in tutte le lingue; \n = a capo.
 
 # --- Novità 1.4.0
-it: Nuova scheda Pasti: scrivi il piano dei pasti della settimana e vedi le calorie di ogni giorno. Le quantità sono facoltative.
-en: New Meals tab: write your weekly meal plan and see the calories of each day. Quantities are optional.
-es: Nueva pestaña Comidas: escribe el plan de comidas de la semana y ve las calorías de cada día. Las cantidades son opcionales.
-fr: Nouvel onglet Repas : écris le plan de repas de la semaine et vois les calories de chaque jour. Les quantités sont facultatives.
-de: Neuer Tab Mahlzeiten: Schreib deinen Wochenplan und sieh die Kalorien jedes Tages. Mengen sind optional.
-pt: Nova aba Refeições: escreva o plano de refeições da semana e veja as calorias de cada dia. As quantidades são opcionais.
-
 it: "Prendi dal piano": registrando un pasto, nel Diario o nella ricerca, i cibi del piano entrano con un tocco.
 en: "Take from plan": when you log a meal, in the Diary or in the search, the plan's foods go in with one tap.
 es: "Tomar del plan": al registrar una comida, en el Diario o en la búsqueda, los alimentos del plan entran con un toque.

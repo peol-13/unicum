@@ -13,7 +13,10 @@ object WhatsNew {
     val releases = listOf(
         Release(
             "1.4.0", listOf(
-                tk("Nuova scheda Pasti: scrivi il piano dei pasti della settimana e vedi le calorie di ogni giorno. Le quantità sono facoltative."),
+                tk("Pasti della settimana: nel Riepilogo scrivi cosa mangerai, giorno per giorno, e hai la lista della spesa."),
+                tk("Diario nuovo: il mese a colpo d'occhio e, sotto, la linea del giorno."),
+                tk("Backup sul cloud: entra con Google e i tuoi dati si salvano da soli, cifrati. Senza account tutto il resto funziona come prima."),
+                tk("Unica sta arrivando: il segno al centro della barra è il suo posto."),
                 tk("\"Prendi dal piano\": registrando un pasto, nel Diario o nella ricerca, i cibi del piano entrano con un tocco."),
                 tk("Lista della spesa della settimana e copia del piano (o di quello che hai mangiato) dalla settimana scorsa."),
                 tk("Il programma di allenamento si modifica nell'app: sposta una seduta, cambia tipo, km o struttura. Le modifiche dell'app vincono su Notion."),

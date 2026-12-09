@@ -20,6 +20,10 @@ val googleWebClientId = (personal.getProperty("google_web_client_id") ?: "").tri
 // Server degli account (cartella account/): indirizzo fisso, `account_server` solo per provarlo in locale (emulatore: http://10.0.2.2:8788)
 val accountServer = (personal.getProperty("account_server") ?: "").trim().trimEnd('/').ifEmpty { "https://unicum-account.unicum-mcp.workers.dev" }
 
+// Un solo codice per due versioni: 1.4 = Unica "sta arrivando", 1.5 = Unica accesa.
+// `-Punica=1` o `-Punica=0` decide; senza, vale `ai_test` di personal.properties.
+val unicaOn = (providers.gradleProperty("unica").orNull ?: personal.getProperty("ai_test") ?: "").trim() == "1"
+
 // Conteggio anonimo delle aperture (data/AnonCount.kt): sito GoatCounter e chiave API "solo registrare visite"
 // in anonstats.properties, fuori dal repository (vedi anonstats.properties.example). Senza file il conteggio è spento.
 val anonStats = Properties().apply {
@@ -48,17 +52,17 @@ android {
         targetSdk = 37
         // versionCode: +1 a ogni APK pubblicato (Android installa sopra solo se è più alto)
         versionCode = 8
-        versionName = "1.5.0"
+        versionName = if (unicaOn) "1.5.0" else "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "PERSONAL_HRV_FROM", personalField("hrv_from"))
         buildConfigField("String", "PERSONAL_NOTION_PLAN", personalField("notion_plan_database"))
         buildConfigField("String", "PERSONAL_RUN_GOAL_SHORT", personalField("run_goal_short"))
-        // Schermata di prova di Unica (Profilo → Unica, prova): solo con `ai_test=1` in personal.properties, mai nelle release per tutti
+        // Unica accesa (chat, foto del piatto): solo nella 1.5, vedi `unicaOn`; mai nelle release per tutti
         // Aggiornamento dell'app da GitHub (controllo + scarica + installa): solo nelle build fuori da Google Play, che lo vieta
         buildConfigField("boolean", "SELF_UPDATE", "true")
-        buildConfigField("boolean", "AI_TEST", ((personal.getProperty("ai_test") ?: "").trim() == "1").toString())
+        buildConfigField("boolean", "AI_TEST", unicaOn.toString())
         buildConfigField("String", "ACCOUNT_SERVER_URL", "\"$accountServer\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField(

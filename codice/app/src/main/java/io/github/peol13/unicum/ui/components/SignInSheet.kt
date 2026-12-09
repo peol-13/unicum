@@ -53,7 +53,7 @@ import io.github.peol13.unicum.ui.theme.UnicumType
 import kotlinx.coroutines.launch
 
 /** Per cosa si chiede l'accesso: cambia solo la frase sotto il titolo. */
-enum class SignInReason { AI, BACKUP }
+enum class SignInReason { AI, BACKUP, SOON }
 
 /**
  * La schermata "Accedi o registrati" (8/12/2026, richiesta dell'utente): compare quando chi non ha l'account tocca
@@ -89,6 +89,9 @@ fun SignInContent(reason: SignInReason, onClose: () -> Unit, onSignedIn: () -> U
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val soon = reason == SignInReason.SOON
+    // "Unica sta arrivando" si vede anche con l'account: niente da accedere, resta il collegamento al backup
+    val ready = soon && AccountStore.signedIn
 
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -103,12 +106,15 @@ fun SignInContent(reason: SignInReason, onClose: () -> Unit, onSignedIn: () -> U
         ) {
             UnicaMark(76.dp)
             Spacer(Modifier.height(18.dp))
-            Text(tr("Accedi o registrati"), color = UnicumDark, style = UnicumType.Page, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text(if (soon) tr("Unica sta arrivando") else tr("Accedi o registrati"), color = UnicumDark, style = UnicumType.Page, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             Text(
                 when (reason) {
                     SignInReason.AI -> tr("Per parlare con Unica e riconoscere i piatti dalle foto serve un account.")
                     SignInReason.BACKUP -> tr("Per salvare i tuoi dati sul cloud serve un account: è lì che vanno le copie.")
+                    SignInReason.SOON ->
+                        if (ready) tr("Hai già l'account: quando Unica arriva sei pronto. Intanto puoi attivare il backup sul cloud.")
+                        else tr("Intanto registrati o accedi: attivi il backup sul cloud e ti prepari per accedere a Unica.")
                 },
                 color = UnicumDark.copy(alpha = .7f), style = UnicumType.Body, textAlign = TextAlign.Center
             )
@@ -135,14 +141,23 @@ fun SignInContent(reason: SignInReason, onClose: () -> Unit, onSignedIn: () -> U
                     title = tr("Backup sul cloud"),
                     text = tr("I tuoi dati si salvano da soli, cifrati, e restano allineati su tutti i tuoi dispositivi.")
                 )
+                if (soon) Benefit(
+                    icon = { UnicaMark(26.dp) },
+                    title = tr("Pronto per Unica"),
+                    text = tr("Unica sarà la tua AI dentro UNICUM: per usarla servirà questo account.")
+                )
             }
             Spacer(Modifier.height(16.dp))
         }
         problem?.let { Text(it, color = DeleteRed, style = UnicumType.Detail, modifier = Modifier.padding(bottom = 8.dp)) }
         UnicumButton(
-            if (busy) tr("Controllo…") else tr("Continua con Google"),
+            if (ready) tr("Attiva il backup sul cloud") else if (busy) tr("Controllo…") else tr("Continua con Google"),
             enabled = !busy,
             onClick = {
+                if (ready) {
+                    onSignedIn()
+                    return@UnicumButton
+                }
                 busy = true
                 problem = null
                 scope.launch {
@@ -159,12 +174,12 @@ fun SignInContent(reason: SignInReason, onClose: () -> Unit, onSignedIn: () -> U
             }
         )
         Spacer(Modifier.height(10.dp))
-        Text(
+        if (!ready) Text(
             tr("Se non hai ancora un account si crea da solo. Di Google usiamo solo la tua email. Il resto di UNICUM funziona anche senza account."),
             color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
         TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-            Text(tr("Non ora"), color = UnicumDark.copy(alpha = .7f))
+            Text(if (ready) tr("Chiudi") else tr("Non ora"), color = UnicumDark.copy(alpha = .7f))
         }
     }
 }

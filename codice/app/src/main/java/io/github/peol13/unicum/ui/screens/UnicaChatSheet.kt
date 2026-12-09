@@ -118,10 +118,19 @@ object UnicaChatLauncher {
     fun close() { isOpen = false }
 }
 
-/** La chat aperta da [UnicaChatLauncher], sopra qualunque schermata (sta in MainActivity). */
+/**
+ * La chat aperta da [UnicaChatLauncher], sopra qualunque schermata (sta in MainActivity). Senza Unica (1.4) al suo posto
+ * c'è "Unica sta arrivando", con l'accesso e [onOpenBackup] per attivare il backup sul cloud.
+ */
 @Composable
-fun UnicaChatHost() {
-    if (UnicaChatLauncher.isOpen) UnicaChatSheet(fresh = UnicaChatLauncher.fresh, onDismiss = UnicaChatLauncher::close)
+fun UnicaChatHost(onOpenBackup: () -> Unit) {
+    if (!UnicaChatLauncher.isOpen) return
+    if (UnicaQuota.visible) UnicaChatSheet(fresh = UnicaChatLauncher.fresh, onDismiss = UnicaChatLauncher::close)
+    else io.github.peol13.unicum.ui.components.SignInSheet(
+        io.github.peol13.unicum.ui.components.SignInReason.SOON,
+        onDismiss = UnicaChatLauncher::close,
+        onSignedIn = { UnicaChatLauncher.close(); onOpenBackup() }
+    )
 }
 
 /**

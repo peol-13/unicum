@@ -301,7 +301,10 @@ private fun AppContent() {
         shownKey = screen.key
     }
     // La chat con Unica, aperta dal segno al centro della barra o dalla pillola della Home
-    io.github.peol13.unicum.ui.screens.UnicaChatHost()
+    io.github.peol13.unicum.ui.screens.UnicaChatHost(onOpenBackup = {
+        UnicumAppState.pendingProfilePage = "backup"
+        navigate(Route.Profilo)
+    })
     // La finestra del consenso a Unica (compare quando qualcosa lo richiede)
     io.github.peol13.unicum.ui.components.UnicaConsentHost()
     saved.SaveableStateProvider(screen.key) {

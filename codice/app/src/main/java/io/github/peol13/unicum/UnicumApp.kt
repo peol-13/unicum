@@ -97,6 +97,9 @@ object UnicumAppState {
     /** Dalla notifica del lunedì: aprire il racconto della settimana. */
     var pendingOpenWeek by mutableStateOf(false)
 
+    /** Sotto-pagina del Profilo da aprire appena ci si arriva (es. "backup"). */
+    var pendingProfilePage by mutableStateOf<String?>(null)
+
     var pendingOpenTraining by mutableStateOf(false)
         private set
 
