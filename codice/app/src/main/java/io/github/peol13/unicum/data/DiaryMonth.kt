@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** Che cosa colora i giorni del calendario del Diario. */
-enum class DiaryColorMode { CALORIE, SONNO, PRONTEZZA }
+enum class DiaryColorMode { CALORIE, SONNO, PRONTEZZA, CICLO }
 
 /** Colore di un giorno: buono, a metà, basso, oppure nessun dato. */
 enum class DiaryLevel { GOOD, MID, LOW, NONE }
@@ -69,6 +69,8 @@ object DiaryMonth {
                     else -> DiaryLevel.LOW
                 }
             }
+            // Il ciclo colora le caselle a parte (vedi DiaryCalendar): qui nessun livello
+            DiaryColorMode.CICLO -> null
         } ?: DiaryLevel.NONE
     }
 

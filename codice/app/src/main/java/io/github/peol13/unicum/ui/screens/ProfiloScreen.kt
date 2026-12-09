@@ -104,6 +104,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Female
 
 @Composable
 fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate(Route.Home) }) {
@@ -129,6 +130,11 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 PageHeader(tr("Profilo e alimentazione"), tr("Dati personali, obiettivo calorico e macro"), onBack = { page = null })
                 Spacer(Modifier.height(14.dp))
                 PersonalPage()
+            }
+            "ciclo" -> {
+                PageHeader(tr("Ciclo"), tr("Card nella Home, durate e contraccezione"), onBack = { page = null })
+                Spacer(Modifier.height(14.dp))
+                CycleSettingsCard(startOpen = true)
             }
             "programma" -> {
                 PageHeader(tr("Programma di allenamento"), tr("Da Notion, da un PDF o scritto a mano"), onBack = { page = null })
@@ -190,6 +196,14 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                         Icons.Rounded.Person, tr("Profilo e alimentazione"),
                         tr("Peso, altezza, metabolismo, obiettivo calorico e macro")
                     ) { page = "dati" },
+                    if (io.github.peol13.unicum.data.CycleStore.available)
+                        MenuItem(
+                            Icons.Rounded.Female, tr("Ciclo"),
+                            if (io.github.peol13.unicum.data.CycleStore.enabled) io.github.peol13.unicum.data.CycleStore.settings.method.let { m ->
+                                if (m == io.github.peol13.unicum.data.Contraception.NONE) tr("Fasi, previsioni e incroci con sonno e allenamenti") else m.label
+                            } else tr("Spento: accendilo per vedere fase e previsioni")
+                        ) { page = "ciclo" }
+                    else null,
                     MenuItem(
                         Icons.Rounded.CalendarMonth, tr("Programma di allenamento"),
                         when (TrainingPlan.source) {

@@ -39,6 +39,9 @@ object DateUtils {
     /** "Venerdì 16 Ottobre": data completa con le iniziali maiuscole. */
     fun fullLabel(date: LocalDate): String = capitalizeWords(date.format(fullDay))
 
+    /** "16 ott" */
+    fun dayMonthLabel(date: LocalDate): String = date.format(dayAndMonth).replace(".", "")
+
     /** "Ven 16 Ott" */
     fun shortLabel(date: LocalDate): String = capitalizeWords(date.format(shortDay).replace(".", ""))
 

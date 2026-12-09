@@ -193,7 +193,9 @@ data class BackupFile(
     /** Piano dei pasti della settimana (dalla 1.4.0). */
     val mealPlan: MealPlanData? = null,
     /** Percorsi GPS degli allenamenti (dalla 1.4.0). */
-    val routes: List<BackupRoute> = emptyList()
+    val routes: List<BackupRoute> = emptyList(),
+    /** Ciclo: giorni segnati e impostazioni (dalla 1.4.0). */
+    val cycle: CycleData? = null
 ) {
     /** Quello che va assegnato alle sessioni di Health Connect (sensazioni, scarpe e percorsi). */
     val pending: BackupPending get() = BackupPending(sessions, runFeedback, shoes?.runs.orEmpty(), routes)
@@ -261,7 +263,8 @@ object BackupCodec {
         planEdits: PlanEditsData? = null,
         mealPlan: MealPlanData? = null,
         /** Percorsi GPS salvati: id della sessione → punti. */
-        routes: Map<String, List<RoutePoint>> = emptyMap()
+        routes: Map<String, List<RoutePoint>> = emptyMap(),
+        cycle: CycleData? = null
     ) = BackupFile(
         exportedAt = nowMillis,
         meals = meals.map {
@@ -295,7 +298,8 @@ object BackupCodec {
         drinks = drinks.map { BackupDrink(it.date, it.takenAt, it.kind, it.ml, it.caffeineMg) },
         planEdits = planEdits?.takeIf { it.edits.isNotEmpty() },
         mealPlan = mealPlan?.takeIf { it.days.isNotEmpty() },
-        routes = routes.filterValues { it.size >= 2 }.map { (id, points) -> BackupRoute(id, RouteCodec.encode(points)) }.sortedBy { it.id }
+        routes = routes.filterValues { it.size >= 2 }.map { (id, points) -> BackupRoute(id, RouteCodec.encode(points)) }.sortedBy { it.id },
+        cycle = cycle?.takeIf { !it.isEmpty }
     )
 
     // ---- sensazioni e scarpe sulle sessioni di questo telefono ----
@@ -404,14 +408,15 @@ object BackupCodec {
         val hasNotion: Boolean = false,
         val newDrinks: List<BackupDrink> = emptyList(),
         /** Allenamenti a cui il backup ridà il percorso GPS (anche quelli che arriveranno con la sincronizzazione). */
-        val newRoutes: Int = 0
+        val newRoutes: Int = 0,
+        val hasCycle: Boolean = false
     ) {
         val days: Int get() = (newMeals.map { it.date } + newActivities.map { it.date } + newDrinks.map { it.date }).distinct().size
         /** Ci sono dati veri da unire (la sincronizzazione tra dispositivi ignora impostazioni, scarpe, obiettivi e programmi). */
         val hasSyncData: Boolean get() = newMeals.isNotEmpty() || newActivities.isNotEmpty() || newFoods.isNotEmpty() ||
             newDrinks.isNotEmpty() || newRunFeedback > 0 || newRoutes > 0
         val isEmpty: Boolean get() = newMeals.isEmpty() && newActivities.isEmpty() && newFoods.isEmpty() && !hasSettings &&
-            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty() && newRoutes == 0
+            newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty() && newRoutes == 0 && !hasCycle
     }
 
     fun plan(
@@ -455,7 +460,8 @@ object BackupCodec {
             hasPlan = file.localPlan != null || file.planEdits != null || file.mealPlan != null,
             hasNotion = file.notion != null && !notionConnected,
             newDrinks = drinks,
-            newRoutes = newRoutes
+            newRoutes = newRoutes,
+            hasCycle = file.cycle != null
         )
     }
 

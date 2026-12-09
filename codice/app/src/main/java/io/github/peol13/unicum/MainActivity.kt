@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
         io.github.peol13.unicum.data.LocalPlan.init(applicationContext)
         io.github.peol13.unicum.data.PlanEdits.init(applicationContext)
         io.github.peol13.unicum.data.MealPlan.init(applicationContext)
+        io.github.peol13.unicum.data.CycleStore.init(applicationContext)
         Shoes.init(applicationContext)
         io.github.peol13.unicum.data.RunGoalStore.init(applicationContext)
         MealReminders.scheduleAll(applicationContext)

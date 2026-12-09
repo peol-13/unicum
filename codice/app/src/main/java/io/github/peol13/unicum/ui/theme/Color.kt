@@ -133,3 +133,18 @@ val CaffeineColor: Color
 val CaffeineAlertColor: Color
     @Composable @ReadOnlyComposable
     get() = if (LocalUnicumColors.current.isDark) Color(0xFFD08F82) else Color(0xFFC27A6B)
+
+// Ciclo: rosa tenue per le mestruazioni, teal per la finestra fertile (più scuro il giorno dell'ovulazione),
+// lilla tenue per la fase luteale. Niente rossi accesi, come il resto della palette.
+val CyclePeriodColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFFE39AA2) else Color(0xFFD9707B)
+val CycleFertileColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFF4DB8B3) else BrandSecondary
+val CycleOvulationColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFFA7D8D3) else BrandPrimary
+val CycleLutealColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (LocalUnicumColors.current.isDark) Color(0xFF9D90C2) else Color(0xFFB6A8D8)

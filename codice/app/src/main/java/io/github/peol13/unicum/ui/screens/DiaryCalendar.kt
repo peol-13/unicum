@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.peol13.unicum.data.DateUtils
 import io.github.peol13.unicum.data.DiaryColorMode
 import io.github.peol13.unicum.data.DiaryDay
@@ -76,11 +77,23 @@ internal fun DiaryCalendar(
     val current = YearMonth.from(DateUtils.today())
     val byDate = days?.associateBy { it.date }.orEmpty()
 
-    UnicumSegmented(
-        options = listOf(tr("Calorie"), tr("Sonno"), tr("Prontezza")),
-        selected = mode.ordinal,
-        onSelect = { onMode(DiaryColorMode.entries[it]) }
+    // "Ciclo" solo se il ciclo è acceso
+    val cycleOn = io.github.peol13.unicum.data.CycleStore.enabled
+    val modes = DiaryColorMode.entries.filter { it != DiaryColorMode.CICLO || cycleOn }
+    val labels = mapOf(
+        DiaryColorMode.CALORIE to tr("Calorie"), DiaryColorMode.SONNO to tr("Sonno"),
+        DiaryColorMode.PRONTEZZA to tr("Prontezza"), DiaryColorMode.CICLO to tr("Ciclo")
     )
+    UnicumSegmented(
+        options = modes.map { labels.getValue(it) },
+        selected = modes.indexOf(mode).takeIf { it >= 0 },
+        onSelect = { onMode(modes[it]) }
+    )
+    // Ciclo: solo i giorni fino a oggi, con le fasi stimate dai cicli segnati (le previsioni stanno nella pagina del ciclo)
+    val cycleData = io.github.peol13.unicum.data.CycleStore.data
+    val cycleForecast = if (mode == DiaryColorMode.CICLO) androidx.compose.runtime.remember(cycleData) {
+        io.github.peol13.unicum.data.CycleEngine.forecast(cycleData, DateUtils.today())
+    } else null
     Spacer(Modifier.height(4.dp))
     // Swipe sul mese = mese prima o dopo, come le frecce (niente mesi futuri)
     Column(
@@ -126,9 +139,20 @@ internal fun DiaryCalendar(
                         Box(Modifier.weight(1f).aspectRatio(1f)) {
                             if (date != null) {
                                 val day = byDate[date]
+                                val cycleFill = cycleForecast?.takeIf { !date.isAfter(DateUtils.today()) }?.let { f ->
+                                    val info = io.github.peol13.unicum.data.CycleEngine.day(date, cycleData, f.periods, f.stats, DateUtils.today())
+                                    cycleDayColor(info)?.let { c ->
+                                        c.copy(alpha = c.alpha * when {
+                                            info.isPeriod -> .75f
+                                            info.isOvulation -> .6f
+                                            else -> .3f
+                                        })
+                                    }
+                                }
                                 DayCell(
                                     date = date,
                                     level = day?.let { DiaryMonth.level(it, mode, goal) } ?: DiaryLevel.NONE,
+                                    fillOverride = cycleFill,
                                     trained = day?.trained == true,
                                     isToday = date == DateUtils.today(),
                                     isFuture = date.isAfter(DateUtils.today()),
@@ -141,7 +165,7 @@ internal fun DiaryCalendar(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Legend(mode)
+            if (mode == DiaryColorMode.CICLO) CycleLegend(cycleData.settings.method.hormonal) else Legend(mode)
         }
     }
 }
@@ -150,6 +174,7 @@ internal fun DiaryCalendar(
 private fun DayCell(
     date: LocalDate,
     level: DiaryLevel,
+    fillOverride: Color? = null,
     trained: Boolean,
     isToday: Boolean,
     isFuture: Boolean,
@@ -157,10 +182,10 @@ private fun DayCell(
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(10.dp)
-    val fill = levelColor(level)
+    val fill = fillOverride ?: levelColor(level)
     val textColor = when {
         isFuture -> UnicumDark.copy(alpha = .25f)
-        level == DiaryLevel.NONE -> UnicumDark.copy(alpha = .55f)
+        level == DiaryLevel.NONE && fillOverride == null -> UnicumDark.copy(alpha = .55f)
         else -> UnicumDark
     }
     val description = buildString {
@@ -207,6 +232,7 @@ private fun Legend(mode: DiaryColorMode) {
             else listOf(tr("obiettivo"), tr("deficit"), tr("surplus"))
         DiaryColorMode.SONNO -> listOf(tr("7 h o più"), tr("6–7 h"), tr("meno di 6 h"))
         DiaryColorMode.PRONTEZZA -> listOf(tr("70 o più"), tr("50–69"), tr("sotto 50"))
+        DiaryColorMode.CICLO -> return
     }
     val levels = listOf(DiaryLevel.GOOD, DiaryLevel.MID, DiaryLevel.LOW)
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -223,6 +249,29 @@ private fun Legend(mode: DiaryColorMode) {
             Text(tr("allenamento"), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Note)
         }
     }
+}
+
+@Composable
+private fun CycleLegend(hormonal: Boolean) {
+    val period = io.github.peol13.unicum.ui.theme.CyclePeriodColor
+    val items = buildList {
+        add(period.copy(alpha = .75f) to if (hormonal) tr("sanguinamento") else tr("mestruazioni"))
+        if (!hormonal) {
+            add(io.github.peol13.unicum.ui.theme.CycleFertileColor.copy(alpha = .3f) to tr("finestra fertile"))
+            add(io.github.peol13.unicum.ui.theme.CycleOvulationColor.copy(alpha = .6f) to tr("ovulazione"))
+            add(io.github.peol13.unicum.ui.theme.CycleLutealColor.copy(alpha = .3f) to tr("luteale"))
+        }
+    }
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEach { (color, label) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
+                Spacer(Modifier.width(4.dp))
+                Text(label, color = UnicumDark.copy(alpha = .6f), style = UnicumType.Note)
+            }
+        }
+    }
+    Text(tr("Fasi stimate dai giorni che segni; le previsioni sono nella pagina del ciclo."), color = UnicumDark.copy(alpha = .45f), style = UnicumType.Note, lineHeight = 15.sp)
 }
 
 /** "Dicembre 2026", nella lingua dell'app. */

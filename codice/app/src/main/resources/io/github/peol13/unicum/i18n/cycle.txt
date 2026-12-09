@@ -1,0 +1,991 @@
+# Traduzioni di UNICUM: ciclo mestruale (card della Home, pagina del ciclo, Diario, impostazioni).
+# it: = testo scritto nel codice (chiave). Segnaposto %d %s uguali in tutte le lingue.
+
+# --- Nomi e descrizioni
+it: Ciclo
+en: Cycle
+es: Ciclo
+fr: Cycle
+de: Zyklus
+pt: Ciclo
+
+it: Fase di oggi, prossimo ciclo e finestra fertile
+en: Today's phase, next period and fertile window
+es: Fase de hoy, próximo periodo y ventana fértil
+fr: Phase du jour, prochaines règles et fenêtre fertile
+de: Heutige Phase, nächste Periode und fruchtbares Fenster
+pt: Fase de hoje, próxima menstruação e janela fértil
+
+it: Fase di oggi, previsioni e giorni segnati
+en: Today's phase, predictions and logged days
+es: Fase de hoy, previsiones y días registrados
+fr: Phase du jour, prévisions et jours notés
+de: Heutige Phase, Prognosen und eingetragene Tage
+pt: Fase de hoje, previsões e dias registrados
+
+it: Card nella Home, durate e contraccezione
+en: Home card, lengths and contraception
+es: Tarjeta en Inicio, duraciones y anticoncepción
+fr: Carte d'accueil, durées et contraception
+de: Karte auf Start, Dauer und Verhütung
+pt: Card no Início, durações e contracepção
+
+it: Fasi, previsioni e incroci con sonno e allenamenti
+en: Phases, predictions and links with sleep and training
+es: Fases, previsiones y relación con sueño y entrenos
+fr: Phases, prévisions et liens avec sommeil et entraînement
+de: Phasen, Prognosen und Bezug zu Schlaf und Training
+pt: Fases, previsões e relação com sono e treinos
+
+it: Spento: accendilo per vedere fase e previsioni
+en: Off: turn it on to see phase and predictions
+es: Apagado: actívalo para ver fase y previsiones
+fr: Désactivé : active-le pour voir la phase et les prévisions
+de: Aus: einschalten, um Phase und Prognosen zu sehen
+pt: Desligado: ative para ver fase e previsões
+
+it: Ciclo: una card in fondo alla Home con la fase di oggi, quando arriva il prossimo ciclo e la finestra fertile, anche con la pillola. Si accende dal Profilo.
+en: Cycle: a card at the bottom of Home with today's phase, when your next period is due and the fertile window, also with the pill. Turn it on from Profile.
+es: Ciclo: una tarjeta al final de Inicio con la fase de hoy, cuándo llega el próximo periodo y la ventana fértil, también con la píldora. Se activa desde el Perfil.
+fr: Cycle : une carte en bas de l'accueil avec la phase du jour, l'arrivée des prochaines règles et la fenêtre fertile, aussi avec la pilule. À activer depuis le Profil.
+de: Zyklus: eine Karte unten auf Start mit der heutigen Phase, wann die nächste Periode kommt und dem fruchtbaren Fenster, auch mit der Pille. Einschalten im Profil.
+pt: Ciclo: um card no fim do Início com a fase de hoje, quando vem a próxima menstruação e a janela fértil, também com a pílula. Ative no Perfil.
+
+it: Nel Diario i giorni del ciclo passati, e nella pagina del ciclo come cambiano HRV, sonno, temperatura e allenamenti in ogni fase.
+en: Past cycle days in the Diary, and on the cycle page how HRV, sleep, temperature and training change in each phase.
+es: En el Diario los días pasados del ciclo, y en la página del ciclo cómo cambian HRV, sueño, temperatura y entrenos en cada fase.
+fr: Dans le Journal les jours passés du cycle, et sur la page du cycle comment HRV, sommeil, température et entraînement changent à chaque phase.
+de: Im Tagebuch die vergangenen Zyklustage, und auf der Zyklusseite, wie sich HRV, Schlaf, Temperatur und Training in jeder Phase verändern.
+pt: No Diário os dias passados do ciclo, e na página do ciclo como HRV, sono, temperatura e treinos mudam em cada fase.
+
+it: I giorni del ciclo e le sue impostazioni del file sostituiranno quelli attuali.
+en: The cycle days and settings in the file will replace the current ones.
+es: Los días del ciclo y sus ajustes del archivo sustituirán a los actuales.
+fr: Les jours du cycle et ses réglages du fichier remplaceront les actuels.
+de: Die Zyklustage und -einstellungen aus der Datei ersetzen die aktuellen.
+pt: Os dias do ciclo e as configurações do arquivo substituirão os atuais.
+
+# --- Flusso e contraccezione
+it: Spotting
+en: Spotting
+es: Manchado
+fr: Spotting
+de: Schmierblutung
+pt: Escape
+
+it: Medio
+en: Medium
+es: Medio
+fr: Moyen
+de: Mittel
+pt: Médio
+
+it: Abbondante
+en: Heavy
+es: Abundante
+fr: Abondant
+de: Stark
+pt: Intenso
+
+it: Previsioni del ciclo, della finestra fertile e dell'ovulazione
+en: Predictions of period, fertile window and ovulation
+es: Previsiones del periodo, de la ventana fértil y de la ovulación
+fr: Prévisions des règles, de la fenêtre fertile et de l'ovulation
+de: Prognosen für Periode, fruchtbares Fenster und Eisprung
+pt: Previsões da menstruação, da janela fértil e da ovulação
+
+it: Pillola con pausa
+en: Pill with a break
+es: Píldora con descanso
+fr: Pilule avec pause
+de: Pille mit Pause
+pt: Pílula com pausa
+
+it: Il sanguinamento è previsto nei giorni di pausa
+en: Bleeding is expected during the break days
+es: El sangrado se prevé en los días de descanso
+fr: Le saignement est prévu pendant les jours de pause
+de: Die Blutung wird in den Pausentagen erwartet
+pt: O sangramento é previsto nos dias de pausa
+
+it: Pillola senza pausa
+en: Pill without a break
+es: Píldora sin descanso
+fr: Pilule en continu
+de: Pille ohne Pause
+pt: Pílula sem pausa
+
+it: Nessun ciclo previsto finché non fai una pausa
+en: No period expected until you take a break
+es: Ningún periodo previsto hasta que hagas un descanso
+fr: Pas de règles prévues tant que tu ne fais pas de pause
+de: Keine Periode erwartet, bis du eine Pause machst
+pt: Nenhuma menstruação prevista até você fazer uma pausa
+
+it: Altro metodo ormonale
+en: Other hormonal method
+es: Otro método hormonal
+fr: Autre méthode hormonale
+de: Andere hormonelle Methode
+pt: Outro método hormonal
+
+it: Spirale ormonale, anello, cerotto o impianto: solo i giorni che segni
+en: Hormonal IUD, ring, patch or implant: only the days you log
+es: DIU hormonal, anillo, parche o implante: solo los días que registras
+fr: Stérilet hormonal, anneau, patch ou implant : seulement les jours notés
+de: Hormonspirale, Ring, Pflaster oder Implantat: nur die eingetragenen Tage
+pt: DIU hormonal, anel, adesivo ou implante: só os dias que você registra
+
+it: Contraccezione
+en: Contraception
+es: Anticoncepción
+fr: Contraception
+de: Verhütung
+pt: Contracepção
+
+# --- Fasi
+it: Mestruazioni
+en: Period
+es: Menstruación
+fr: Règles
+de: Periode
+pt: Menstruação
+
+it: Nei primi giorni l'energia può essere più bassa: allenati come ti senti.
+en: Energy can be lower in the first days: train as you feel.
+es: En los primeros días la energía puede ser más baja: entrena según te sientas.
+fr: Les premiers jours l'énergie peut être plus basse : entraîne-toi selon tes sensations.
+de: In den ersten Tagen kann die Energie niedriger sein: trainiere, wie du dich fühlst.
+pt: Nos primeiros dias a energia pode ser menor: treine como se sentir.
+
+it: Fase follicolare
+en: Follicular phase
+es: Fase folicular
+fr: Phase folliculaire
+de: Follikelphase
+pt: Fase folicular
+
+it: Gli estrogeni salgono: per molte è la fase con più energia.
+en: Estrogen rises: for many this is the phase with the most energy.
+es: Los estrógenos suben: para muchas es la fase con más energía.
+fr: Les œstrogènes augmentent : pour beaucoup c'est la phase la plus énergique.
+de: Östrogen steigt: für viele die Phase mit der meisten Energie.
+pt: O estrogênio sobe: para muitas é a fase com mais energia.
+
+it: Finestra fertile
+en: Fertile window
+es: Ventana fértil
+fr: Fenêtre fertile
+de: Fruchtbares Fenster
+pt: Janela fértil
+
+it: Intorno all'ovulazione. Nei giorni dopo la temperatura notturna sale un po'.
+en: Around ovulation. In the days after, night temperature rises a little.
+es: Alrededor de la ovulación. En los días siguientes la temperatura nocturna sube un poco.
+fr: Autour de l'ovulation. Les jours suivants, la température nocturne monte un peu.
+de: Rund um den Eisprung. In den Tagen danach steigt die Nachttemperatur etwas.
+pt: Perto da ovulação. Nos dias seguintes a temperatura noturna sobe um pouco.
+
+it: Fase luteale
+en: Luteal phase
+es: Fase lútea
+fr: Phase lutéale
+de: Lutealphase
+pt: Fase lútea
+
+it: Temperatura un po' più alta e HRV a volte più bassa: in questa fase è normale.
+en: Slightly higher temperature and sometimes lower HRV: normal in this phase.
+es: Temperatura algo más alta y HRV a veces más baja: en esta fase es normal.
+fr: Température un peu plus haute et HRV parfois plus basse : normal dans cette phase.
+de: Etwas höhere Temperatur und manchmal niedrigere HRV: in dieser Phase normal.
+pt: Temperatura um pouco mais alta e HRV às vezes menor: nesta fase é normal.
+
+it: Pillola attiva
+en: Active pill
+es: Píldora activa
+fr: Pilule active
+de: Aktive Pille
+pt: Pílula ativa
+
+it: Con la pillola non c'è un'ovulazione da stimare.
+en: With the pill there is no ovulation to estimate.
+es: Con la píldora no hay ovulación que estimar.
+fr: Avec la pilule, il n'y a pas d'ovulation à estimer.
+de: Mit der Pille gibt es keinen Eisprung zu schätzen.
+pt: Com a pílula não há ovulação para estimar.
+
+it: Pausa della pillola
+en: Pill break
+es: Descanso de la píldora
+fr: Pause de la pilule
+de: Pillenpause
+pt: Pausa da pílula
+
+it: Nei giorni di pausa arriva di solito il sanguinamento.
+en: Bleeding usually comes during the break days.
+es: En los días de descanso suele llegar el sangrado.
+fr: Le saignement arrive en général pendant la pause.
+de: In den Pausentagen kommt meist die Blutung.
+pt: Nos dias de pausa costuma vir o sangramento.
+
+it: Fase non stimata
+en: Phase not estimated
+es: Fase no estimada
+fr: Phase non estimée
+de: Phase nicht geschätzt
+pt: Fase não estimada
+
+it: Segna i giorni delle mestruazioni per vedere la fase.
+en: Log your period days to see the phase.
+es: Registra los días de menstruación para ver la fase.
+fr: Note les jours de règles pour voir la phase.
+de: Trage die Periodentage ein, um die Phase zu sehen.
+pt: Registre os dias de menstruação para ver a fase.
+
+# --- Card e pagina
+it: Sanguinamento
+en: Bleeding
+es: Sangrado
+fr: Saignement
+de: Blutung
+pt: Sangramento
+
+it: Giorno %d
+en: Day %d
+es: Día %d
+fr: Jour %d
+de: Tag %d
+pt: Dia %d
+
+it: Fine prevista tra %d giorno
+en: Expected to end in %d day
+es: Fin prevista en %d día
+fr: Fin prévue dans %d jour
+de: Ende erwartet in %d Tag
+pt: Fim previsto em %d dia
+
+it: Fine prevista tra %d giorni
+en: Expected to end in %d days
+es: Fin prevista en %d días
+fr: Fin prévue dans %d jours
+de: Ende erwartet in %d Tagen
+pt: Fim previsto em %d dias
+
+it: Ciclo in ritardo
+en: Period late
+es: Periodo con retraso
+fr: Règles en retard
+de: Periode verspätet
+pt: Menstruação atrasada
+
+it: Era previsto per %s
+en: It was expected on %s
+es: Estaba previsto para el %s
+fr: Elles étaient prévues le %s
+de: Erwartet war sie am %s
+pt: Estava prevista para %s
+
+it: Prossimo ciclo
+en: Next period
+es: Próximo periodo
+fr: Prochaines règles
+de: Nächste Periode
+pt: Próxima menstruação
+
+it: tra %d giorno
+en: in %d day
+es: en %d día
+fr: dans %d jour
+de: in %d Tag
+pt: em %d dia
+
+it: Prossimo sanguinamento
+en: Next bleeding
+es: Próximo sangrado
+fr: Prochain saignement
+de: Nächste Blutung
+pt: Próximo sangramento
+
+it: circa %d giorno
+en: about %d day
+es: unos %d día
+fr: environ %d jour
+de: etwa %d Tag
+pt: cerca de %d dia
+
+it: circa %d giorni
+en: about %d days
+es: unos %d días
+fr: environ %d jours
+de: etwa %d Tage
+pt: cerca de %d dias
+
+it: Nessuno previsto
+en: None expected
+es: Ninguno previsto
+fr: Aucun prévu
+de: Keine erwartet
+pt: Nenhum previsto
+
+it: Se farai una pausa, segnala nelle impostazioni
+en: If you take a break, set it in the settings
+es: Si haces un descanso, indícalo en los ajustes
+fr: Si tu fais une pause, indique-la dans les réglages
+de: Wenn du eine Pause machst, trage sie in den Einstellungen ein
+pt: Se fizer uma pausa, indique nas configurações
+
+it: Scrivi nelle impostazioni quando hai iniziato la confezione
+en: Enter in the settings when you started the pack
+es: Indica en los ajustes cuándo empezaste el blíster
+fr: Indique dans les réglages quand tu as commencé la plaquette
+de: Trage in den Einstellungen ein, wann du den Blister begonnen hast
+pt: Indique nas configurações quando começou a cartela
+
+it: Dall'ultimo sanguinamento
+en: Since last bleeding
+es: Desde el último sangrado
+fr: Depuis le dernier saignement
+de: Seit der letzten Blutung
+pt: Desde o último sangramento
+
+it: Ovulazione stimata oggi
+en: Ovulation estimated today
+es: Ovulación estimada hoy
+fr: Ovulation estimée aujourd'hui
+de: Eisprung heute geschätzt
+pt: Ovulação estimada hoje
+
+it: Finestra fertile · ovulazione stimata %s
+en: Fertile window · ovulation estimated %s
+es: Ventana fértil · ovulación estimada %s
+fr: Fenêtre fertile · ovulation estimée %s
+de: Fruchtbares Fenster · Eisprung geschätzt %s
+pt: Janela fértil · ovulação estimada %s
+
+it: Finestra fertile da domani
+en: Fertile window from tomorrow
+es: Ventana fértil desde mañana
+fr: Fenêtre fertile à partir de demain
+de: Fruchtbares Fenster ab morgen
+pt: Janela fértil a partir de amanhã
+
+it: Finestra fertile tra %d giorno
+en: Fertile window in %d day
+es: Ventana fértil en %d día
+fr: Fenêtre fertile dans %d jour
+de: Fruchtbares Fenster in %d Tag
+pt: Janela fértil em %d dia
+
+it: Finestra fertile tra %d giorni
+en: Fertile window in %d days
+es: Ventana fértil en %d días
+fr: Fenêtre fertile dans %d jours
+de: Fruchtbares Fenster in %d Tagen
+pt: Janela fértil em %d dias
+
+it: pillola
+en: pill
+es: píldora
+fr: pilule
+de: Pille
+pt: pílula
+
+it: giorno
+en: day
+es: día
+fr: jour
+de: Tag
+pt: dia
+
+it: di %d
+en: of %d
+es: de %d
+fr: sur %d
+de: von %d
+pt: de %d
+
+it: Segna il primo giorno dell'ultimo ciclo: vedrai la fase di oggi, quando arriva il prossimo e come cambiano sonno, HRV e temperatura.
+en: Log the first day of your last period: you'll see today's phase, when the next one is due and how sleep, HRV and temperature change.
+es: Registra el primer día del último periodo: verás la fase de hoy, cuándo llega el próximo y cómo cambian sueño, HRV y temperatura.
+fr: Note le premier jour de tes dernières règles : tu verras la phase du jour, l'arrivée des prochaines et l'évolution du sommeil, de la HRV et de la température.
+de: Trage den ersten Tag deiner letzten Periode ein: du siehst die heutige Phase, wann die nächste kommt und wie sich Schlaf, HRV und Temperatur verändern.
+pt: Registre o primeiro dia da última menstruação: você verá a fase de hoje, quando vem a próxima e como mudam sono, HRV e temperatura.
+
+it: Imposta il ciclo
+en: Set up your cycle
+es: Configura el ciclo
+fr: Configurer le cycle
+de: Zyklus einrichten
+pt: Configurar o ciclo
+
+it: È finito
+en: It's over
+es: Ha terminado
+fr: C'est fini
+de: Ist vorbei
+pt: Terminou
+
+it: Sanguinamento iniziato oggi
+en: Bleeding started today
+es: Sangrado empezado hoy
+fr: Saignement commencé aujourd'hui
+de: Blutung heute begonnen
+pt: Sangramento começou hoje
+
+it: Ciclo iniziato oggi
+en: Period started today
+es: Periodo empezado hoy
+fr: Règles commencées aujourd'hui
+de: Periode heute begonnen
+pt: Menstruação começou hoje
+
+it: Quando è stato l'ultimo giorno?
+en: When was the last day?
+es: ¿Cuándo fue el último día?
+fr: Quel a été le dernier jour ?
+de: Wann war der letzte Tag?
+pt: Quando foi o último dia?
+
+it: Per gli altri giorni tocca il giorno nel calendario del ciclo.
+en: For other days, tap the day in the cycle calendar.
+es: Para otros días, toca el día en el calendario del ciclo.
+fr: Pour les autres jours, touche le jour dans le calendrier du cycle.
+de: Für andere Tage tippe auf den Tag im Zykluskalender.
+pt: Para outros dias, toque no dia no calendário do ciclo.
+
+it: Le date sono stime fatte sui cicli che segni: non sono un metodo contraccettivo né un parere medico.
+en: Dates are estimates based on the cycles you log: they are not a contraceptive method or medical advice.
+es: Las fechas son estimaciones según los ciclos que registras: no son un método anticonceptivo ni un consejo médico.
+fr: Les dates sont des estimations d'après les cycles notés : ce n'est ni une méthode contraceptive ni un avis médical.
+de: Die Daten sind Schätzungen aus deinen eingetragenen Zyklen: keine Verhütungsmethode und kein ärztlicher Rat.
+pt: As datas são estimativas a partir dos ciclos que você registra: não são método contraceptivo nem conselho médico.
+
+it: Ovulazione
+en: Ovulation
+es: Ovulación
+fr: Ovulation
+de: Eisprung
+pt: Ovulação
+
+it: stima
+en: estimate
+es: estimación
+fr: estimation
+de: Schätzung
+pt: estimativa
+
+it: Pausa
+en: Break
+es: Descanso
+fr: Pause
+de: Pause
+pt: Pausa
+
+it: In corso
+en: Ongoing
+es: En curso
+fr: En cours
+de: Läuft
+pt: Em andamento
+
+it: confezione %d + %d
+en: pack %d + %d
+es: blíster %d + %d
+fr: plaquette %d + %d
+de: Blister %d + %d
+pt: cartela %d + %d
+
+it: Prossime date
+en: Upcoming dates
+es: Próximas fechas
+fr: Prochaines dates
+de: Nächste Termine
+pt: Próximas datas
+
+# --- Calendario
+it: mestruazioni
+en: period
+es: menstruación
+fr: règles
+de: Periode
+pt: menstruação
+
+it: previste
+en: expected
+es: previstas
+fr: prévues
+de: erwartet
+pt: previstas
+
+it: finestra fertile
+en: fertile window
+es: ventana fértil
+fr: fenêtre fertile
+de: fruchtbares Fenster
+pt: janela fértil
+
+it: ovulazione
+en: ovulation
+es: ovulación
+fr: ovulation
+de: Eisprung
+pt: ovulação
+
+it: luteale
+en: luteal
+es: lútea
+fr: lutéale
+de: Luteal
+pt: lútea
+
+it: sanguinamento
+en: bleeding
+es: sangrado
+fr: saignement
+de: Blutung
+pt: sangramento
+
+it: Tocca un giorno passato per segnarlo o cambiarlo.
+en: Tap a past day to log or change it.
+es: Toca un día pasado para registrarlo o cambiarlo.
+fr: Touche un jour passé pour le noter ou le modifier.
+de: Tippe auf einen vergangenen Tag, um ihn einzutragen oder zu ändern.
+pt: Toque em um dia passado para registrar ou mudar.
+
+it: Fasi stimate dai giorni che segni; le previsioni sono nella pagina del ciclo.
+en: Phases estimated from the days you log; predictions are on the cycle page.
+es: Fases estimadas a partir de los días que registras; las previsiones están en la página del ciclo.
+fr: Phases estimées d'après les jours notés ; les prévisions sont sur la page du cycle.
+de: Phasen aus deinen eingetragenen Tagen geschätzt; Prognosen stehen auf der Zyklusseite.
+pt: Fases estimadas a partir dos dias que você registra; as previsões estão na página do ciclo.
+
+it: Nessuna mestruazione segnata in questo giorno.
+en: No period logged on this day.
+es: Ninguna menstruación registrada este día.
+fr: Pas de règles notées ce jour-là.
+de: An diesem Tag ist keine Periode eingetragen.
+pt: Nenhuma menstruação registrada neste dia.
+
+it: Segna come mestruazioni
+en: Log as period
+es: Registrar como menstruación
+fr: Noter comme règles
+de: Als Periode eintragen
+pt: Registrar como menstruação
+
+it: Giorno %d delle mestruazioni
+en: Period day %d
+es: Día %d de la menstruación
+fr: Jour %d des règles
+de: Periodentag %d
+pt: Dia %d da menstruação
+
+it: fine stimata
+en: estimated end
+es: fin estimado
+fr: fin estimée
+de: geschätztes Ende
+pt: fim estimado
+
+it: Flusso
+en: Flow
+es: Flujo
+fr: Flux
+de: Stärke
+pt: Fluxo
+
+it: È l'ultimo giorno
+en: It's the last day
+es: Es el último día
+fr: C'est le dernier jour
+de: Ist der letzte Tag
+pt: É o último dia
+
+it: Togli questo giorno
+en: Remove this day
+es: Quitar este día
+fr: Retirer ce jour
+de: Diesen Tag entfernen
+pt: Remover este dia
+
+it: Togli da questo giorno in poi
+en: Remove from this day on
+es: Quitar desde este día
+fr: Retirer à partir de ce jour
+de: Ab diesem Tag entfernen
+pt: Remover a partir deste dia
+
+# --- Numeri
+it: I tuoi numeri
+en: Your numbers
+es: Tus números
+fr: Tes chiffres
+de: Deine Zahlen
+pt: Seus números
+
+it: ciclo medio
+en: average cycle
+es: ciclo medio
+fr: cycle moyen
+de: Ø Zyklus
+pt: ciclo médio
+
+it: regolarità
+en: regularity
+es: regularidad
+fr: régularité
+de: Regelmäßigkeit
+pt: regularidade
+
+it: regolare
+en: regular
+es: regular
+fr: régulier
+de: regelmäßig
+pt: regular
+
+it: irregolare
+en: irregular
+es: irregular
+fr: irrégulier
+de: unregelmäßig
+pt: irregular
+
+it: Con la contraccezione ormonale il sanguinamento non è un vero ciclo: le medie contano solo quello che segni.
+en: With hormonal contraception bleeding is not a real period: averages only count what you log.
+es: Con anticoncepción hormonal el sangrado no es un periodo real: las medias solo cuentan lo que registras.
+fr: Avec une contraception hormonale, le saignement n'est pas de vraies règles : les moyennes comptent seulement ce que tu notes.
+de: Mit hormoneller Verhütung ist die Blutung keine echte Periode: die Mittelwerte zählen nur, was du einträgst.
+pt: Com contracepção hormonal o sangramento não é uma menstruação de verdade: as médias contam só o que você registra.
+
+it: Per ora valgono le durate che hai scritto: dopo due cicli segnati l'app usa le tue medie.
+en: For now the lengths you entered apply: after two logged periods the app uses your averages.
+es: Por ahora valen las duraciones que escribiste: tras dos periodos registrados la app usa tus medias.
+fr: Pour l'instant les durées saisies s'appliquent : après deux cycles notés, l'app utilise tes moyennes.
+de: Vorerst gelten die eingegebenen Dauern: nach zwei eingetragenen Perioden nutzt die App deine Mittelwerte.
+pt: Por enquanto valem as durações que você escreveu: depois de duas menstruações registradas o app usa suas médias.
+
+it: Media degli ultimi %d cicli: variano di %s.
+en: Average of the last %d cycles: they vary by %s.
+es: Media de los últimos %d ciclos: varían %s.
+fr: Moyenne des %d derniers cycles : ils varient de %s.
+de: Mittel der letzten %d Zyklen: sie schwanken um %s.
+pt: Média dos últimos %d ciclos: variam %s.
+
+it: Media dell'ultimo ciclo completo: con più cicli segnati la stima migliora.
+en: Based on the last complete cycle: with more logged cycles the estimate improves.
+es: Según el último ciclo completo: con más ciclos registrados la estimación mejora.
+fr: D'après le dernier cycle complet : avec plus de cycles notés, l'estimation s'améliore.
+de: Aus dem letzten vollständigen Zyklus: mit mehr eingetragenen Zyklen wird die Schätzung besser.
+pt: Com base no último ciclo completo: com mais ciclos registrados a estimativa melhora.
+
+it: Cicli passati
+en: Past cycles
+es: Ciclos pasados
+fr: Cycles passés
+de: Vergangene Zyklen
+pt: Ciclos passados
+
+it: %d ciclo
+en: %d cycle
+es: %d ciclo
+fr: %d cycle
+de: %d Zyklus
+pt: %d ciclo
+
+it: %d cicli
+en: %d cycles
+es: %d ciclos
+fr: %d cycles
+de: %d Zyklen
+pt: %d ciclos
+
+# --- Ciclo e corpo
+it: Ciclo e corpo
+en: Cycle and body
+es: Ciclo y cuerpo
+fr: Cycle et corps
+de: Zyklus und Körper
+pt: Ciclo e corpo
+
+it: Mestr.
+en: Period
+es: Menstr.
+fr: Règles
+de: Periode
+pt: Menstr.
+
+it: Follic.
+en: Follic.
+es: Folic.
+fr: Follic.
+de: Follik.
+pt: Folic.
+
+it: Fertile
+en: Fertile
+es: Fértil
+fr: Fertile
+de: Fruchtbar
+pt: Fértil
+
+it: Luteale
+en: Luteal
+es: Lútea
+fr: Lutéale
+de: Luteal
+pt: Lútea
+
+it: Pillola
+en: Pill
+es: Píldora
+fr: Pilule
+de: Pille
+pt: Pílula
+
+it: Con questo metodo le fasi non si stimano: qui compariranno solo con la pillola o senza contraccezione ormonale.
+en: With this method phases are not estimated: they appear here only with the pill or without hormonal contraception.
+es: Con este método las fases no se estiman: aparecerán aquí solo con la píldora o sin anticoncepción hormonal.
+fr: Avec cette méthode les phases ne sont pas estimées : elles n'apparaissent ici qu'avec la pilule ou sans contraception hormonale.
+de: Mit dieser Methode werden keine Phasen geschätzt: sie erscheinen hier nur mit der Pille oder ohne hormonelle Verhütung.
+pt: Com este método as fases não são estimadas: aparecem aqui só com a pílula ou sem contracepção hormonal.
+
+it: Dopo un ciclo completo con sonno e HRV da Health Connect vedrai come cambiano nelle varie fasi.
+en: After one complete cycle with sleep and HRV from Health Connect you'll see how they change across phases.
+es: Tras un ciclo completo con sueño y HRV de Health Connect verás cómo cambian en las distintas fases.
+fr: Après un cycle complet avec sommeil et HRV de Health Connect, tu verras comment ils changent selon les phases.
+de: Nach einem vollständigen Zyklus mit Schlaf und HRV aus Health Connect siehst du, wie sie sich in den Phasen verändern.
+pt: Depois de um ciclo completo com sono e HRV do Health Connect você verá como mudam nas várias fases.
+
+it: Media dei giorni di ogni fase, rispetto alla tua media (%s).
+en: Average of the days in each phase, compared with your average (%s).
+es: Media de los días de cada fase, respecto a tu media (%s).
+fr: Moyenne des jours de chaque phase, par rapport à ta moyenne (%s).
+de: Mittel der Tage jeder Phase im Vergleich zu deinem Mittel (%s).
+pt: Média dos dias de cada fase, em relação à sua média (%s).
+
+it: Temperatura
+en: Temperature
+es: Temperatura
+fr: Température
+de: Temperatur
+pt: Temperatura
+
+it: %d min
+en: %d min
+es: %d min
+fr: %d min
+de: %d Min.
+pt: %d min
+
+it: Temperatura notturna nel ciclo
+en: Night temperature across the cycle
+es: Temperatura nocturna en el ciclo
+fr: Température nocturne pendant le cycle
+de: Nachttemperatur im Zyklus
+pt: Temperatura noturna no ciclo
+
+it: La tua HRV è più bassa del %d%% nella fase "%s": in quei giorni un calo non vuol dire per forza poco recupero.
+en: Your HRV is %d%% lower in the "%s" phase: on those days a dip doesn't necessarily mean poor recovery.
+es: Tu HRV es un %d%% más baja en la fase "%s": esos días una bajada no significa por fuerza poca recuperación.
+fr: Ta HRV est %d%% plus basse en phase « %s » : ces jours-là, une baisse ne veut pas forcément dire mauvaise récupération.
+de: Deine HRV ist in der Phase „%2$s“ um %1$d%% niedriger: an diesen Tagen bedeutet ein Rückgang nicht unbedingt schlechte Erholung.
+pt: Sua HRV é %d%% menor na fase "%s": nesses dias uma queda não significa necessariamente pouca recuperação.
+
+it: La temperatura notturna è più alta di %s °C nella fase "%s".
+en: Night temperature is %s °C higher in the "%s" phase.
+es: La temperatura nocturna es %s °C más alta en la fase "%s".
+fr: La température nocturne est plus haute de %s °C en phase « %s ».
+de: Die Nachttemperatur ist in der Phase „%2$s“ um %1$s °C höher.
+pt: A temperatura noturna é %s °C mais alta na fase "%s".
+
+it: giorno 1
+en: day 1
+es: día 1
+fr: jour 1
+de: Tag 1
+pt: dia 1
+
+it: fase luteale
+en: luteal phase
+es: fase lútea
+fr: phase lutéale
+de: Lutealphase
+pt: fase lútea
+
+it: Linea scura: ciclo attuale · chiara: ciclo precedente
+en: Dark line: current cycle · light: previous cycle
+es: Línea oscura: ciclo actual · clara: ciclo anterior
+fr: Ligne foncée : cycle actuel · claire : cycle précédent
+de: Dunkle Linie: aktueller Zyklus · helle: vorheriger Zyklus
+pt: Linha escura: ciclo atual · clara: ciclo anterior
+
+# --- Prima impostazione e impostazioni
+it: Quando è iniziato l'ultimo ciclo?
+en: When did your last period start?
+es: ¿Cuándo empezó el último periodo?
+fr: Quand tes dernières règles ont-elles commencé ?
+de: Wann hat deine letzte Periode begonnen?
+pt: Quando começou a última menstruação?
+
+it: Durata del ciclo
+en: Cycle length
+es: Duración del ciclo
+fr: Durée du cycle
+de: Zykluslänge
+pt: Duração do ciclo
+
+it: Di solito tra 21 e 35 giorni
+en: Usually between 21 and 35 days
+es: Normalmente entre 21 y 35 días
+fr: En général entre 21 et 35 jours
+de: Meist zwischen 21 und 35 Tagen
+pt: Geralmente entre 21 e 35 dias
+
+it: Durata delle mestruazioni
+en: Period length
+es: Duración de la menstruación
+fr: Durée des règles
+de: Periodendauer
+pt: Duração da menstruação
+
+it: Primo giorno della confezione attuale
+en: First day of the current pack
+es: Primer día del blíster actual
+fr: Premier jour de la plaquette actuelle
+de: Erster Tag des aktuellen Blisters
+pt: Primeiro dia da cartela atual
+
+it: Scegli il giorno
+en: Choose the day
+es: Elige el día
+fr: Choisis le jour
+de: Tag wählen
+pt: Escolha o dia
+
+it: Restano solo sul telefono e nel tuo backup.
+en: They stay only on your phone and in your backup.
+es: Se quedan solo en el teléfono y en tu copia de seguridad.
+fr: Elles restent seulement sur le téléphone et dans ta sauvegarde.
+de: Sie bleiben nur auf dem Handy und in deinem Backup.
+pt: Ficam só no celular e no seu backup.
+
+it: Cancellare i giorni segnati?
+en: Delete the logged days?
+es: ¿Borrar los días registrados?
+fr: Supprimer les jours notés ?
+de: Eingetragene Tage löschen?
+pt: Apagar os dias registrados?
+
+it: Tutti i cicli e i flussi segnati spariscono da questo telefono (le impostazioni restano). Non si può annullare, salvo da un backup.
+en: All logged periods and flows are removed from this phone (settings stay). This can't be undone, except from a backup.
+es: Todos los periodos y flujos registrados desaparecen de este teléfono (los ajustes se quedan). No se puede deshacer, salvo desde una copia de seguridad.
+fr: Toutes les règles et tous les flux notés disparaissent de ce téléphone (les réglages restent). Impossible d'annuler, sauf depuis une sauvegarde.
+de: Alle eingetragenen Perioden und Blutungsstärken werden von diesem Handy gelöscht (Einstellungen bleiben). Nicht rückgängig zu machen, außer mit einem Backup.
+pt: Todas as menstruações e fluxos registrados somem deste celular (as configurações ficam). Não dá para desfazer, só com um backup.
+
+it: Impostazioni del ciclo
+en: Cycle settings
+es: Ajustes del ciclo
+fr: Réglages du cycle
+de: Zykluseinstellungen
+pt: Configurações do ciclo
+
+it: Segui il ciclo
+en: Track your cycle
+es: Seguir el ciclo
+fr: Suivre le cycle
+de: Zyklus verfolgen
+pt: Acompanhar o ciclo
+
+it: Card nella Home, calendario nel Diario e incroci con sonno e allenamenti
+en: Home card, Diary calendar and links with sleep and training
+es: Tarjeta en Inicio, calendario en el Diario y relación con sueño y entrenos
+fr: Carte d'accueil, calendrier du Journal et liens avec sommeil et entraînement
+de: Karte auf Start, Kalender im Tagebuch und Bezug zu Schlaf und Training
+pt: Card no Início, calendário no Diário e relação com sono e treinos
+
+it: Durate e contraccezione
+en: Lengths and contraception
+es: Duraciones y anticoncepción
+fr: Durées et contraception
+de: Dauer und Verhütung
+pt: Durações e contracepção
+
+it: Vale finché non hai due cicli segnati
+en: Applies until you have two logged periods
+es: Vale hasta que tengas dos periodos registrados
+fr: S'applique jusqu'à deux cycles notés
+de: Gilt, bis zwei Perioden eingetragen sind
+pt: Vale até você ter duas menstruações registradas
+
+it: Vale finché non segni la fine di un ciclo
+en: Applies until you log the end of a period
+es: Vale hasta que registres el final de un periodo
+fr: S'applique jusqu'à ce que tu notes la fin de tes règles
+de: Gilt, bis du das Ende einer Periode einträgst
+pt: Vale até você registrar o fim de uma menstruação
+
+it: Schema
+en: Regimen
+es: Pauta
+fr: Schéma
+de: Schema
+pt: Esquema
+
+it: %d + %d giorni
+en: %d + %d days
+es: %d + %d días
+fr: %d + %d jours
+de: %d + %d Tage
+pt: %d + %d dias
+
+it: Pausa in programma
+en: Planned break
+es: Descanso previsto
+fr: Pause prévue
+de: Geplante Pause
+pt: Pausa planejada
+
+it: Se smetti per qualche giorno, il sanguinamento arriva di solito 2–3 giorni dopo.
+en: If you stop for a few days, bleeding usually comes 2–3 days later.
+es: Si dejas de tomarla unos días, el sangrado suele llegar 2–3 días después.
+fr: Si tu arrêtes quelques jours, le saignement arrive en général 2–3 jours après.
+de: Wenn du ein paar Tage aussetzt, kommt die Blutung meist 2–3 Tage später.
+pt: Se parar por alguns dias, o sangramento costuma vir 2–3 dias depois.
+
+it: Cancella i giorni segnati
+en: Delete logged days
+es: Borrar los días registrados
+fr: Supprimer les jours notés
+de: Eingetragene Tage löschen
+pt: Apagar os dias registrados
+
+# --- Diario
+it: pillola %d
+en: pill %d
+es: píldora %d
+fr: pilule %d
+de: Pille %d
+pt: pílula %d
+
+it: giorno %d
+en: day %d
+es: día %d
+fr: jour %d
+de: Tag %d
+pt: dia %d
+
+it: ovulazione stimata
+en: estimated ovulation
+es: ovulación estimada
+fr: ovulation estimée
+de: geschätzter Eisprung
+pt: ovulação estimada
+
+it: flusso %s
+en: %s flow
+es: flujo %s
+fr: flux %s
+de: Stärke %s
+pt: fluxo %s

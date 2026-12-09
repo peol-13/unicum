@@ -57,7 +57,8 @@ enum class DetailTopic(val route: String, private val titleIt: String) {
     RECUPERO("recupero", tk("Recupero")),
     PASTI("pasti", tk("Pasti")),
     PESO("peso", tk("Peso e composizione")),
-    ACQUA("acqua", tk("Acqua e caffeina"));
+    ACQUA("acqua", tk("Acqua e caffeina")),
+    CICLO("ciclo", tk("Ciclo"));
 
     val title: String get() = tr(titleIt)
 }
@@ -135,6 +136,8 @@ fun DetailScreen(topic: DetailTopic, onNavigate: (Route) -> Unit, onBack: () -> 
 
             DetailTopic.ACQUA -> DrinksDetail()
 
+            DetailTopic.CICLO -> CycleDetail()
+
             DetailTopic.PASTI -> {
                 MealsCard(data.meals)
                 Gap()
@@ -159,6 +162,7 @@ private fun DetailHeader(topic: DetailTopic, onBack: () -> Unit) {
     PageHeader(
         title = topic.title,
         subtitle = if (topic == DetailTopic.PESO) tr("Andamento nel tempo: da Health Connect o scritto a mano")
+        else if (topic == DetailTopic.CICLO) tr("Fase di oggi, previsioni e giorni segnati")
         else DateUtils.relativeLabel(day) + " · " + DateUtils.fullLabel(day),
         onBack = onBack
     )
