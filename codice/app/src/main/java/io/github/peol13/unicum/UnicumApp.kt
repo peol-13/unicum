@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateListOf
 import io.github.peol13.unicum.data.Activity
-import io.github.peol13.unicum.data.AutoBackup
 import io.github.peol13.unicum.data.DayData
 import io.github.peol13.unicum.data.DaySummary
 import io.github.peol13.unicum.data.HealthConnectSource
@@ -151,8 +150,10 @@ object UnicumAppState {
     }
 
     // I pasti vanno anche su Health Connect (se c'è il permesso di scrittura), dopo aver aggiornato la UI
-    fun addMeals(context: Context, newMeals: List<Meal>) {
-        val date = selectedDate
+    fun addMeals(context: Context, newMeals: List<Meal>) = addMealsOn(context, selectedDate, newMeals)
+
+    /** Come [addMeals], ma in un giorno qualunque (lo usa anche Unica, l'AI). */
+    fun addMealsOn(context: Context, date: String, newMeals: List<Meal>) {
         io.github.peol13.unicum.data.AnonCount.action("pasto")
         scope.launch {
             val ids = UnicumRepository.insertMeals(context, date, newMeals)
@@ -409,7 +410,6 @@ object UnicumAppState {
                     }
                 }
                 reload(context)
-                launch { io.github.peol13.unicum.data.McpSync.sync(context, force = true) }
             } finally {
                 val left = 700 - (System.currentTimeMillis() - started)
                 if (left > 0) kotlinx.coroutines.delay(left)
@@ -421,10 +421,8 @@ object UnicumAppState {
     /** Sincronizza all'apertura dell'app se ci sono permessi e l'ultima volta è passato un po'. */
     fun autoSync(context: Context, minIntervalMillis: Long = 10 * 60_000L) {
         scope.launch { NotionPlan.sync(context, force = false) }
-        // Copia dei dati per la tua AI (server MCP, se configurato) e richieste in attesa
-        scope.launch { io.github.peol13.unicum.data.McpSync.sync(context) }
-        // Backup automatico: se è passato un giorno dall'ultimo
-        scope.launch { AutoBackup.run(context) }
+        // Backup sul cloud (solo con l'account): se è passato un giorno dall'ultimo
+        scope.launch { io.github.peol13.unicum.data.CloudBackup.run(context) }
         val resync = (UserSettings.needsStagesResync || UserSettings.needsHealthHistory) && UserSettings.lastSyncMillis != 0L
         if (!resync && System.currentTimeMillis() - UserSettings.lastSyncMillis < minIntervalMillis) return
         scope.launch {

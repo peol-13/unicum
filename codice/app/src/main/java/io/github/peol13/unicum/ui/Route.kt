@@ -18,20 +18,26 @@ import java.time.LocalDate
 sealed interface Route {
     val key: String
 
-    /** Le cinque voci della barra in basso: Home, Allenamenti, Pasti, Statistiche, Diario. */
-    sealed class Tab(final override val key: String) : Route {
+    /**
+     * Le voci della barra in basso: Home, Allenamenti, Riepilogo, Diario (al centro il segno di Unica, che non è una
+     * schermata). [labelIt] = nome mostrato, se diverso dalla chiave salvata.
+     */
+    sealed class Tab(final override val key: String, private val labelIt: String = key) : Route {
         /** Nome nella barra in basso, nella lingua dell'app. */
-        val label: String get() = tr(key)
+        val label: String get() = tr(labelIt)
     }
 
     data object Home : Tab(tk("Home"))
     data object Allenamenti : Tab(tk("Allenamenti"))
-    data object Statistiche : Tab(tk("Statistiche"))
-    data object Pasti : Tab(tk("Pasti"))
+    /** Il Riepilogo (fino all'8/12/2026 "Statistiche": la chiave resta, per lo stato salvato e i conteggi). */
+    data object Statistiche : Tab(tk("Statistiche"), tk("Riepilogo"))
     data object Diario : Tab(tk("Diario"))
 
     /** Dalla 1.4.0 non è più una scheda della barra: si apre dal pallino in alto a destra delle schermate principali. */
     data object Profilo : Route { override val key = "Profilo" }
+
+    /** Il piano dei pasti: fino all'8/12/2026 era una voce della barra, ora si apre dal Riepilogo e dalla Home. */
+    data object Pasti : Route { override val key = "Pasti" }
 
     data object Consigli : Route { override val key = "Consigli" }
     data object HomeEditor : Route { override val key = "PersonalizzaHome" }

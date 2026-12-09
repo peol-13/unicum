@@ -50,6 +50,7 @@ import io.github.peol13.unicum.data.FoodNames
 import io.github.peol13.unicum.data.Meal
 import io.github.peol13.unicum.data.MealTime
 import io.github.peol13.unicum.data.MetricType
+import io.github.peol13.unicum.data.Nap
 import io.github.peol13.unicum.data.SleepNight
 import io.github.peol13.unicum.data.UnicumRepository
 import io.github.peol13.unicum.i18n.I18n
@@ -77,6 +78,7 @@ import io.github.peol13.unicum.ui.theme.LocalUnicumColors
 private sealed class Entry(val minute: Int) {
     class Bed(val night: SleepNight) : Entry(-1)
     class Wake(val night: SleepNight) : Entry(MealTime.fromMillis(night.endMillis))
+    class NapItem(val nap: Nap) : Entry(MealTime.fromMillis(nap.startMillis))
     /** Un pasto (colazione, pranzo, cena o un "Altro" col suo nome); vuoto = pasto principale non ancora registrato. */
     class MealGroup(val type: String, val meals: List<Meal>, minute: Int) : Entry(minute)
     class DrinkItem(val drink: Drink) : Entry(MealTime.fromMillis(drink.takenAt))
@@ -130,6 +132,7 @@ internal fun DayTimeline(onNavigate: (Route) -> Unit, adding: AddEntryState, onA
             if (DateUtils.parse(date) == java.time.Instant.ofEpochMilli(night.endMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) {
                 add(Entry.Wake(night))
             }
+            night.naps.forEach { add(Entry.NapItem(it)) }
         }
         groups.forEach { (type, meals) ->
             add(Entry.MealGroup(type, meals, meals.mapNotNull { it.minuteOfDay }.minOrNull() ?: MealTime.typical(type)))
@@ -163,6 +166,13 @@ internal fun DayTimeline(onNavigate: (Route) -> Unit, adding: AddEntryState, onA
             }
             is Entry.Wake -> TimelineRow(MealTime.format(entry.minute), sleepColor(), first, last) {
                 Text(tr("sveglia"), color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption)
+            }
+            is Entry.NapItem -> TimelineRow(MealTime.format(entry.minute), sleepColor(), first, last) {
+                Text(
+                    "${tr("Pisolino")} · ${formatDuration(entry.nap.minutes)}",
+                    color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onNavigate(Route.Detail(DetailTopic.SONNO)) }
+                )
             }
             is Entry.MealGroup -> {
                 val ghost = entry.meals.isEmpty()

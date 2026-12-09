@@ -74,7 +74,8 @@ import kotlin.math.roundToInt
 import io.github.peol13.unicum.ui.theme.UnicumType
 
 /**
- * Statistiche della settimana (lunedì–domenica): deficit calorico, attività e sonno giorno per giorno.
+ * Riepilogo della settimana (lunedì–domenica; fino all'8/12/2026 "Statistiche"): in cima il piano dei pasti, poi
+ * deficit calorico, attività e sonno giorno per giorno.
  * Le frecce in alto cambiano settimana e le tre sezioni si aggiornano insieme.
  */
 @Composable
@@ -104,7 +105,7 @@ fun StatisticheScreen(onNavigate: (Route) -> Unit) {
             }
         }
     ) {
-        ScreenTitle(tr("Statistiche"), tr("Settimana per settimana")) { io.github.peol13.unicum.ui.components.ProfileAvatar() }
+        ScreenTitle(tr("Riepilogo"), tr("Settimana per settimana")) { io.github.peol13.unicum.ui.components.ProfileAvatar() }
         Spacer(Modifier.height(8.dp))
 
         DateStepper(
@@ -124,6 +125,9 @@ fun StatisticheScreen(onNavigate: (Route) -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
 
+        // In cima il piano dei pasti della settimana (dall'8/12/2026, al posto della tab Pasti)
+        WeekMealsCard(monday, onNavigate)
+        Gap()
         if (days.size == 7) {
             DeficitSection(days)
             Gap()
@@ -148,8 +152,10 @@ fun StatisticheScreen(onNavigate: (Route) -> Unit) {
 private fun DeficitSection(days: List<WeekDay>) {
     val goal = UserSettings.targetDeficitKcal
     val values = days.mapNotNull { it.deficitKcal }
+    val gaining = DayEnergy.gaining(goal)
     val bars = days.map { d ->
-        val v = d.deficitKcal
+        // Per chi vuole prendere peso le barre salgono con il surplus
+        val v = d.deficitKcal?.let { DayEnergy.toward(it, goal) }
         WeekBar(
             label = DateUtils.weekdayInitial(d.date),
             value = v?.toFloat(),
@@ -157,7 +163,7 @@ private fun DeficitSection(days: List<WeekDay>) {
             // stessi colori della linea del deficit: verde = obiettivo raggiunto, giallo = in deficit, rosso = surplus
             color = when {
                 v == null -> DeficitYellow
-                v >= goal && v >= 0 -> DeficitGreen
+                v >= abs(goal) && v >= 0 -> DeficitGreen
                 v >= 0 -> DeficitYellow
                 else -> DeficitRed
             },
@@ -166,15 +172,18 @@ private fun DeficitSection(days: List<WeekDay>) {
     }
     StatSection(
         icon = Icons.Rounded.LocalFireDepartment,
-        title = tr("Deficit calorico"),
+        title = if (gaining) tr("Surplus calorico") else tr("Deficit calorico"),
         tiles = listOf(
-            tr("Medio al giorno") to if (values.isEmpty()) "–" else deficitText(values.average().roundToInt()),
-            tr("Totale settimana") to if (values.isEmpty()) "–" else deficitText(values.sum()),
+            tr("Medio al giorno") to if (values.isEmpty()) "–" else deficitText(values.average().roundToInt(), gaining),
+            tr("Totale settimana") to if (values.isEmpty()) "–" else deficitText(values.sum(), gaining),
             tr("Peso stimato") to if (values.isEmpty()) "–" else DayEnergy.weightChangeText(DayEnergy.weightChangeKg(values.sum()))
         ),
         footnote = buildString {
-            append(tr("Obiettivo: %,d kcal al giorno.", goal) + " ")
-            append(tr("Peso stimato: 7.700 kcal di deficit ≈ 1 kg di grasso; la bilancia varia anche per acqua e digestione."))
+            append((if (gaining) tr("Obiettivo: surplus di %,d kcal al giorno.", -goal) else tr("Obiettivo: %,d kcal al giorno.", goal)) + " ")
+            append(
+                if (gaining) tr("Peso stimato: 7.700 kcal di surplus ≈ 1 kg di peso; la bilancia varia anche per acqua e digestione.")
+                else tr("Peso stimato: 7.700 kcal di deficit ≈ 1 kg di grasso; la bilancia varia anche per acqua e digestione.")
+            )
             if (days.any { it.isToday && it.deficitKcal != null }) {
                 append(" " + tr("Il valore di oggi è parziale: il basale matura nell'arco della giornata."))
             }
@@ -439,6 +448,10 @@ private fun StatSection(
     }
 }
 
-/** "650 kcal" per un deficit, "surplus 120 kcal" se si è mangiato più di quanto si è bruciato. */
-private fun deficitText(kcal: Int): String =
-    if (kcal >= 0) "$kcal kcal" else tr("surplus %,d kcal", abs(kcal))
+/** "650 kcal" quando il bilancio va nel verso dell'obiettivo (deficit, o surplus per chi prende peso), altrimenti con il nome davanti. */
+private fun deficitText(kcal: Int, gaining: Boolean): String = when {
+    gaining && kcal <= 0 -> "${abs(kcal)} kcal"
+    gaining -> tr("deficit %,d kcal", kcal)
+    kcal >= 0 -> "$kcal kcal"
+    else -> tr("surplus %,d kcal", abs(kcal))
+}

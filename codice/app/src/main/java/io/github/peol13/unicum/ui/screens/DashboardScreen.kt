@@ -5,6 +5,7 @@ import io.github.peol13.unicum.i18n.tr
 import io.github.peol13.unicum.ui.Route
 
 import io.github.peol13.unicum.ui.components.AddFabMenu
+import io.github.peol13.unicum.data.UnicaQuota
 import java.time.ZoneOffset
 import java.time.LocalDate
 import java.time.Instant
@@ -98,14 +99,18 @@ fun DashboardScreen(onNavigate: (Route) -> Unit) {
         isRefreshing = UnicumAppState.refreshing || UnicumAppState.syncing,
         onSwipeDay = { UnicumAppState.shiftDay(context, it) },
         floatingActionButton = {
-            AddFabMenu(onAddMeal = { adding.addMeal() }, onAddActivity = adding::addActivity)
+            AddFabMenu(
+                onAddMeal = { adding.addMeal() },
+                onAddActivity = adding::addActivity,
+                onAddMealAi = if (UnicaQuota.visible) ({ adding.addMeal(ai = true) }) else null
+            )
         }
     ) {
         DashboardHeader()
         Spacer(Modifier.height(14.dp))
         UpdateBanner()
         WhatsNewOnUpdate()
-        McpRequestsOnHome()
+        ProfileRequiredDialog()
         if (UnicumAppState.isToday) FirstStepsCard(onAddMeal = { adding.addMeal() })
         if (UnicumAppState.isToday) FeedbackCard()
         if (UnicumAppState.isToday) WeekStoryTeaser(onOpen = { onNavigate(Route.WeekStory(lastCompletedWeek())) })
@@ -159,6 +164,7 @@ private fun HomeCardContent(card: HomeCard, stats: DayStats, weekMinutes: List<I
             }
         }
         HomeCard.PASTI -> MealsCard(data.meals, onDetails = { onNavigate(Route.Detail(DetailTopic.PASTI)) })
+        HomeCard.PIANO_PASTI -> TodayPlanCard(UnicumAppState.selectedDate, onNavigate)
         HomeCard.ALLENAMENTI -> WorkoutsCard(data.activities, onAll = { onNavigate(Route.Detail(DetailTopic.ATTIVITA)) })
         HomeCard.PESO -> BodyCompositionCard(onDetails = { onNavigate(Route.Detail(DetailTopic.PESO)) })
         HomeCard.ACQUA_CAFFEINA -> DrinksHomeCard(onDetails = { onNavigate(Route.Detail(DetailTopic.ACQUA)) })
@@ -342,6 +348,8 @@ private fun NutritionBanner(s: DayStats, onClick: () -> Unit) {
             tr("Puoi aggiungere i pasti di questo giorno con il pulsante +.")
         s.eaten == 0 -> tr("Inizia a registrare i pasti") to
             tr("Oggi hai %s kcal per restare sul tuo obiettivo.", fmt(s.remaining.coerceAtLeast(0)))
+        s.remaining < 0 && UserSettings.targetDeficitKcal < 0 -> tr("Obiettivo del giorno raggiunto!") to
+            tr("Hai mangiato %s kcal oltre l'obiettivo calorico.", fmt(-s.remaining))
         s.remaining < 0 -> tr("Hai superato l'obiettivo") to
             tr("Sei oltre di %s kcal rispetto al tuo obiettivo calorico.", fmt(-s.remaining))
         s.remaining > 0 -> tr("Sei in linea con il tuo obiettivo!") to

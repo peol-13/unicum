@@ -410,6 +410,25 @@ object UnicumRepository {
         }
     }
 
+    /**
+     * Unione dei soli dati dal backup di un altro dispositivo (sincronizzazione sul cloud): pasti, allenamenti, alimenti,
+     * bevande e sensazioni/percorsi delle corse. Impostazioni, scarpe, obiettivi, programmi, Notion e promemoria non si toccano.
+     */
+    suspend fun applySync(context: Context, file: BackupFile, plan: BackupCodec.Plan) = withContext(Dispatchers.IO) {
+        with(BackupCodec) {
+            val d = dao(context)
+            if (plan.newMeals.isNotEmpty()) d.insertMeals(plan.newMeals.map { it.toEntity() })
+            if (plan.newActivities.isNotEmpty()) d.insertActivities(plan.newActivities.map { it.toEntity() })
+            if (plan.newFoods.isNotEmpty()) d.upsertFoods(plan.newFoods.map { it.toEntity() })
+            if (plan.newDrinks.isNotEmpty()) d.insertDrinks(plan.newDrinks.map { it.toEntity() })
+        }
+        val pending = file.pending.copy(shoeRuns = emptyMap())
+        if (!pending.isEmpty) {
+            savePending(context, loadPending(context) + pending)
+            resolvePendingBackup(context)
+        }
+    }
+
     /** Corse del backup ancora in attesa della sincronizzazione. */
     suspend fun pendingBackupRuns(context: Context): Int = withContext(Dispatchers.IO) {
         loadPending(context).let { p -> (p.runFeedback.map { it.id } + p.shoeRuns.keys + p.routes.map { it.id }).distinct().size }
@@ -419,11 +438,35 @@ object UnicumRepository {
     // SETTIMANA (Statistiche)
     // ==============================
 
-    /** Una notte per giorno: prima la fonte preferita, poi la sessione più lunga (non un pisolino). */
-    internal fun pickNight(sessions: List<SleepEntity>): SleepEntity =
-        sessions.sortedWith(
-            compareBy<SleepEntity> { SourceInfo.rank(it.source) }.thenByDescending { it.durationMinutes }
-        ).first()
+    /**
+     * Una notte per giorno: la sessione più lunga dice qual è la notte (non un pisolino); tra le copie della stessa
+     * notte scritte da più app (sessioni che si sovrappongono) vince la fonte preferita, poi la più lunga.
+     */
+    internal fun pickNight(sessions: List<SleepEntity>): SleepEntity {
+        val longest = sessions.maxBy { it.endMillis - it.startMillis }
+        return sessions.filter { it.startMillis < longest.endMillis && longest.startMillis < it.endMillis }
+            .sortedWith(compareBy<SleepEntity> { SourceInfo.rank(it.source) }.thenByDescending { it.durationMinutes })
+            .first()
+    }
+
+    /** Un pisolino dura al massimo così (tempo a letto); sessioni più lunghe fuori dalla notte sono un'altra notte. */
+    internal const val NAP_MAX_MINUTES = 4 * 60
+
+    /**
+     * I pisolini del giorno di [night]: le altre sessioni dello stesso giorno che non si sovrappongono alla notte e durano
+     * al massimo [NAP_MAX_MINUTES]. Lo stesso pisolino scritto da più app vale una volta (prima la fonte preferita).
+     */
+    internal fun pickNaps(night: SleepEntity, sessions: List<SleepEntity>): List<Nap> {
+        fun overlaps(a: Long, b: Long, c: Long, d: Long) = a < d && c < b
+        val kept = mutableListOf<SleepEntity>()
+        sessions.asSequence()
+            .filter { it !== night && it.externalId != night.externalId }
+            .filter { (it.endMillis - it.startMillis) / 60_000 in 1..NAP_MAX_MINUTES.toLong() }
+            .filter { !overlaps(it.startMillis, it.endMillis, night.startMillis, night.endMillis) }
+            .sortedWith(compareBy<SleepEntity> { SourceInfo.rank(it.source) }.thenByDescending { it.durationMinutes })
+            .forEach { s -> if (kept.none { overlaps(s.startMillis, s.endMillis, it.startMillis, it.endMillis) }) kept += s }
+        return kept.sortedBy { it.startMillis }.map { Nap(it.startMillis, it.endMillis, it.durationMinutes, it.source) }
+    }
 
     /** I sette giorni da lunedì a domenica della settimana che inizia a [monday]. */
     suspend fun loadWeekStats(context: Context, monday: java.time.LocalDate): List<WeekDay> =
@@ -738,13 +781,13 @@ object UnicumRepository {
 
         val nights = dao(context).sleepBetween(from, to).first()
             .groupBy { it.date }
-            .map { (_, sessions) -> pickNight(sessions) }
-            .sortedBy { it.date }
-            .map {
+            .map { (_, sessions) -> pickNight(sessions).let { it to pickNaps(it, sessions) } }
+            .sortedBy { it.first.date }
+            .map { (it, naps) ->
                 SleepNight(
                     it.date, it.startMillis, it.endMillis, it.durationMinutes,
                     it.deepMinutes, it.remMinutes, it.lightMinutes, it.awakeMinutes, it.source,
-                    SleepStages.decode(it.stages)
+                    SleepStages.decode(it.stages), naps
                 )
             }
 

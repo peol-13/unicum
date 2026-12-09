@@ -8,6 +8,19 @@ import org.junit.Test
 import java.time.LocalDate
 
 class RunGoalsTest {
+    @Test fun elevationIsOptionalAndCountsAsExtraFlatDistance() {
+        assertEquals(10.0, RunGoal(10.0, 420, "2027-06-30").effortKm, 1e-9)
+        val hilly = RunGoal(10.0, 420, "2027-06-30", elevationM = 500)
+        assertEquals(15.0, hilly.effortKm, 1e-9)
+        assertEquals(4200, hilly.targetSeconds)
+        assertEquals(500, RunGoal.parseElevation("500"))
+        assertNull(RunGoal.parseElevation(""))
+        assertNull(RunGoal.parseElevation("0"))
+        assertNull(RunGoal.parseElevation("9999"))
+        // Un obiettivo in salita non entra nelle stime in piano della stessa distanza
+        assertNull(RunGoals(short = hilly).forKm(10.0, java.time.LocalDate.parse("2026-12-07")))
+    }
+
 
     private val start: LocalDate = LocalDate.of(2026, 10, 1)
 

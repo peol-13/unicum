@@ -215,7 +215,7 @@ object BackupCodec {
 
     private fun isDay(text: String): Boolean = runCatching { java.time.LocalDate.parse(text).toString() == text }.getOrDefault(false)
 
-    private fun validGoal(g: RunGoal): Boolean = g.km > 0 && g.paceSec > 0 && isDay(g.deadline)
+    private fun validGoal(g: RunGoal): Boolean = g.km > 0 && g.paceSec > 0 && isDay(g.deadline) && (g.elevationM ?: 1) in 1..RunGoal.MAX_ELEVATION
 
     /**
      * Via le voci con una data che non è un giorno (yyyy-MM-dd), di solito da un file modificato a mano: nel
@@ -407,6 +407,9 @@ object BackupCodec {
         val newRoutes: Int = 0
     ) {
         val days: Int get() = (newMeals.map { it.date } + newActivities.map { it.date } + newDrinks.map { it.date }).distinct().size
+        /** Ci sono dati veri da unire (la sincronizzazione tra dispositivi ignora impostazioni, scarpe, obiettivi e programmi). */
+        val hasSyncData: Boolean get() = newMeals.isNotEmpty() || newActivities.isNotEmpty() || newFoods.isNotEmpty() ||
+            newDrinks.isNotEmpty() || newRunFeedback > 0 || newRoutes > 0
         val isEmpty: Boolean get() = newMeals.isEmpty() && newActivities.isEmpty() && newFoods.isEmpty() && !hasSettings &&
             newRunFeedback == 0 && !hasReminders && !hasGoals && !hasPlan && !hasNotion && newDrinks.isEmpty() && newRoutes == 0
     }

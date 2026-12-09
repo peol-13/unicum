@@ -24,7 +24,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.peol13.unicum.data.AutoBackup
 import io.github.peol13.unicum.data.BackgroundSync
 import io.github.peol13.unicum.data.MealReminders
 import io.github.peol13.unicum.widget.UnicumWidget
@@ -50,6 +49,11 @@ import io.github.peol13.unicum.ui.screens.WeekStoryScreen
 import io.github.peol13.unicum.ui.Route
 import io.github.peol13.unicum.ui.theme.UnicumTheme
 
+/** Il logo d'avvio è già comparso in questo processo: vive quanto l'app, non quanto l'Activity. */
+private object BrandOnce {
+    var shown = false
+}
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,12 +64,11 @@ class MainActivity : ComponentActivity() {
         io.github.peol13.unicum.data.LocalPlan.init(applicationContext)
         io.github.peol13.unicum.data.PlanEdits.init(applicationContext)
         io.github.peol13.unicum.data.MealPlan.init(applicationContext)
-        io.github.peol13.unicum.data.McpSync.init(applicationContext)
         Shoes.init(applicationContext)
         io.github.peol13.unicum.data.RunGoalStore.init(applicationContext)
         MealReminders.scheduleAll(applicationContext)
         io.github.peol13.unicum.data.WaterReminders.schedule(applicationContext)
-        AutoBackup.init(applicationContext)
+        io.github.peol13.unicum.data.CloudBackup.init(applicationContext)
         io.github.peol13.unicum.data.DevDevice.init(applicationContext)
         UsageStats.init(applicationContext)
         io.github.peol13.unicum.data.AnonCount.init(applicationContext)
@@ -112,11 +115,14 @@ class MainActivity : ComponentActivity() {
                     this@MainActivity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                     onDispose { }
                 }
-                // All'avvio la schermata di brand (simbolo + nome) resta per circa un secondo, poi sfuma nell'app
-                var showBrand by rememberSaveable { mutableStateOf(true) }
+                // All'avvio la schermata di brand (simbolo + nome) resta per circa un secondo, poi sfuma nell'app.
+                // Una volta sola per processo: se Android crea un'altra MainActivity (riaprendo dal launcher, da un
+                // widget o da una notifica) il logo non riparte (segnalato dall'utente l'8/12/2026)
+                var showBrand by rememberSaveable { mutableStateOf(!BrandOnce.shown) }
                 LaunchedEffect(Unit) {
-                    delay(1100)
+                    if (showBrand) delay(1100)
                     showBrand = false
+                    BrandOnce.shown = true
                 }
                 Crossfade(targetState = showBrand, animationSpec = tween(350), label = "brand") { brand ->
                     if (brand) UnicumBrandScreen() else AppContent()
@@ -167,15 +173,6 @@ class MainActivity : ComponentActivity() {
 
     /** Dal widget o da un promemoria: apre la registrazione del pasto o la sezione Allenamenti (una volta sola per Intent). */
     private fun handleIntent(intent: Intent?) {
-        // "Apri UNICUM" o QR della pagina di collegamento della tua AI (App Link https://<server>/collega/<id>)
-        if (intent?.action == Intent.ACTION_VIEW) {
-            io.github.peol13.unicum.data.McpSync.linkIdOf(intent.data)?.let {
-                io.github.peol13.unicum.data.McpSync.linkHandoff = intent.data?.getQueryParameter("m") == "1"
-                intent.data = null
-                io.github.peol13.unicum.data.McpSync.linkFromOutside = true
-                io.github.peol13.unicum.data.McpSync.linkRequest = it
-            }
-        }
         intent?.getStringExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)?.let {
             intent.removeExtra(io.github.peol13.unicum.data.AnonCount.EXTRA_FROM)
             io.github.peol13.unicum.data.AnonCount.event("/aperta-da/$it")
@@ -211,8 +208,6 @@ private fun AppContent() {
     // Chi aveva già l'app: promemoria pasti e avvisi sul recupero partono accesi, ma da Android 13 serve il
     // permesso delle notifiche, chiesto una volta sola
     NotificationPermissionPrompt()
-    // Collegamento della tua AI aperto dalla sua pagina ("Apri UNICUM" o QR)
-    io.github.peol13.unicum.ui.screens.McpLinkPrompt()
 
     // Salvata: resta la stessa anche se Android ricrea l'Activity (rotazione, tema del telefono)
     var screen by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Home) }
@@ -227,6 +222,8 @@ private fun AppContent() {
     var shoeWorkoutReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Allenamenti) }
     // Da quale schermata principale si è aperto il Profilo (pallino in alto a destra), per tornarci
     var profileReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Home) }
+    // Da dove si è aperto il piano dei pasti (Riepilogo o Home)
+    var mealPlanReturn by rememberSaveable(stateSaver = Route.Saver) { mutableStateOf<Route>(Route.Statistiche) }
 
     // Stato di ogni pagina (posizione dello scorrimento, scheda, giorno scelti), per chiave della rotta. Le voci della
     // barra lo tengono sempre; le altre pagine lo tengono finché c'è una pagina che ci torna con Indietro (elenco
@@ -238,6 +235,7 @@ private fun AppContent() {
         if (route !is Route.Tab && route.key != from.key) saved.removeState(route.key)
         if (route is Route.WeekStory && from !is Route.WeekStory) storyReturn = from
         if (route == Route.Profilo && from != Route.Profilo) profileReturn = if (from is Route.Tab) from else Route.Home
+        if (route == Route.Pasti && from != Route.Pasti) mealPlanReturn = if (from is Route.Tab) from else Route.Statistiche
         if (route is Route.Workout && from !is Route.Workout)
             workoutReturn = if (from == Route.WorkoutList || from is Route.Shoe) from else Route.Allenamenti
         if (route == Route.Shoes && from != Route.Shoes && from !is Route.Shoe) {
@@ -297,17 +295,21 @@ private fun AppContent() {
     // ci debba tornare (le rotte di ritorno qui sopra)
     var shownKey by androidx.compose.runtime.remember { mutableStateOf(screen.key) }
     LaunchedEffect(screen) {
-        val returns = listOf(storyReturn, workoutReturn, shoesReturn, shoeReturn, shoeWorkoutReturn, profileReturn).map { it.key }
+        val returns = listOf(storyReturn, workoutReturn, shoesReturn, shoeReturn, shoeWorkoutReturn, profileReturn, mealPlanReturn).map { it.key }
         if (shownKey != screen.key && Route.decode(shownKey) !is Route.Tab && shownKey !in returns) saved.removeState(shownKey)
         shownKey = screen.key
     }
+    // La chat con Unica, aperta dal segno al centro della barra o dalla pillola della Home
+    io.github.peol13.unicum.ui.screens.UnicaChatHost()
+    // La finestra del consenso a Unica (compare quando qualcosa lo richiede)
+    io.github.peol13.unicum.ui.components.UnicaConsentHost()
     saved.SaveableStateProvider(screen.key) {
     when (val current = screen) {
         Route.Home -> DashboardScreen(onNavigate = ::navigate)
         Route.Diario -> DiarioScreen(onNavigate = ::navigate)
         Route.Statistiche -> StatisticheScreen(onNavigate = ::navigate)
         Route.Allenamenti -> AllenamentiScreen(onNavigate = ::navigate)
-        Route.Pasti -> io.github.peol13.unicum.ui.screens.PastiScreen(onNavigate = ::navigate)
+        Route.Pasti -> io.github.peol13.unicum.ui.screens.PastiScreen(onNavigate = ::navigate, onBack = { screen = mealPlanReturn })
         Route.Profilo -> ProfiloScreen(onNavigate = ::navigate, onBack = { screen = profileReturn })
         Route.Consigli -> ConsigliScreen(onNavigate = ::navigate, onBack = { screen = Route.Home })
         is Route.Workout -> WorkoutScreen(

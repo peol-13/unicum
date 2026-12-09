@@ -177,7 +177,7 @@ internal fun EstimateCard(runs: List<RunProgress.Run>) {
         ExpandRow(open, tr("Scenari e come è calcolata"), { open = !open })
         if (open) {
             Spacer(Modifier.height(12.dp))
-            val hrNeeded = goal?.let { RunProgress.hrForPace(e.beatsPerKm, it.paceSec) }
+            val hrNeeded = goal?.let { RunProgress.hrForPace(history.last(), it.paceSec) }
             if (km > 5.0 || hrNeeded != null) {
                 Row(Modifier.fillMaxWidth()) {
                     if (km > 5.0) BigStat("${mmss(e.low)}–${mmss(e.high)}", tr("Forchetta %s km", kmLabel(km)), Modifier.weight(1f))
@@ -198,18 +198,15 @@ internal fun EstimateCard(runs: List<RunProgress.Run>) {
             Spacer(Modifier.height(10.dp))
             val last = history.last()
             Text(
-                tr("Come è calcolata: la stima dei 5 km è la media di due stime. Dal battito: battiti per km (FC media × ritmo) delle uscite facili, mediana delle ultime %d (oggi %s), diviso la FC degli sforzi con RPE ≥ 7 degli ultimi 90 giorni (%d bpm su %d; nelle ripetute conta la FC dei tratti veloci) = %s.",
-                        last.easyCount, thousands(e.beatsPerKm), e.hardHr, e.hardCount, mmss(last.hrSeconds5k)) + " " +
-                    
-                    
-                    
+                tr("Come è calcolata. Dal battito: per ogni uscita facile, ritmo × (FC − %d) = battiti sopra la base per km; mediana delle ultime %d (oggi %s), diviso la FC degli sforzi con RPE ≥ 7 degli ultimi 90 giorni meno la base (%d bpm su %d; nelle ripetute conta la FC dei tratti veloci). Così un facile più lento a FC più bassa non sembra un calo di forma.",
+                        RunProgress.BASE_HR, last.easyCount, thousands(last.baseBeatsPerKm), e.hardHr, e.hardCount) + " " +
                     (last.perfRun?.let { r ->
                         tr("Dalla prova reale: il miglior sforzo continuo degli ultimi 90 giorni (%s, %s km in %s) portato a 5 km = %s.",
-                                                        dayLabel(r.date), WorkoutAnalysis.formatKm((r.km ?: 0.0) * 1000), mmss(r.seconds), mmss(last.perfSeconds5k!!))
-                    } ?: tr("Nessuno sforzo continuo duro negli ultimi 90 giorni: conta solo il battito.")) + " " +
-                    tr("Si scartano le uscite facili con RPE oltre 6, sotto i 2 km o con battiti per km fuori scala (±15%). I 7 e i 10 km vengono dai 5 con la formula di Riegel (esponente 1,08; forchetta 1,06–1,10): valgono se riesci a tenere il ritmo per tutta la distanza."),
-                    
-                    
+                                                        dayLabel(r.date), WorkoutAnalysis.formatKm((r.km ?: 0.0) * 1000), mmss(r.seconds), mmss(last.perfSeconds5k!!)) + " " +
+                            if (last.calibration != null) tr("Il battito è tarato su quella prova: quel giorno la stima vale la prova, poi si muove di quanto cambiano le uscite facili (oggi %s).", mmss(last.hrSeconds5k))
+                            else tr("Quel giorno le uscite facili non bastavano per tararla: la stima è la media tra battito e prova.")
+                    } ?: tr("Nessuno sforzo continuo duro negli ultimi 90 giorni: conta solo il battito (%s).", mmss(last.hrSeconds5k))) + " " +
+                    tr("Di ogni uscita facile contano solo i tratti di corsa stabile di almeno 5 minuti: fuori cammino, primi 3 minuti, allunghi, scatti e pezzi veloci con i loro recuperi e i 2 minuti e mezzo dopo (il battito sta ancora scendendo); salite e discese sono portate al passo in piano quando c'è l'altitudine. Si scartano le uscite facili con RPE oltre 6, sotto i 2 km o fuori scala (±15%). I 7 e i 10 km vengono dai 5 con la formula di Riegel (esponente 1,08; forchetta 1,06–1,10): valgono se riesci a tenere il ritmo per tutta la distanza."),
                 color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note, lineHeight = 15.sp
             )
         }
@@ -234,7 +231,9 @@ internal fun EstimateChart(
     projection: Int? = null
 ) {
     if (history.isEmpty()) return
-    val points = remember(history, km) { history.map { RunProgress.atDistance(it.seconds5k, km) } }
+    // Con un obiettivo in salita la stima è sulla distanza in piano equivalente
+    val estimateKm = goal?.effortKm ?: km
+    val points = remember(history, estimateKm) { history.map { RunProgress.atDistance(it.seconds5k, estimateKm) } }
     // Punto toccato: una stima (pallino) oppure una corsa vera (anello)
     var selected by remember(km) { mutableStateOf<Int?>(null) }
     var selectedReal by remember(km) { mutableStateOf<Int?>(null) }
@@ -278,9 +277,10 @@ internal fun EstimateChart(
             sel != null -> {
                 val t = points[selected!!]
                 tr("Dopo il %s: %s (%s/km)", dayLabel(sel.date), mmss(t), pace((t / km).roundToInt())) + " · " +
-                    if (km > 5.0) tr("dai 5 km in %s", mmss(sel.seconds5k))
+                    if (estimateKm > 5.0) tr("dai 5 km in %s", mmss(sel.seconds5k))
+                    else if (sel.calibration != null) tr("tarata sulla prova del %s", dayLabel(sel.perfRun!!.date))
                     else sel.perfSeconds5k?.let { tr("battito %s, prova reale %s", mmss(sel.hrSeconds5k), mmss(it)) }
-                        ?: tr("%s battiti/km ÷ %d bpm", thousands(sel.beatsPerKm), sel.hardHr)
+                        ?: tr("dal battito, FC sforzi %d bpm", sel.hardHr)
             }
             real.isNotEmpty() -> tr("Tocca un punto per i dettagli. Gli anelli sono i %s km corsi davvero, per confrontarli con la stima.", kmL)
             else -> tr("Tocca un punto per i dettagli")
@@ -291,7 +291,7 @@ internal fun EstimateChart(
     )
     Spacer(Modifier.height(8.dp))
     Canvas(
-        Modifier.fillMaxWidth().height(200.dp).pointerInput(history, real, km, x1) {
+        Modifier.fillMaxWidth().height(200.dp).pointerInput(history, real, points, x1) {
             detectTapGestures { p ->
                 // Il segno più vicino al dito, pallino o anello (stessa geometria del disegno qui sotto)
                 val left = leftDp.toPx()

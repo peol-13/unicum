@@ -68,8 +68,8 @@ object LocalPlan {
 
     /**
      * Il programma preso da Notion (con le modifiche fatte nell'app) diventa quello dell'app, **con gli stessi id**:
-     * sensazioni delle sedute senza orologio ([WorkoutFeedback.planKey]) e abbinamenti restano validi. Lo usa il
-     * passaggio da Notion all'app quando l'AI scrive il programma ([McpSync]).
+     * sensazioni delle sedute senza orologio ([WorkoutFeedback.planKey]) e abbinamenti restano validi. Lo usa Unica
+     * quando scrive il programma e questo veniva da Notion.
      */
     fun adopt(runs: List<PlannedRun>, sourceName: String?) =
         save(LocalPlanData(runs.distinctBy { it.id }, sourceName, System.currentTimeMillis()))

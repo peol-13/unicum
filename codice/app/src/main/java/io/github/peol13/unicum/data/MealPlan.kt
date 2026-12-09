@@ -36,8 +36,11 @@ data class MealPlanData(
     /** Lista della spesa: per ogni settimana (lunedì yyyy-MM-dd) i cibi già presi o già in casa. */
     val shoppingDone: Map<String, List<String>> = emptyMap()
 ) {
-    /** "Senza pesi": il piano è solo l'elenco dei cibi, senza grammi né calorie (scelta dell'utente del 3/12/2026). */
-    val noWeights: Boolean get() = !withQuantities
+    /**
+     * Il piano è solo l'elenco dei cibi, senza grammi né calorie: dall'8/12/2026 sempre (scelta dell'utente: prima si
+     * poteva scegliere "Con i pesi"). [withQuantities] e i grammi già salvati restano per i backup, ma non si usano.
+     */
+    val noWeights: Boolean get() = true
 }
 
 /** Totali di un pasto o di un giorno del piano; [estimates] = cibi senza grammi (calorie stimate). */
@@ -115,6 +118,10 @@ object MealPlan {
     fun totals(date: String): PlanTotals = day(date).values.fold(PlanTotals.ZERO) { t, foods -> t + PlanTotals.of(foods) }
 
     fun hasDay(date: String): Boolean = day(date).values.any { it.isNotEmpty() }
+
+    /** I pasti da mostrare in breve: colazione, pranzo e cena sempre, lo spuntino solo se ha qualcosa. */
+    fun shownTypes(date: String): List<String> =
+        TYPES.filter { it != MealTime.OTHER || meal(date, it).isNotEmpty() }
 
     /** Il pasto del piano come voci da registrare nel Diario (senza grammi = porzione tipica), tipo e orario dati. */
     fun mealsToLog(date: String, mealType: String, minute: Int?): List<Meal> =

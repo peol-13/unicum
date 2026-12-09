@@ -59,6 +59,7 @@ import io.github.peol13.unicum.data.RunFeedback
 import io.github.peol13.unicum.data.RunProgress
 import io.github.peol13.unicum.data.Shoes
 import io.github.peol13.unicum.data.SourceInfo
+import io.github.peol13.unicum.data.SteadyEffort
 import io.github.peol13.unicum.data.UnicumRepository
 import io.github.peol13.unicum.data.WorkoutAnalysis
 import io.github.peol13.unicum.data.WorkoutDetail
@@ -96,7 +97,9 @@ internal class RunList(
     /** Il programma (con le modifiche dell'app) su cui è stato fatto l'abbinamento. */
     val plan: List<PlannedRun> = emptyList(),
     /** Sensazioni delle sedute fatte senza orologio (chiave [WorkoutFeedback.planKey]). */
-    val planFeedback: Map<String, WorkoutFeedback> = emptyMap()
+    val planFeedback: Map<String, WorkoutFeedback> = emptyMap(),
+    /** Tratti stabili delle uscite facili, per la stima ([SteadyEffort]). */
+    val easyParts: Map<String, RunProgress.EasyPart> = emptyMap()
 ) {
     /** Sensazioni di allenamenti e sedute senza orologio insieme. */
     val feedbackAll: Map<String, WorkoutFeedback> get() = feedback + planFeedback
@@ -119,25 +122,66 @@ internal class RunList(
  */
 private var lastRunList: RunList? = null
 
+/**
+ * Tratti stabili delle uscite facili ([SteadyEffort]) per la stima: servono le serie complete, quindi si salvano
+ * (preferenze `steady_effort`, solo una cache: non va nel backup) per corsa, struttura e ultima modifica.
+ */
+private const val STEADY_PREFS = "steady_effort"
+private const val STEADY_VERSION = 3
+
+private suspend fun loadEasyParts(
+    context: android.content.Context,
+    runs: List<WorkoutDetail>,
+    feedback: Map<String, WorkoutFeedback>,
+    summaries: List<WorkoutDetail>
+): Map<String, RunProgress.EasyPart> {
+    val prefs = context.getSharedPreferences(STEADY_PREFS, android.content.Context.MODE_PRIVATE)
+    val edit = prefs.edit()
+    val out = runs.mapNotNull { w ->
+        val f = feedback[w.externalId]
+        if (!RunProgress.isEasyKind(f?.kind ?: "")) return@mapNotNull null
+        val plan = f?.intervals
+        val key = "v$STEADY_VERSION|${w.externalId}|${plan.hashCode()}|${w.modifiedMillis}|${f?.movingSeconds}|${f?.distanceM}"
+        val part = if (prefs.contains(key)) prefs.getString(key, "")!!.split(",").takeIf { it.size == 3 }
+            ?.let { (s, h, p) -> RunProgress.EasyPart(s.toInt(), h.toIntOrNull(), p.toIntOrNull()) }
+        else {
+            val computed = UnicumRepository.loadWorkoutDetail(context, w.externalId, summaries)?.let { d ->
+                // Corsa corretta a mano: solo il tratto corso davvero
+                val range = if (f?.isCorrected == true) w.corrected(f).let { c ->
+                    WorkoutAnalysis.findSegment(d, c.movingSeconds, c.distanceM ?: 0.0)
+                } else null
+                SteadyEffort.steady(d, plan?.let { WorkoutAnalysis.intervals(d, it) }.orEmpty(), range)
+            }
+            edit.putString(key, computed?.let { "${it.seconds},${it.hr},${it.paceSec}" } ?: "")
+            computed
+        }
+        part?.let { w.externalId to it }
+    }.toMap()
+    edit.apply()
+    return out
+}
+
 @Composable
 internal fun rememberRunList(): RunList? {
     val context = LocalContext.current
     val data by produceState(lastRunList, UnicumAppState.health, NotionPlan.runs, LocalPlan.data, PlanEdits.data) {
         // Doppioni, registro di Notion e ripetute dal programma: conti da non fare sul thread dell'interfaccia
         val plan = TrainingPlan.runs
+        val summaries = UnicumRepository.loadWorkoutSummaries(context)
         val (followed, effective) = withContext(Dispatchers.Default) {
-            val followed = WorkoutAnalysis.dedupe(UnicumRepository.loadWorkoutSummaries(context)).filter { Sport.ofWorkout(it.type) != null }
+            val followed = WorkoutAnalysis.dedupe(summaries).filter { Sport.ofWorkout(it.type) != null }
             followed to RunFeedback.load(context, followed)
         }
         val planFeedback = UnicumRepository.loadWorkoutFeedback(context).filterKeys { WorkoutFeedback.isPlanKey(it) }
         val feedback = effective.mapValues { it.value.feedback }
         val (runs, strength) = followed.partition { Sport.ofWorkout(it.type) == Sport.RUN }
+        val easyParts = withContext(Dispatchers.Default) { loadEasyParts(context, runs, feedback, summaries) }
         // Le corse nuove vanno alla scarpa predefinita (se non ne è stata scelta un'altra)
         Shoes.autoAssign(runs)
         value = RunList(
             runs.map { it.corrected(feedback[it.externalId]) }, feedback, strength,
             strength.associate { w -> w.externalId to (feedback[w.externalId]?.exercises ?: effective[w.externalId]?.planned?.exercises.orEmpty()) },
-            plan, planFeedback
+            plan, planFeedback, easyParts
         ).also { lastRunList = it }
     }
     return data
@@ -159,7 +203,7 @@ fun AllenamentiScreen(onNavigate: (Route) -> Unit) {
     var tab by tabState
     val data = rememberRunList()
     val runs = data?.runs.orEmpty()
-    val progress = remember(runs, data?.feedback) { RunProgress.runs(runs, data?.feedback.orEmpty()) }
+    val progress = remember(runs, data?.feedback, data?.easyParts) { RunProgress.runs(runs, data?.feedback.orEmpty(), data?.easyParts.orEmpty()) }
     val recovery = rememberRecovery()
     LaunchedEffect(Unit) { NotionPlan.sync(context, force = false) }
 

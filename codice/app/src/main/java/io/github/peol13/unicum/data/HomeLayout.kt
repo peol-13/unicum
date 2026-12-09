@@ -15,6 +15,8 @@ enum class HomeCard(private val labelIt: String, private val descriptionIt: Stri
     RECUPERO_SONNO(tk("Recupero e sonno"), tk("HRV e anello del sonno affiancati")),
     RECUPERO_ATTIVITA(tk("Recupero e attività"), tk("HRV e attività affiancati")),
     PASTI(tk("Pasti"), tk("Calorie di colazione, pranzo e cena")),
+    /** Facoltativa, in nessuna Home di partenza (8/12/2026): i pasti del piano di oggi. */
+    PIANO_PASTI(tk("Pasti di oggi"), tk("Il piano di colazione, pranzo e cena")),
     ALLENAMENTI(tk("Allenamenti"), tk("Gli allenamenti del giorno")),
     PESO(tk("Peso e composizione"), tk("Ultima misura e tendenza")),
     ACQUA_CAFFEINA(tk("Acqua e caffeina"), tk("Acqua bevuta, caffeina in corpo e sonno"));

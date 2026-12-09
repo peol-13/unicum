@@ -44,16 +44,31 @@ object RunProgress {
         /** FC dello sforzo: nelle ripetute quella dei soli tratti veloci, altrimenti la FC media. */
         val effortHr: Int? = hr,
         /** Seduta del programma fatta senza orologio: km e minuti del programma, niente ritmo né battito. */
-        val noWatch: Boolean = false
+        val noWatch: Boolean = false,
+        /** La corsa ha pezzi veloci (allunghi, soglia, ripetute) nella struttura scritta o del programma. */
+        val fastPieces: Boolean = false,
+        /**
+         * FC e passo in piano della parte facile, quelli che contano nella stima: i tratti stabili ([SteadyEffort]);
+         * senza, tutta la corsa se non ha pezzi veloci; null = niente parte facile utile.
+         */
+        val easyHr: Int? = hr,
+        val easyPace: Int? = paceSec
     ) {
         /** Battiti per km: FC media × minuti al km. Più basso = corri spendendo meno. */
         val beatsPerKm: Int? get() = if (hr != null && paceSec != null) (hr * paceSec / 60.0).roundToInt() else null
     }
 
     /** Le corse in ordine di data (dalla più vecchia), con tipo e RPE dalle Sensazioni. */
-    fun runs(workouts: List<WorkoutDetail>, feedback: Map<String, WorkoutFeedback>): List<Run> =
+    fun runs(
+        workouts: List<WorkoutDetail>,
+        feedback: Map<String, WorkoutFeedback>,
+        /** Tratti stabili delle uscite facili ([SteadyEffort]); manca = non calcolato (niente serie). */
+        easyParts: Map<String, EasyPart> = emptyMap()
+    ): List<Run> =
         workouts.filter { it.type == "Corsa" }.sortedBy { it.startMillis }.map { w ->
             val f = feedback[w.externalId]
+            val fast = hasFastPieces(f)
+            val part = easyParts[w.externalId]?.takeIf { it.seconds >= SteadyEffort.MIN_TOTAL_S && it.hr != null && it.paceSec != null }
             Run(
                 id = w.externalId,
                 date = LocalDate.parse(w.date),
@@ -66,7 +81,11 @@ object RunProgress {
                 cadence = WorkoutAnalysis.averageCadence(w),
                 rpe = f?.rpe,
                 vo2 = w.vo2max,
-                effortHr = f?.intervals?.workHr ?: w.avgHr
+                effortHr = f?.intervals?.workHr ?: w.avgHr,
+                fastPieces = fast,
+                // Tratti stabili se ci sono; senza, tutta la corsa, ma non se ha pezzi veloci (battito falsato)
+                easyHr = part?.hr ?: if (fast) null else w.avgHr,
+                easyPace = part?.paceSec ?: if (fast) null else WorkoutAnalysis.averagePace(w)
             )
         }
 
@@ -86,6 +105,15 @@ object RunProgress {
                 )
             }
 
+    // ---------- parte facile delle uscite facili
+
+    /** FC e passo in piano dei tratti stabili di una corsa ([SteadyEffort]), lunghi [seconds] in tutto. */
+    data class EasyPart(val seconds: Int, val hr: Int?, val paceSec: Int?)
+
+    /** true se la struttura della corsa (scritta nell'app o del programma) ha pezzi veloci. */
+    fun hasFastPieces(f: WorkoutFeedback?): Boolean =
+        f?.intervals?.steps()?.any { it.kind == StepKind.WORK && it.part.isSet } == true
+
     // ---------- stima dei 5 km
 
     /** Regole della stima (5/11/2026, al posto della formula della dashboard che con pochi dati dava tempi impossibili). */
@@ -93,36 +121,62 @@ object RunProgress {
     private const val EASY_WINDOW = 4
     private const val EASY_MAX_RPE = 6
     private const val MIN_KM = 2.0
-    /** Un'uscita facile con battiti per km lontani più di così dalla mediana è un dato sbagliato (es. FC persa). */
+    /** Un'uscita facile lontana più di così dalla mediana è un dato sbagliato (es. FC persa). */
     private const val OUTLIER = 0.15
     private const val RECENT_DAYS = 90L
+    /**
+     * FC "di partenza" per confrontare uscite a battiti diversi (9/12/2026): il ritmo cresce con la FC sopra questo valore,
+     * non con la FC intera. Con la FC intera (vecchi battiti per km) un facile più lento a FC più bassa sembrava un calo
+     * di forma; l'errore che resta sulla FC a riposo vera lo assorbe la taratura sulla prova reale.
+     */
+    const val BASE_HR = 60
+    /** Limiti della taratura sulla prova reale: oltre, i dati di quel giorno sono strani e si tiene la media. */
+    private const val CALIB_MIN = 0.80
+    private const val CALIB_MAX = 1.25
 
     /**
-     * Stima dei 5 km dopo una corsa: media di due stime.
-     * - **Dal battito**: battiti per km delle uscite facili (mediana delle ultime 4, scartate le anomale)
-     *   ÷ FC media degli sforzi duri degli ultimi 90 giorni = ritmo che terresti in gara.
+     * Stima dei 5 km dopo una corsa.
+     * - **Dal battito**: per ogni uscita facile (solo i tratti stabili, [SteadyEffort], passo in piano), ritmo × (FC − [BASE_HR]) = "battiti sopra la base per km"
+     *   (mediana delle ultime 4, scartate le anomale), diviso la FC degli sforzi duri degli ultimi 90 giorni meno la base
+     *   = ritmo che terresti in gara.
      * - **Dalla prova reale**: il miglior sforzo continuo (RPE ≥ 7, almeno 2 km, non ripetute) degli ultimi
-     *   90 giorni, portato a 5 km con Riegel. Se non c'è, resta solo la prima.
+     *   90 giorni, portato a 5 km con Riegel.
+     * - Con entrambe, la stima dal battito è **tarata** sulla prova reale: il giorno della prova vale quella, poi si
+     *   muove di quanto cambiano le uscite facili (a parità di FC). Se il giorno della prova le facili non bastavano,
+     *   media delle due; senza prova reale, solo il battito.
      */
     data class EstimatePoint(
         val date: LocalDate,
         val runId: String,
+        /** Battiti per km (FC media × ritmo) delle uscite facili usate, solo da mostrare. */
         val beatsPerKm: Int,
+        /** Battiti sopra [BASE_HR] per km delle uscite facili usate: è la misura della stima. */
+        val baseBeatsPerKm: Int,
         val hardHr: Int,
         val hardCount: Int,
         val easyCount: Int,
-        /** Stima dal battito. */
+        /** Stima dal battito (già tarata, se c'è la taratura). */
         val hrSeconds5k: Int,
         /** Stima dalla prova reale e la corsa da cui viene. */
         val perfSeconds5k: Int?,
         val perfRun: Run?,
+        /** Prova reale ÷ stima dal battito di quel giorno; null = niente taratura. */
+        val calibration: Double?,
         val seconds5k: Int
     ) {
         val pace5k: Int get() = (seconds5k / 5.0).roundToInt()
     }
 
-    /** Uscita facile valida per la stima: tipo facile, RPE fino a 6 (o non segnato), almeno 2 km, con FC. */
-    private fun isEasy(r: Run) = isEasyKind(r.kind) && (r.rpe ?: 0) <= EASY_MAX_RPE && (r.km ?: 0.0) >= MIN_KM && r.beatsPerKm != null
+    /** Uscita facile valida per la stima: tipo facile, RPE fino a 6 (o non segnato), almeno 2 km, con FC sopra la base. */
+    /**
+     * Uscita facile valida per la stima: tipo facile, RPE fino a 6 (o non segnato), almeno 2 km, con FC e ritmo della
+     * parte facile (tratti stabili, [SteadyEffort]) e FC sopra la base.
+     */
+    private fun isEasy(r: Run) = isEasyKind(r.kind) && (r.rpe ?: 0) <= EASY_MAX_RPE && (r.km ?: 0.0) >= MIN_KM &&
+        r.easyHr != null && r.easyPace != null && r.easyHr > BASE_HR
+
+    /** Battiti per km della parte facile (FC × minuti al km). */
+    private fun easyBeats(r: Run): Int = (r.easyHr!! * r.easyPace!! / 60.0).roundToInt()
 
     private fun isHard(r: Run) = (r.rpe ?: 0) >= 7
 
@@ -131,34 +185,75 @@ object RunProgress {
         return if (s.size % 2 == 1) s[s.size / 2].toDouble() else (s[s.size / 2 - 1] + s[s.size / 2]) / 2.0
     }
 
+    /** Battiti sopra la base per km: (FC − base) × minuti al km. */
+    private fun baseBeats(r: Run): Int = ((r.easyHr!! - BASE_HR) * r.easyPace!! / 60.0).roundToInt()
+
+    /** Secondi sui 5 km con questi battiti sopra la base per km a una FC media di [hr]. */
+    private fun seconds5kAt(baseBpk: Int, hr: Int): Int = (baseBpk.toDouble() / (hr - BASE_HR) * 60 * 5).roundToInt()
+
     /** Tempo su [toKm] da una prova su [km] (formula di Riegel). */
     fun riegel(seconds: Int, km: Double, toKm: Double = 5.0, k: Double = RIEGEL): Int = (seconds * (toKm / km).pow(k)).roundToInt()
 
-    /** La stima con le corse fino a [r] compresa (in ordine di data); null se i dati non bastano. */
-    private fun estimateAfter(upTo: List<Run>, r: Run): EstimatePoint? {
+    private class HrModel(val easy: List<Run>, val bpk: Int, val baseBpk: Int, val hard: List<Run>, val hardHr: Int) {
+        val seconds5k: Int get() = seconds5kAt(baseBpk, hardHr)
+    }
+
+    /** La parte dal battito con le corse [upTo], sforzi duri contati fino a [day]; null se i dati non bastano. */
+    private fun hrModel(upTo: List<Run>, day: LocalDate): HrModel? {
         val allEasy = upTo.filter(::isEasy)
         val easy = if (allEasy.size >= MIN_EASY) {
-            val m = median(allEasy.map { it.beatsPerKm!! })
-            allEasy.filter { kotlin.math.abs(it.beatsPerKm!! - m) / m <= OUTLIER }
+            val m = median(allEasy.map(::baseBeats))
+            allEasy.filter { abs(baseBeats(it) - m) / m <= OUTLIER }
         } else allEasy
         val window = easy.takeLast(EASY_WINDOW)
         if (window.size < MIN_EASY) return null
-        val recent = upTo.filter { ChronoUnit.DAYS.between(it.date, r.date) <= RECENT_DAYS }
-        val hard = recent.filter { isHard(it) && it.effortHr != null }
+        val hard = upTo.filter { ChronoUnit.DAYS.between(it.date, day) <= RECENT_DAYS && isHard(it) && it.effortHr != null }
         if (hard.isEmpty()) return null
-        val bpk = median(window.map { it.beatsPerKm!! }).roundToInt()
         val hardHr = hard.map { it.effortHr!! }.average().roundToInt()
-        val fromHr = (bpk.toDouble() / hardHr * 60 * 5).roundToInt()
+        if (hardHr <= BASE_HR + 20) return null
+        return HrModel(
+            window, median(window.map(::easyBeats)).roundToInt(), median(window.map(::baseBeats)).roundToInt(),
+            hard, hardHr
+        )
+    }
+
+    /** La stima con le corse fino a [r] compresa (in ordine di data); null se i dati non bastano. */
+    private fun estimateAfter(upTo: List<Run>, r: Run): EstimatePoint? {
+        val model = hrModel(upTo, r.date) ?: return null
+        val recent = upTo.filter { ChronoUnit.DAYS.between(it.date, r.date) <= RECENT_DAYS }
         val perf = recent.filter { isHard(it) && (it.km ?: 0.0) >= MIN_KM && it.kind != INTERVALS }
             .map { it to riegel(it.seconds, it.km!!) }
             .minByOrNull { it.second }
-        val total = perf?.let { ((fromHr + it.second) / 2.0).roundToInt() } ?: fromHr
-        return EstimatePoint(r.date, r.id, bpk, hardHr, hard.size, window.size, fromHr, perf?.second, perf?.first, total)
+        // Taratura: la stima dal battito il giorno della prova, con le corse fino a quella
+        val calibration = perf?.let { (run, t) ->
+            hrModel(upTo.subList(0, upTo.indexOf(run) + 1), run.date)?.let { t.toDouble() / it.seconds5k }
+        }?.takeIf { it in CALIB_MIN..CALIB_MAX }
+        val fromHr = model.seconds5k
+        val hrSeconds = calibration?.let { (fromHr * it).roundToInt() } ?: fromHr
+        val total = when {
+            calibration != null -> hrSeconds
+            perf != null -> ((fromHr + perf.second) / 2.0).roundToInt()
+            else -> fromHr
+        }
+        return EstimatePoint(
+            r.date, r.id, model.bpk, model.baseBpk, model.hardHr, model.hard.size, model.easy.size,
+            hrSeconds, perf?.second, perf?.first, calibration, total
+        )
     }
 
     /** La stima dopo ogni corsa, da quando i dati bastano (almeno 3 uscite facili e uno sforzo duro). */
     fun estimateHistory(runs: List<Run>): List<EstimatePoint> =
         runs.indices.mapNotNull { i -> estimateAfter(runs.subList(0, i + 1), runs[i]) }
+
+    /** I 5 km di [p] se in gara la FC media fosse [hr] invece di quella degli sforzi duri. */
+    private fun seconds5kWithHr(p: EstimatePoint, hr: Int): Int {
+        val fromHr = seconds5kAt(p.baseBeatsPerKm, hr)
+        return when {
+            p.calibration != null -> (fromHr * p.calibration).roundToInt()
+            p.perfSeconds5k != null -> ((fromHr + p.perfSeconds5k) / 2.0).roundToInt()
+            else -> fromHr
+        }
+    }
 
     /** Stima dei 5 km portata a [km] con Riegel (i 5 km restano quelli). */
     fun atDistance(seconds5k: Int, km: Double, k: Double = RIEGEL): Int =
@@ -167,8 +262,9 @@ object RunProgress {
     /** Distanza continua più lunga (ripetute escluse). */
     fun longestKm(runs: List<Run>): Double = runs.filter { it.kind != INTERVALS }.mapNotNull { it.km }.maxOrNull() ?: 0.0
 
-    /** FC media necessaria per correre a [paceSec] con questi battiti per km. */
-    fun hrForPace(beatsPerKm: Int, paceSec: Int): Int = (beatsPerKm / (paceSec / 60.0)).roundToInt()
+    /** FC media necessaria per correre a [paceSec] secondo la stima [p] (con la sua taratura). */
+    fun hrForPace(p: EstimatePoint, paceSec: Int): Int =
+        (BASE_HR + p.baseBeatsPerKm * (p.calibration ?: 1.0) / (paceSec / 60.0)).roundToInt()
 
     data class Estimate(
         val km: Double,
@@ -209,15 +305,13 @@ object RunProgress {
 
     /**
      * La stessa stima su [km] se in gara la FC media fosse 5 bpm più bassa o più alta di quella degli sforzi duri
-     * (cambia la parte dal battito; quella dalla prova reale resta).
+     * (cambia la parte dal battito, con la sua taratura; senza taratura la prova reale resta).
      */
     fun scenarios(runs: List<Run>, km: Double = 5.0): List<Scenario> {
         val last = estimateHistory(runs).lastOrNull() ?: return emptyList()
         return listOf(tk("Prudente") to -5, tk("Centrale") to 0, tk("Ottimista") to 5).map { (name, d) ->
             val hr = last.hardHr + d
-            val fromHr = (last.beatsPerKm.toDouble() / hr * 60 * 5).roundToInt()
-            val t5 = last.perfSeconds5k?.let { ((fromHr + it) / 2.0).roundToInt() } ?: fromHr
-            val t = atDistance(t5, km)
+            val t = atDistance(seconds5kWithHr(last, hr), km)
             Scenario(name, hr, (t / km).roundToInt(), t)
         }
     }

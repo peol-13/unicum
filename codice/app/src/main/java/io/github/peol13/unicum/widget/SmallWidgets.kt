@@ -63,7 +63,7 @@ class DeficitWidgetProvider : SmallWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_deficit).apply {
                 setTextViewText(R.id.wd_label, if (today.deficit >= 0) tr("Deficit") else tr("Surplus"))
                 setTextViewText(R.id.wd_value, "${UnicumWidget.fmt(kotlin.math.abs(today.deficit))} kcal")
-                setTextViewText(R.id.wd_goal, tr("obiettivo %s", UnicumWidget.fmt(goal)))
+                setTextViewText(R.id.wd_goal, UnicumWidget.goalText(goal))
                 setDeficitLine(context, R.id.wd_line, R.id.wd_marker, today.deficit, goal, innerWidthDp(manager, id, paddingDp = 14))
                 setOnClickPendingIntent(R.id.wd_root, UnicumWidget.openAppIntent(context, 410, null, from = "widget-deficit"))
             }

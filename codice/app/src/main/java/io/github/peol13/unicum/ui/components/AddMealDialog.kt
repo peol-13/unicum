@@ -1,5 +1,7 @@
 package io.github.peol13.unicum.ui.components
 
+import io.github.peol13.unicum.data.UnicaQuota
+
 import io.github.peol13.unicum.i18n.I18n
 
 import io.github.peol13.unicum.i18n.tk
@@ -158,7 +160,9 @@ fun AddMealDialog(
     onConfirmMeals: (List<Meal>) -> Unit = {},
     planItems: List<PlanFood> = emptyList(),
     onConfirmPlan: ((List<PlanFood>) -> Unit)? = null,
-    takePlan: Boolean = false
+    takePlan: Boolean = false,
+    /** Aperto da "Aggiungi pasto con AI" (+ della Home): parte subito la finestra della foto. */
+    aiPhoto: Boolean = false
 ) {
     val planMode = onConfirmPlan != null
     // Piano "Senza pesi": solo i cibi, niente grammi né calorie (il tocco e il + aggiungono e basta)
@@ -439,6 +443,31 @@ fun AddMealDialog(
 
     if (scanning) BarcodeScannerDialog(onCode = ::lookupBarcode, onDismiss = { scanning = false })
 
+    // Foto del piatto con Unica: le voci riconosciute entrano nel pasto e si apre il riepilogo per controllare i grammi
+    val aiAvailable = UnicaQuota.visible && !planMode
+    // Da "Aggiungi pasto con AI" (+ della Home) si vede solo la finestra della foto, senza il foglio della ricerca sotto
+    // (richiesta dell'utente dell'8/12/2026): il foglio compare solo con gli alimenti riconosciuti, sotto il riepilogo.
+    // Chiudendo la finestra senza foto si chiude tutto.
+    var photoOnly by remember { mutableStateOf(aiPhoto && aiAvailable) }
+    var aiOpen by remember { mutableStateOf(photoOnly) }
+    // Il riepilogo si apre un attimo dopo il foglio (insieme finirebbe sotto)
+    var reviewAfterSheet by remember { mutableStateOf(false) }
+    LaunchedEffect(reviewAfterSheet) { if (reviewAfterSheet) { kotlinx.coroutines.delay(350); reviewing = true; reviewAfterSheet = false } }
+    if (aiOpen) AiPhotoDialog(
+        onDismiss = { aiOpen = false; if (photoOnly) onDismiss() },
+        onFoods = { r ->
+            aiOpen = false
+            haptics.confirm()
+            staged.addAll(r.foods.map { (food, grams) -> StagedFood(food, grams) })
+            scannedFood = null
+            scanNotFound = false
+            scanMessage = if (r.missing.isEmpty()) null
+                else tr("Unica non ha trovato: %s. Cercali qui sopra.", r.missing.joinToString(", "))
+            if (photoOnly) { photoOnly = false; reviewAfterSheet = true } else reviewing = true
+        }
+    )
+    if (photoOnly) return
+
     // Foglio che sale dal basso, comodo con il pollice: si chiude trascinandolo giù, con Indietro o con la X
     // Con alimenti già aggiunti, trascinando giù il foglio torna su e chiede prima cosa farne
     val sheetState = rememberModalBottomSheetState(
@@ -604,7 +633,8 @@ fun AddMealDialog(
         sheetState = sheetState,
         containerColor = UnicumBackground,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = UnicumAccent) }
+        dragHandle = { BottomSheetDefaults.DragHandle(color = UnicumAccent) },
+        contentWindowInsets = { TallSheetInsets }
     ) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.94f).imePadding()) {
             Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) {
@@ -669,6 +699,9 @@ fun AddMealDialog(
                                     IconButton(onClick = { query = ""; online = OnlineState.Idle }) {
                                         Icon(Icons.Rounded.Close, tr("Cancella"), tint = UnicumDark.copy(alpha = .6f))
                                     }
+                                }
+                                if (aiAvailable) IconButton(onClick = { aiOpen = true }) {
+                                    Icon(AiPhotoIcon, tr("Foto del piatto con l'AI"), tint = UnicumPrimary)
                                 }
                                 IconButton(onClick = { scanning = true }) {
                                     Icon(BarcodeScanIcon, tr("Scansiona codice a barre"), tint = UnicumPrimary)
@@ -1506,7 +1539,7 @@ private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
  * che saliva oltre lo schermo e tornava giù: tutto tremava. Qui la si ferma. Quella verso il basso passa
  * ancora, così in cima all'elenco il foglio si chiude trascinandolo giù.
  */
-private object KeepSheetStill : NestedScrollConnection {
+internal object KeepSheetStill : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0) Offset(0f, available.y) else Offset.Zero
 

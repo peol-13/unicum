@@ -42,9 +42,12 @@ class RunProgressTest {
         assertEquals(1085, last.beatsPerKm)              // mediana di 1125, 1050, 1120, 1050: il 500 non c'è
         assertEquals(4, last.easyCount)
         assertEquals(185, last.hardHr)
-        // Senza prove continue dure resta la stima dal battito: 1085 / 185 minuti al km × 5 km
+        // Senza prove continue dure resta la stima dal battito: battiti sopra la base (60) per km,
+        // mediana di 675, 630, 700, 630 = 653, ÷ (185 − 60) minuti al km × 5 km
         assertNull(last.perfSeconds5k)
-        assertEquals(1085.0 / 185 * 60 * 5, last.seconds5k.toDouble(), 1.0)
+        assertNull(last.calibration)
+        assertEquals(653, last.baseBeatsPerKm)
+        assertEquals(653.0 / 125 * 60 * 5, last.seconds5k.toDouble(), 1.0)
     }
 
     @Test
@@ -65,7 +68,11 @@ class RunProgressTest {
         // Migliore prova: il progressivo portato a 5 km con Riegel (meglio dei 5 km in 35:00)
         assertEquals("r8", last.perfRun?.id)
         assertEquals(RunProgress.riegel(1170, 3.0), last.perfSeconds5k)
-        assertEquals((last.hrSeconds5k + last.perfSeconds5k!!) / 2.0, last.seconds5k.toDouble(), 1.0)
+        // Il giorno della prova le facili bastavano: il battito è tarato e quel giorno la stima vale la prova
+        assertTrue(last.calibration != null)
+        val atPerf = RunProgress.estimateHistory(runs).first { it.runId == "r8" }
+        assertEquals(RunProgress.riegel(1170, 3.0).toDouble(), atPerf.seconds5k.toDouble(), 1.0)
+        assertEquals(last.hrSeconds5k, last.seconds5k)
 
         val e5 = RunProgress.estimate(runs)!!
         assertEquals(last.seconds5k, e5.seconds)
@@ -78,6 +85,83 @@ class RunProgressTest {
         val e10 = RunProgress.estimate(runs, 10.0)!!
         assertTrue(e10.seconds > 2 * e5.seconds)
         assertTrue(e10.pace > e7.pace && e7.pace > e5.pace)
+    }
+
+    @Test
+    fun slowerEasyRunAtLowerHrDoesNotLookLikeLostFitness() {
+        // Come nel diario vero: dopo il test, facili più lenti con la FC tenuta più bassa
+        val base = listOf(
+            run(1, "Facile", pace = 420, hr = 168),
+            run(3, "Facile", pace = 425, hr = 169),
+            run(5, "Facile", pace = 415, hr = 166),
+            run(7, "5km", km = 5.0, pace = 402, hr = 184, rpe = 8)
+        )
+        val before = RunProgress.estimateHistory(base).last()
+        assertEquals(2010.0, before.seconds5k.toDouble(), 1.0)  // vale il test: 5 km in 33:30
+        val slower = base + listOf(
+            run(10, "Facile", pace = 490, hr = 152),
+            run(14, "Facile", pace = 465, hr = 157),
+            run(17, "Facile", pace = 475, hr = 158)
+        )
+        val after = RunProgress.estimateHistory(slower).last()
+        // Più lenti di 45–70 s/km ma con 10–17 bpm in meno: la stima non deve peggiorare
+        assertTrue("${after.seconds5k} > ${before.seconds5k}", after.seconds5k <= before.seconds5k)
+        // Con i vecchi battiti per km (FC intera) sarebbero sembrati un calo: 1241 contro 1176
+        assertTrue(after.beatsPerKm > before.beatsPerKm)
+    }
+
+    @Test
+    fun withoutEnoughEasyRunsAtTheTestItAveragesHrAndEffort() {
+        val runs = listOf(
+            run(1, "5km", km = 5.0, pace = 402, hr = 184, rpe = 8),  // test prima delle facili: niente taratura
+            run(3, "Facile", pace = 420, hr = 168),
+            run(5, "Facile", pace = 425, hr = 169),
+            run(7, "Facile", pace = 415, hr = 166)
+        )
+        val last = RunProgress.estimateHistory(runs).last()
+        assertNull(last.calibration)
+        assertEquals((last.hrSeconds5k + last.perfSeconds5k!!) / 2.0, last.seconds5k.toDouble(), 1.0)
+    }
+
+    @Test
+    fun hrForPaceUsesBaseAndCalibration() {
+        val runs = listOf(
+            run(1, "Facile", pace = 420, hr = 168), run(3, "Facile", pace = 425, hr = 169),
+            run(5, "Facile", pace = 415, hr = 166), run(7, "5km", km = 5.0, pace = 402, hr = 184, rpe = 8)
+        )
+        val last = RunProgress.estimateHistory(runs).last()
+        // Al ritmo della stima serve proprio la FC degli sforzi duri
+        assertEquals(last.hardHr.toDouble(), RunProgress.hrForPace(last, last.pace5k).toDouble(), 1.0)
+        assertTrue(RunProgress.hrForPace(last, last.pace5k - 20) > last.hardHr)
+    }
+
+    @Test
+    fun easyRunWithFastPiecesUsesOnlyTheEasyPartOrIsLeftOut() {
+        val plan = IntervalPlan(reps = 2, work = IntervalPart(seconds = 360), rest = IntervalPart(seconds = 120))
+        fun detail(id: String, day: Int, hr: Int) = WorkoutDetail(
+            externalId = id, source = "x", date = "2026-11-%02d".format(day), type = "Corsa", exerciseType = 56,
+            startMillis = day * 86_400_000L, endMillis = day * 86_400_000L + 2_400_000, movingSeconds = 2400,
+            distanceM = 5500.0, avgHr = hr
+        )
+        val workouts = listOf(detail("a", 1, 150), detail("b", 3, 150), detail("c", 5, 150), detail("soglia", 7, 140))
+        val feedback = mapOf(
+            "a" to WorkoutFeedback(kind = "Facile"), "b" to WorkoutFeedback(kind = "Facile"),
+            "c" to WorkoutFeedback(kind = "Facile"), "soglia" to WorkoutFeedback(kind = "Facile", intervals = plan)
+        )
+        // Senza tratti stabili calcolati, una facile con la soglia non entra nella stima (battito falsato)
+        val without = RunProgress.runs(workouts, feedback).single { it.id == "soglia" }
+        assertTrue(without.fastPieces)
+        assertNull(without.easyHr)
+        assertEquals(3, RunProgress.estimateHistory(RunProgress.runs(workouts, feedback) + RunProgress.Run(
+            "duro", java.time.LocalDate.of(2026, 11, 2), "5km", 5.0, 2000, 400, 184, 195, null, 8, null
+        ).let { listOf(it) }.sortedBy { it.date }).last().easyCount)
+        // Con i tratti stabili valgono quelli
+        val parts = mapOf("soglia" to RunProgress.EasyPart(1500, 155, 470), "a" to RunProgress.EasyPart(100, 1, 1))
+        val with = RunProgress.runs(workouts, feedback, parts)
+        assertEquals(155, with.single { it.id == "soglia" }.easyHr)
+        assertEquals(470, with.single { it.id == "soglia" }.easyPace)
+        // Tratti stabili troppo corti: una corsa senza pezzi veloci usa tutta la corsa
+        assertEquals(150, with.single { it.id == "a" }.easyHr)
     }
 
     @Test

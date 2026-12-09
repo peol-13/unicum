@@ -871,13 +871,6 @@ fr: Les flèches mènent aux semaines précédentes ; le lundi, tu trouves le r�
 de: Die Pfeile führen zu früheren Wochen; montags findest du die Geschichte der gerade beendeten Woche.
 pt: As setas levam às semanas anteriores; às segundas você encontra o resumo da semana que acabou.
 
-it: Le correlazioni ti dicono, per esempio, come dormi dopo gli allenamenti.
-en: Correlations tell you, for example, how you sleep after workouts.
-es: Las correlaciones te dicen, por ejemplo, cómo duermes después de entrenar.
-fr: Les corrélations te disent, par exemple, comment tu dors après l'entraînement.
-de: Die Zusammenhänge zeigen dir zum Beispiel, wie du nach dem Training schläfst.
-pt: As correlações mostram, por exemplo, como você dorme depois dos treinos.
-
 it: Tocca il nome: porzioni o grammi
 en: Tap the name: portions or grams
 es: Toca el nombre: porciones o gramos
@@ -1067,3 +1060,17 @@ es: Referencia: necesidad diaria de un adulto según los LARN 2014 italianos (SI
 fr: Référence : besoin journalier d'un adulte selon les LARN 2014 italiens (SINU), selon le sexe et l'âge du profil. Valeurs des aliments : tables CREA et Open Food Facts.
 de: Referenz: Tagesbedarf eines Erwachsenen nach den italienischen LARN 2014 (SINU), nach Geschlecht und Alter im Profil. Werte der Lebensmittel: CREA-Tabellen und Open Food Facts.
 pt: Referência: necessidade diária de um adulto segundo os LARN 2014 italianos (SINU), por sexo e idade do perfil. Valores dos alimentos: tabelas CREA e Open Food Facts.
+
+it: Pisolino
+en: Nap
+es: Siesta
+fr: Sieste
+de: Nickerchen
+pt: Cochilo
+
+it: In tutto, con i pisolini: %s
+en: In total, with naps: %s
+es: En total, con las siestas: %s
+fr: Au total, avec les siestes : %s
+de: Insgesamt, mit Nickerchen: %s
+pt: No total, com os cochilos: %s

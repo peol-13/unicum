@@ -37,61 +37,12 @@ fr: Le fichier n'est pas une sauvegarde UNICUM lisible.
 de: Die Datei ist keine lesbare UNICUM-Sicherung.
 pt: O arquivo não é um backup do UNICUM legível.
 
-it: Esporta
-en: Export
-es: Exportar
-fr: Exporter
-de: Exportieren
-pt: Exportar
-
-it: Crea un file con pasti, allenamenti inseriti a mano, alimenti personali, pasti fissi, prodotti salvati, profilo e obiettivi, scarpe, sensazioni e correzioni delle corse (ripetute comprese) e promemoria. Sonno, passi e allenamenti di Health Connect non servono: tornano da soli con la sincronizzazione.
-en: Creates a file with meals, manually entered workouts, custom foods, saved meals, saved products, profile and goals, shoes, run feelings and corrections (intervals included) and reminders. Sleep, steps and Health Connect workouts aren't needed: they come back on their own when syncing.
-es: Crea un archivo con comidas, entrenamientos introducidos a mano, alimentos personales, comidas fijas, productos guardados, perfil y objetivos, zapatillas, sensaciones y correcciones de las carreras (series incluidas) y recordatorios. Sueño, pasos y entrenamientos de Health Connect no hacen falta: vuelven solos con la sincronización.
-fr: Crée un fichier avec repas, séances saisies à la main, aliments perso, repas types, produits enregistrés, profil et objectifs, chaussures, ressentis et corrections des courses (fractionnés compris) et rappels. Sommeil, pas et séances de Health Connect ne sont pas nécessaires : ils reviennent seuls avec la synchro.
-de: Erstellt eine Datei mit Mahlzeiten, von Hand eingetragenen Trainings, eigenen Lebensmitteln, festen Mahlzeiten, gespeicherten Produkten, Profil und Zielen, Schuhen, Laufgefühl und Korrekturen (inkl. Intervalle) und Erinnerungen. Schlaf, Schritte und Trainings aus Health Connect sind nicht nötig: Sie kommen beim Synchronisieren von selbst zurück.
-pt: Cria um arquivo com refeições, treinos inseridos à mão, alimentos personalizados, refeições fixas, produtos salvos, perfil e metas, tênis, sensações e correções das corridas (tiros incluídos) e lembretes. Sono, passos e treinos do Health Connect não são necessários: voltam sozinhos com a sincronização.
-
-it: Includi il collegamento a Notion
-en: Include the Notion connection
-es: Incluir la conexión con Notion
-fr: Inclure la connexion à Notion
-de: Notion-Verbindung einschließen
-pt: Incluir a conexão com o Notion
-
-it: Il file conterrà il token in chiaro: chi lo trova può leggere le pagine condivise con l'integrazione. Non metterlo in cartelle condivise.
-en: The file will contain the token in plain text: anyone who finds it can read the pages shared with the integration. Don't put it in shared folders.
-es: El archivo tendrá el token en claro: quien lo encuentre puede leer las páginas compartidas con la integración. No lo pongas en carpetas compartidas.
-fr: Le fichier contiendra le jeton en clair : qui le trouve peut lire les pages partagées avec l'intégration. Ne le mets pas dans un dossier partagé.
-de: Die Datei enthält den Token im Klartext: Wer sie findet, kann die mit der Integration geteilten Seiten lesen. Leg sie nicht in geteilte Ordner.
-pt: O arquivo terá o token em texto puro: quem o encontrar pode ler as páginas compartilhadas com a integração. Não o coloque em pastas compartilhadas.
-
-it: Esporta i dati
-en: Export data
-es: Exportar los datos
-fr: Exporter les données
-de: Daten exportieren
-pt: Exportar os dados
-
 it: Importa
 en: Import
 es: Importar
 fr: Importer
 de: Importieren
 pt: Importar
-
-it: Scegli un file di backup: prima vedi cosa contiene, poi confermi. I dati si aggiungono a quelli che hai già, senza duplicare gli stessi pasti.
-en: Choose a backup file: first you see what it contains, then you confirm. Data is added to what you already have, without duplicating the same meals.
-es: Elige un archivo de copia: primero ves qué contiene y luego confirmas. Los datos se añaden a los que ya tienes, sin duplicar las mismas comidas.
-fr: Choisis un fichier de sauvegarde : tu vois d'abord ce qu'il contient, puis tu confirmes. Les données s'ajoutent à celles que tu as, sans dupliquer les mêmes repas.
-de: Wähle eine Sicherungsdatei: Zuerst siehst du den Inhalt, dann bestätigst du. Die Daten kommen zu den vorhandenen hinzu, ohne gleiche Mahlzeiten doppelt anzulegen.
-pt: Escolha um arquivo de backup: primeiro você vê o que contém, depois confirma. Os dados se somam aos que você já tem, sem duplicar as mesmas refeições.
-
-it: Scegli il file
-en: Choose file
-es: Elegir archivo
-fr: Choisir le fichier
-de: Datei wählen
-pt: Escolher arquivo
 
 it: Importazione non riuscita.
 en: Import failed.
@@ -121,62 +72,6 @@ fr: Import terminé. Ressentis et chaussures de %d courses seront attribués apr
 de: Import abgeschlossen. Gefühl und Schuhe von %d Läufen werden nach der Synchronisierung mit Health Connect zugeordnet.
 pt: Importação concluída. Sensações e tênis de %d corridas serão atribuídos após sincronizar com o Health Connect.
 
-it: Quel posto non permette il salvataggio automatico. Scegline un altro (Drive o una cartella del telefono).
-en: That location doesn't allow automatic saving. Choose another (Drive or a phone folder).
-es: Ese lugar no permite el guardado automático. Elige otro (Drive o una carpeta del teléfono).
-fr: Cet emplacement ne permet pas l'enregistrement automatique. Choisis-en un autre (Drive ou un dossier du téléphone).
-de: Dieser Ort erlaubt kein automatisches Speichern. Wähle einen anderen (Drive oder einen Ordner auf dem Telefon).
-pt: Esse local não permite salvar automaticamente. Escolha outro (Drive ou uma pasta do telefone).
-
-it: Backup automatico
-en: Automatic backup
-es: Copia automática
-fr: Sauvegarde automatique
-de: Automatische Sicherung
-pt: Backup automático
-
-it: Una copia al giorno di tutto quello che c'è nell'app (come l'esportazione manuale), anche ad app chiusa. Quando scegli dove salvarla, nel selettore di Android apri Drive: il file resta nel tuo Google Drive, che tiene anche le versioni precedenti. Va bene anche una cartella del telefono.
-en: A daily copy of everything in the app (like the manual export), even with the app closed. When choosing where to save it, open Drive in the Android picker: the file stays in your Google Drive, which also keeps previous versions. A phone folder works too.
-es: Una copia al día de todo lo que hay en la app (como la exportación manual), incluso con la app cerrada. Al elegir dónde guardarla, abre Drive en el selector de Android: el archivo queda en tu Google Drive, que también guarda las versiones anteriores. También vale una carpeta del teléfono.
-fr: Une copie par jour de tout ce qu'il y a dans l'app (comme l'export manuel), même app fermée. Quand tu choisis où l'enregistrer, ouvre Drive dans le sélecteur d'Android : le fichier reste dans ton Google Drive, qui garde aussi les versions précédentes. Un dossier du téléphone convient aussi.
-de: Eine tägliche Kopie von allem in der App (wie der manuelle Export), auch bei geschlossener App. Öffne beim Speicherort im Android-Auswahldialog Drive: Die Datei bleibt in deinem Google Drive, das auch frühere Versionen behält. Ein Ordner auf dem Telefon geht auch.
-pt: Uma cópia por dia de tudo o que há no app (como a exportação manual), mesmo com o app fechado. Ao escolher onde salvar, abra o Drive no seletor do Android: o arquivo fica no seu Google Drive, que também guarda as versões anteriores. Uma pasta do telefone também serve.
-
-it: Scegli dove salvarlo
-en: Choose where to save it
-es: Elige dónde guardarla
-fr: Choisir où l'enregistrer
-de: Speicherort wählen
-pt: Escolher onde salvar
-
-it: Salvato in: %s
-en: Saved in: %s
-es: Guardado en: %s
-fr: Enregistré dans : %s
-de: Gespeichert in: %s
-pt: Salvo em: %s
-
-it: ancora nessuno
-en: none yet
-es: ninguna todavía
-fr: aucune pour l'instant
-de: noch keine
-pt: nenhum ainda
-
-it: Ultimo backup riuscito: %s
-en: Last successful backup: %s
-es: Última copia correcta: %s
-fr: Dernière sauvegarde réussie : %s
-de: Letzte erfolgreiche Sicherung: %s
-pt: Último backup bem-sucedido: %s
-
-it: Non c'è un backup riuscito da qualche giorno: apri l'app con la rete accesa o salva ora.
-en: There hasn't been a successful backup for a few days: open the app with a connection or save now.
-es: No hay una copia correcta desde hace unos días: abre la app con conexión o guarda ahora.
-fr: Aucune sauvegarde réussie depuis quelques jours : ouvre l'app avec une connexion ou enregistre maintenant.
-de: Seit einigen Tagen keine erfolgreiche Sicherung: Öffne die App mit Netz oder speichere jetzt.
-pt: Não há um backup bem-sucedido há alguns dias: abra o app com internet ou salve agora.
-
 it: Salva comunque
 en: Save anyway
 es: Guardar de todos modos
@@ -190,48 +85,6 @@ es: Guardando...
 fr: Enregistrement...
 de: Speichere...
 pt: Salvando...
-
-it: Salva ora
-en: Save now
-es: Guardar ahora
-fr: Enregistrer
-de: Jetzt speichern
-pt: Salvar agora
-
-it: Cambia posto
-en: Change location
-es: Cambiar lugar
-fr: Changer d'emplacement
-de: Ort ändern
-pt: Mudar local
-
-it: Disattiva
-en: Turn off
-es: Desactivar
-fr: Désactiver
-de: Ausschalten
-pt: Desativar
-
-it: Backup salvato (%s).
-en: Backup saved (%s).
-es: Copia guardada (%s).
-fr: Sauvegarde enregistrée (%s).
-de: Sicherung gespeichert (%s).
-pt: Backup salvo (%s).
-
-it: Scegli prima dove salvare il backup.
-en: First choose where to save the backup.
-es: Primero elige dónde guardar la copia.
-fr: Choisis d'abord où enregistrer la sauvegarde.
-de: Wähle zuerst einen Speicherort.
-pt: Escolha primeiro onde salvar o backup.
-
-it: Il backup di oggi è già fatto.
-en: Today's backup is already done.
-es: La copia de hoy ya está hecha.
-fr: La sauvegarde du jour est déjà faite.
-de: Die heutige Sicherung ist schon erledigt.
-pt: O backup de hoje já foi feito.
 
 it: Importare il backup?
 en: Import the backup?
@@ -451,13 +304,6 @@ es: ¿Cuál es tu objetivo?
 fr: Quel est ton objectif ?
 de: Was ist dein Ziel?
 pt: Qual é a sua meta?
-
-it: Il deficit è quanto vuoi bruciare in più di quanto mangi ogni giorno.
-en: The deficit is how much more you want to burn than you eat each day.
-es: El déficit es cuánto quieres quemar de más respecto a lo que comes cada día.
-fr: Le déficit, c'est combien tu veux brûler de plus que ce que tu manges chaque jour.
-de: Das Defizit ist, wie viel du täglich mehr verbrennen willst, als du isst.
-pt: O déficit é quanto você quer queimar a mais do que come por dia.
 
 it: Dimagrire
 en: Lose weight
@@ -810,20 +656,6 @@ es: Las horas de los recordatorios también vienen del archivo. En un teléfono 
 fr: Les heures des rappels viennent aussi du fichier. Sur un nouveau téléphone, ouvre ensuite Profil → Notifications pour autoriser les notifications.
 de: Auch die Erinnerungszeiten kommen aus der Datei. Öffne auf einem neuen Handy danach Profil → Benachrichtigungen, um Benachrichtigungen zu erlauben.
 pt: Os horários dos lembretes também vêm do arquivo. Num celular novo, abra depois Perfil → Notificações para permitir as notificações.
-
-it: Spento, il token resta fuori da questo file: sul telefono nuovo va incollato di nuovo (il backup automatico lo include, se l'hai lasciato acceso).
-en: Off, the token stays out of this file: on a new phone you'll paste it again (the automatic backup includes it, if you left that on).
-es: Apagado, el token queda fuera de este archivo: en el teléfono nuevo habrá que pegarlo otra vez (la copia automática lo incluye, si la dejaste activada).
-fr: Désactivé, le jeton reste hors de ce fichier : sur le nouveau téléphone il faudra le recoller (la sauvegarde automatique l'inclut, si tu l'as laissée activée).
-de: Aus, das Token bleibt außerhalb dieser Datei: Auf dem neuen Handy musst du es neu einfügen (das automatische Backup enthält es, wenn du das eingeschaltet lässt).
-pt: Desligado, o token fica fora deste arquivo: no celular novo será preciso colá-lo de novo (o backup automático o inclui, se você deixou ligado).
-
-it: Token e database nel file: su un telefono nuovo l'app si ricollega da sola. Il token legge solo le pagine condivise con l'integrazione: tieni il file in un posto solo tuo.
-en: Token and databases in the file: on a new phone the app reconnects by itself. The token can only read pages shared with the integration: keep the file somewhere only you can access.
-es: Token y bases de datos en el archivo: en un teléfono nuevo la app se vuelve a conectar sola. El token solo lee las páginas compartidas con la integración: guarda el archivo en un sitio solo tuyo.
-fr: Jeton et bases de données dans le fichier : sur un nouveau téléphone l'appli se reconnecte toute seule. Le jeton ne lit que les pages partagées avec l'intégration : garde le fichier dans un endroit rien qu'à toi.
-de: Token und Datenbanken in der Datei: Auf einem neuen Handy verbindet sich die App von selbst. Das Token liest nur die mit der Integration geteilten Seiten: Bewahre die Datei an einem Ort auf, auf den nur du zugreifst.
-pt: Token e bases de dados no arquivo: num celular novo o app se reconecta sozinho. O token só lê as páginas compartilhadas com a integração: guarde o arquivo num lugar só seu.
 
 # Primo avvio: statistiche dettagliate (SetupScreen, passo STATS)
 

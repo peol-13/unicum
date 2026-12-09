@@ -202,7 +202,9 @@ private fun levelColor(level: DiaryLevel): Color? = when (level) {
 @Composable
 private fun Legend(mode: DiaryColorMode) {
     val labels = when (mode) {
-        DiaryColorMode.CALORIE -> listOf(tr("obiettivo"), tr("deficit"), tr("surplus"))
+        DiaryColorMode.CALORIE ->
+            if (io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0) listOf(tr("obiettivo"), tr("surplus"), tr("deficit"))
+            else listOf(tr("obiettivo"), tr("deficit"), tr("surplus"))
         DiaryColorMode.SONNO -> listOf(tr("7 h o più"), tr("6–7 h"), tr("meno di 6 h"))
         DiaryColorMode.PRONTEZZA -> listOf(tr("70 o più"), tr("50–69"), tr("sotto 50"))
     }

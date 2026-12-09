@@ -186,7 +186,8 @@ internal fun DeficitSummary(s: DayStats, modifier: Modifier = Modifier) {
         DeficitLine(s.deficit, UserSettings.targetDeficitKcal)
         Spacer(Modifier.height(4.dp))
         Text(
-            tr("Deficit obiettivo: %,d kcal", UserSettings.targetDeficitKcal),
+            if (UserSettings.targetDeficitKcal < 0) tr("Surplus obiettivo: %,d kcal", -UserSettings.targetDeficitKcal)
+            else tr("Deficit obiettivo: %,d kcal", UserSettings.targetDeficitKcal),
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
         )
     }
@@ -391,8 +392,28 @@ internal fun SleepBigCard(night: SleepNight?, onClick: (() -> Unit)? = null) {
                 tr("Fonte: %s", SourceInfo.label(night.source)),
                 color = UnicumDark.copy(alpha = .45f), style = UnicumType.Note
             )
+            if (night.naps.isNotEmpty()) NapLines(night)
         }
     }
+}
+
+/** I pisolini del giorno sotto la notte: orari e durata, poi il totale della giornata (la notte resta a parte). */
+@Composable
+private fun NapLines(night: SleepNight) {
+    Spacer(Modifier.height(12.dp))
+    night.naps.forEach { nap ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Pisolino"), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(
+                "${formatClock(nap.startMillis)} → ${formatClock(nap.endMillis)} · ${formatDuration(nap.minutes)}",
+                color = UnicumDark.copy(alpha = .75f), style = UnicumType.Caption
+            )
+        }
+    }
+    Text(
+        tr("In tutto, con i pisolini: %s", formatDuration(night.durationMinutes + night.napMinutes)),
+        color = UnicumDark.copy(alpha = .55f), style = UnicumType.Note
+    )
 }
 
 /** Barra proporzionale delle fasi (solo totali): si usa quando la fonte non fornisce gli orari delle fasi. */

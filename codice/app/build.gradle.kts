@@ -14,7 +14,6 @@ val personal = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 fun personalField(key: String): String = "\"" + (personal.getProperty(key) ?: "").trim().replace("\"", "") + "\""
-val mcpServer = (personal.getProperty("mcp_server") ?: "").trim().trimEnd('/').ifEmpty { "https://unicum-ai.unicum-mcp.workers.dev" }
 // ID cliente OAuth "Web application" di Google (pubblico, non è un segreto): l'app lo usa per chiedere l'ID token per il server
 // degli account. Sta qui e non in personal.properties perché serve anche all'APK di release fatto senza quel file.
 val googleWebClientId = (personal.getProperty("google_web_client_id") ?: "").trim().ifEmpty { "504454742155-sfpav62tr46oc5lu684rvrat6oh322t9.apps.googleusercontent.com" }
@@ -56,12 +55,12 @@ android {
         buildConfigField("String", "PERSONAL_HRV_FROM", personalField("hrv_from"))
         buildConfigField("String", "PERSONAL_NOTION_PLAN", personalField("notion_plan_database"))
         buildConfigField("String", "PERSONAL_RUN_GOAL_SHORT", personalField("run_goal_short"))
-        // Server "La tua AI" (1.5): indirizzo fisso, uguale per tutti; `mcp_server` in personal.properties solo per
-        // provare un server in locale. L'host serve anche all'App Link (/collega/<id>) nel manifest.
-        buildConfigField("String", "MCP_SERVER_URL", "\"$mcpServer\"")
+        // Schermata di prova di Unica (Profilo → Unica, prova): solo con `ai_test=1` in personal.properties, mai nelle release per tutti
+        // Aggiornamento dell'app da GitHub (controllo + scarica + installa): solo nelle build fuori da Google Play, che lo vieta
+        buildConfigField("boolean", "SELF_UPDATE", "true")
+        buildConfigField("boolean", "AI_TEST", ((personal.getProperty("ai_test") ?: "").trim() == "1").toString())
         buildConfigField("String", "ACCOUNT_SERVER_URL", "\"$accountServer\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-        manifestPlaceholders["mcpHost"] = mcpServer.substringAfter("://").substringBefore('/').substringBefore(':')
         buildConfigField(
             "String", "ANON_COUNT_URL",
             if (anonSite.isEmpty()) "\"\"" else "\"https://$anonSite.goatcounter.com/api/v0/count\""
@@ -81,6 +80,13 @@ android {
     }
 
     buildTypes {
+        // Per Google Play (`./gradlew bundlePlay` o `assemblePlay`): come la release, ma senza auto-aggiornamento da GitHub
+        // e senza il permesso REQUEST_INSTALL_PACKAGES (manifest in src/play). Si aggiorna solo da Play.
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             // Ottimizzazione su tutta l'app: limitarla ad alcuni pacchetti (packageScope) faceva andare in crash

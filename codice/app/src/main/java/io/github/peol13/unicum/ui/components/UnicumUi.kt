@@ -1,5 +1,6 @@
 package io.github.peol13.unicum.ui.components
 
+import io.github.peol13.unicum.data.DayEnergy
 import io.github.peol13.unicum.i18n.tr
 
 import io.github.peol13.unicum.ui.Route
@@ -71,6 +72,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.launch
@@ -91,6 +93,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -223,6 +226,8 @@ fun UnicumScreen(
     selectedItem: Route,
     onNavigate: (Route) -> Unit,
     floatingActionButton: @Composable () -> Unit = {},
+    /** Dove sta il bottone: a destra (di solito) o al centro (la capsula della Home con Unica). */
+    fabPosition: androidx.compose.material3.FabPosition = androidx.compose.material3.FabPosition.End,
     /** Se presente, tirando verso il basso compare la rotella di aggiornamento e si chiama questa funzione. */
     onRefresh: (() -> Unit)? = null,
     isRefreshing: Boolean = false,
@@ -237,6 +242,7 @@ fun UnicumScreen(
         containerColor = UnicumBackground,
         bottomBar = { BottomNavigationBar(selectedItem, onNavigate) },
         floatingActionButton = floatingActionButton,
+        floatingActionButtonPosition = fabPosition,
         snackbarHost = { UndoSnackbar() }
     ) { innerPadding ->
         // La barra in basso galleggia: il contenuto le scorre sotto e finisce più su della barra e del +
@@ -552,6 +558,10 @@ fun RoundIconButton(icon: ImageVector, description: String, onClick: () -> Unit)
 @Composable
 fun ProfileAvatar() {
     val navigate = LocalNavigate.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // La foto dell'account si legge dal file del telefono già all'apertura, senza aspettare la pagina Account
+    androidx.compose.runtime.LaunchedEffect(Unit) { io.github.peol13.unicum.data.AccountStore.init(context) }
+    val photo = io.github.peol13.unicum.data.AccountStore.photo
     Box(
         Modifier
             .size(46.dp)
@@ -560,7 +570,12 @@ fun ProfileAvatar() {
             .clickable { navigate(io.github.peol13.unicum.ui.Route.Profilo) },
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Rounded.Person, tr("Profilo e impostazioni"), tint = UnicumOnPrimary, modifier = Modifier.size(26.dp))
+        if (photo != null) {
+            androidx.compose.foundation.Image(
+                bitmap = photo.asImageBitmap(),contentDescription = tr("Profilo e impostazioni"),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(46.dp)
+            )
+        } else Icon(Icons.Rounded.Person, tr("Profilo e impostazioni"), tint = UnicumOnPrimary, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -825,21 +840,21 @@ fun UnicumSegmented(
 
 @Composable
 fun UnicumFab(onClick: () -> Unit, expanded: Boolean = false) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(58.dp),
-        shape = CircleShape,
-        color = UnicumPrimary,
-        shadowElevation = 6.dp
+    // Stessa misura e stessa ombra in tutte le schermate
+    Box(
+        Modifier.shadow(10.dp, CircleShape, ambientColor = UnicumDark.copy(alpha = .22f), spotColor = UnicumDark.copy(alpha = .22f))
+            .size(FabSize).clip(CircleShape).background(UnicumPrimary).clickable { onClick() },
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                if (expanded) Icons.Rounded.Close else Icons.Rounded.Add,
-                if (expanded) tr("Chiudi") else tr("Aggiungi"), tint = UnicumOnPrimary, modifier = Modifier.size(28.dp)
-            )
-        }
+        Icon(
+            if (expanded) Icons.Rounded.Close else Icons.Rounded.Add,
+            if (expanded) tr("Chiudi") else tr("Aggiungi"), tint = UnicumOnPrimary, modifier = Modifier.size(24.dp)
+        )
     }
 }
+
+/** Diametro del + in ogni schermata (e altezza della pillola di Unica accanto, nella Home). */
+val FabSize = 50.dp
 
 @Composable
 fun unicumFieldColors() = OutlinedTextFieldDefaults.colors(
@@ -1006,20 +1021,25 @@ fun MiniBars(
  * sotto l'obiettivo, rosso = surplus. Il triangolo indica a che punto sei.
  *
  * @param deficit calorie bruciate meno calorie assunte (negativo = surplus)
- * @param goalDeficit deficit obiettivo in kcal (positivo)
+ * @param goalDeficit deficit obiettivo in kcal; negativo = surplus voluto, e allora i colori si invertono
+ * (verde = surplus raggiunto, rosso = deficit)
  */
 @Composable
 fun DeficitLine(deficit: Int, goalDeficit: Int, modifier: Modifier = Modifier) {
-    val balance = -deficit
-    val goal = if (goalDeficit > 0) goalDeficit.toFloat() else 500f
+    val balance = -DayEnergy.toward(deficit, goalDeficit)
+    val goal = if (goalDeficit != 0) kotlin.math.abs(goalDeficit).toFloat() else 500f
     val minimum = -2f * goal
     val maximum = goal
     val normalized = animatedFraction(((balance - minimum) / (maximum - minimum)).coerceIn(0f, 1f))
     val markerColor = UnicumDark
     // zone: [-2g, -g] verde · [-g, 0] giallo · [0, +g] rosso
     // Per TalkBack la linea colorata diventa una frase
-    val description = if (deficit >= 0) tr("Deficit di %,d kcal, obiettivo %,d kcal", deficit, goalDeficit)
-    else tr("Surplus di %,d kcal, obiettivo di deficit %,d kcal", -deficit, goalDeficit)
+    val description = when {
+        goalDeficit >= 0 && deficit >= 0 -> tr("Deficit di %,d kcal, obiettivo %,d kcal", deficit, goalDeficit)
+        goalDeficit >= 0 -> tr("Surplus di %,d kcal, obiettivo di deficit %,d kcal", -deficit, goalDeficit)
+        deficit <= 0 -> tr("Surplus di %,d kcal, obiettivo di surplus %,d kcal", -deficit, -goalDeficit)
+        else -> tr("Deficit di %,d kcal, obiettivo di surplus %,d kcal", deficit, -goalDeficit)
+    }
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }) {
         Canvas(Modifier.fillMaxWidth().height(9.dp)) {
             val x = normalized * size.width

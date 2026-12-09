@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo build di debug: permette di provare i server (account/, mcp/) in locale, su http, dall'emulatore. -->
+<!-- Solo build di debug: permette di provare i server (account/) in locale, su http, dall'emulatore. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:networkSecurityConfig="@xml/network_security_debug" />
 </manifest>

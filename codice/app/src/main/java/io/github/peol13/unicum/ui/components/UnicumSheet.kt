@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -79,3 +83,13 @@ fun SheetLabel(text: String, modifier: Modifier = Modifier) {
         style = UnicumType.Caption, fontWeight = FontWeight.Medium, modifier = modifier.padding(top = 6.dp)
     )
 }
+
+/**
+ * Spazi di sistema per i fogli alti (chat di Unica, pasto, accesso), da passare a `contentWindowInsets`.
+ * Quelli di Material mettono in alto lo spazio della barra di stato meno quanto il foglio è salito: con un foglio a
+ * frazione dello schermo (`fillMaxHeight(0.9x)`) un colpo verso l'alto dalla lineetta lo faceva rimbalzare oltre la
+ * cima, lo spazio cambiava, il foglio cambiava altezza e con lui il punto d'arrivo, e tutto tremava. Qui solo il basso
+ * (barra dei gesti e tastiera), che non dipende dalla posizione del foglio.
+ */
+val TallSheetInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)

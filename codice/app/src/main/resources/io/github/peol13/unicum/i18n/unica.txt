@@ -1,0 +1,472 @@
+# Traduzioni di UNICUM: Unica (pillola della Home, chat, foto del piatto con l'AI, contatori di oggi).
+# it: = testo scritto nel codice (chiave). Segnaposto %d %s uguali in tutte le lingue; \n = a capo. "Unica" non si traduce.
+
+it: chatta con %s
+en: chat with %s
+es: chatea con %s
+fr: discute avec %s
+de: chatte mit %s
+pt: converse com %s
+
+it: %d su %d foto
+en: %d of %d photos
+es: %d de %d fotos
+fr: %d photos sur %d
+de: %d von %d Fotos
+pt: %d de %d fotos
+
+it: %d su %d messaggi
+en: %d of %d messages
+es: %d de %d mensajes
+fr: %d messages sur %d
+de: %d von %d Nachrichten
+pt: %d de %d mensagens
+
+it: Torna domani
+en: Back tomorrow
+es: Vuelve mañana
+fr: De retour demain
+de: Morgen wieder da
+pt: Volta amanhã
+
+it: Pasto con AI
+en: Meal with AI
+es: Comida con IA
+fr: Repas avec l'IA
+de: Mahlzeit mit KI
+pt: Refeição com IA
+
+it: Aggiungi pasto con AI
+en: Add meal with AI
+es: Añadir comida con IA
+fr: Ajouter un repas avec l'IA
+de: Mahlzeit mit KI hinzufügen
+pt: Adicionar refeição com IA
+
+it: Foto del piatto con l'AI
+en: Photo of the dish with AI
+es: Foto del plato con IA
+fr: Photo du plat avec l'IA
+de: Foto des Gerichts mit KI
+pt: Foto do prato com IA
+
+it: Unica guarda il piatto…
+en: Unica is looking at the dish…
+es: Unica está mirando el plato…
+fr: Unica regarde le plat…
+de: Unica schaut sich das Gericht an…
+pt: A Unica está olhando o prato…
+
+it: Hai usato le %d foto di oggi. Unica torna domani: intanto puoi cercare gli alimenti o scansionare il codice a barre.
+en: You've used today's %d photos. Unica is back tomorrow: meanwhile you can search for foods or scan the barcode.
+es: Has usado las %d fotos de hoy. Unica vuelve mañana: mientras tanto puedes buscar los alimentos o escanear el código de barras.
+fr: Tu as utilisé les %d photos d'aujourd'hui. Unica revient demain : en attendant, tu peux chercher les aliments ou scanner le code-barres.
+de: Du hast die %d Fotos von heute verbraucht. Unica ist morgen wieder da: Bis dahin kannst du Lebensmittel suchen oder den Barcode scannen.
+pt: Você usou as %d fotos de hoje. A Unica volta amanhã: enquanto isso, você pode buscar os alimentos ou escanear o código de barras.
+
+it: Ho capito
+en: Got it
+es: Entendido
+fr: Compris
+de: Verstanden
+pt: Entendi
+
+it: Non riesco a riconoscere il cibo in questa foto. Prova con un'altra inquadratura, oppure cerca gli alimenti.
+en: I can't recognise the food in this photo. Try another angle, or search for the foods.
+es: No consigo reconocer la comida en esta foto. Prueba con otro encuadre o busca los alimentos.
+fr: Je n'arrive pas à reconnaître la nourriture sur cette photo. Essaie un autre cadrage, ou cherche les aliments.
+de: Ich erkenne das Essen auf diesem Foto nicht. Versuch es mit einem anderen Bildausschnitt oder such die Lebensmittel.
+pt: Não consigo reconhecer a comida nesta foto. Tente outro enquadramento ou busque os alimentos.
+
+it: Unica non risponde: controlla la connessione e riprova.
+en: Unica isn't answering: check your connection and try again.
+es: Unica no responde: revisa la conexión y vuelve a intentarlo.
+fr: Unica ne répond pas : vérifie ta connexion et réessaie.
+de: Unica antwortet nicht: Prüfe die Verbindung und versuch es noch einmal.
+pt: A Unica não responde: verifique a conexão e tente de novo.
+
+it: Senza il permesso della fotocamera puoi scegliere una foto dalla galleria.
+en: Without camera permission you can choose a photo from the gallery.
+es: Sin el permiso de la cámara puedes elegir una foto de la galería.
+fr: Sans l'autorisation de l'appareil photo, tu peux choisir une photo dans la galerie.
+de: Ohne Kameraberechtigung kannst du ein Foto aus der Galerie wählen.
+pt: Sem a permissão da câmera, você pode escolher uma foto da galeria.
+
+it: Unica non ha trovato: %s. Cercali qui sopra.
+en: Unica couldn't find: %s. Search for them above.
+es: Unica no ha encontrado: %s. Búscalos arriba.
+fr: Unica n'a pas trouvé : %s. Cherche-les ci-dessus.
+de: Unica hat nicht gefunden: %s. Such sie oben.
+pt: A Unica não encontrou: %s. Busque acima.
+
+it: Ciao, sono Unica
+en: Hi, I'm Unica
+es: Hola, soy Unica
+fr: Salut, je suis Unica
+de: Hallo, ich bin Unica
+pt: Oi, eu sou a Unica
+
+it: Le tue chat
+en: Your chats
+es: Tus chats
+fr: Tes discussions
+de: Deine Chats
+pt: Suas conversas
+
+it: Nuova chat
+en: New chat
+es: Nuevo chat
+fr: Nouvelle discussion
+de: Neuer Chat
+pt: Nova conversa
+
+it: Nessuna chat salvata. Le conversazioni restano solo su questo telefono.
+en: No saved chats. Conversations stay only on this phone.
+es: No hay chats guardados. Las conversaciones se quedan solo en este teléfono.
+fr: Aucune discussion enregistrée. Les conversations restent seulement sur ce téléphone.
+de: Keine gespeicherten Chats. Die Unterhaltungen bleiben nur auf diesem Handy.
+pt: Nenhuma conversa salva. As conversas ficam só neste celular.
+
+it: Eliminare la chat?
+en: Delete the chat?
+es: ¿Eliminar el chat?
+fr: Supprimer la discussion ?
+de: Chat löschen?
+pt: Excluir a conversa?
+
+it: «%s» sparisce dal telefono. Non si può annullare.
+en: “%s” disappears from the phone. This can't be undone.
+es: «%s» desaparece del teléfono. No se puede deshacer.
+fr: « %s » disparaît du téléphone. Impossible d'annuler.
+de: „%s“ verschwindet vom Handy. Das lässt sich nicht rückgängig machen.
+pt: “%s” some do celular. Não dá para desfazer.
+
+it: Come ho dormito questa settimana?
+en: How did I sleep this week?
+es: ¿Cómo he dormido esta semana?
+fr: Comment j'ai dormi cette semaine ?
+de: Wie habe ich diese Woche geschlafen?
+pt: Como eu dormi esta semana?
+
+it: Quante proteine ho mangiato oggi?
+en: How much protein have I eaten today?
+es: ¿Cuántas proteínas he comido hoy?
+fr: Combien de protéines j'ai mangé aujourd'hui ?
+de: Wie viel Eiweiß habe ich heute gegessen?
+pt: Quanta proteína eu comi hoje?
+
+it: Com'è andato il mio ultimo allenamento?
+en: How did my last workout go?
+es: ¿Cómo fue mi último entrenamiento?
+fr: Comment s'est passé mon dernier entraînement ?
+de: Wie lief mein letztes Training?
+pt: Como foi meu último treino?
+
+it: A colazione ho mangiato 40 g di avena e uno yogurt
+en: For breakfast I had 40 g of oats and a yogurt
+es: En el desayuno comí 40 g de avena y un yogur
+fr: Au petit-déjeuner j'ai mangé 40 g de flocons d'avoine et un yaourt
+de: Zum Frühstück hatte ich 40 g Haferflocken und einen Joghurt
+pt: No café da manhã comi 40 g de aveia e um iogurte
+
+it: Non ho una risposta: prova a chiedermelo in un altro modo.
+en: I don't have an answer: try asking me in a different way.
+es: No tengo una respuesta: prueba a preguntármelo de otra forma.
+fr: Je n'ai pas de réponse : essaie de me le demander autrement.
+de: Ich habe keine Antwort: Frag mich auf eine andere Weise.
+pt: Não tenho uma resposta: tente me perguntar de outro jeito.
+
+it: Non sono riuscita a registrarlo: riprova.
+en: I couldn't log it: try again.
+es: No he podido registrarlo: vuelve a intentarlo.
+fr: Je n'ai pas réussi à l'enregistrer : réessaie.
+de: Ich konnte es nicht eintragen: Versuch es noch einmal.
+pt: Não consegui registrar: tente de novo.
+
+it: Non sono riuscita ad annullarlo: riprova.
+en: I couldn't undo it: try again.
+es: No he podido deshacerlo: vuelve a intentarlo.
+fr: Je n'ai pas réussi à l'annuler : réessaie.
+de: Ich konnte es nicht rückgängig machen: Versuch es noch einmal.
+pt: Não consegui desfazer: tente de novo.
+
+it: Chiedi a Unica…
+en: Ask Unica…
+es: Pregunta a Unica…
+fr: Demande à Unica…
+de: Frag Unica…
+pt: Pergunte à Unica…
+
+it: Invia
+en: Send
+es: Enviar
+fr: Envoyer
+de: Senden
+pt: Enviar
+
+it: Per oggi è tutto
+en: That's all for today
+es: Por hoy es todo
+fr: C'est tout pour aujourd'hui
+de: Das war's für heute
+pt: Por hoje é só
+
+it: Hai usato i %d messaggi di oggi: Unica torna domani. Le chat restano qui, puoi rileggerle quando vuoi.
+en: You've used today's %d messages: Unica is back tomorrow. Your chats stay here, you can reread them whenever you like.
+es: Has usado los %d mensajes de hoy: Unica vuelve mañana. Los chats se quedan aquí, puedes releerlos cuando quieras.
+fr: Tu as utilisé les %d messages d'aujourd'hui : Unica revient demain. Les discussions restent ici, tu peux les relire quand tu veux.
+de: Du hast die %d Nachrichten von heute verbraucht: Unica ist morgen wieder da. Die Chats bleiben hier, du kannst sie jederzeit nachlesen.
+pt: Você usou as %d mensagens de hoje: a Unica volta amanhã. As conversas ficam aqui, você pode reler quando quiser.
+
+it: Unica risponde con i tuoi dati di UNICUM. Non è un parere medico.
+en: Unica answers with your UNICUM data. It isn't medical advice.
+es: Unica responde con tus datos de UNICUM. No es un consejo médico.
+fr: Unica répond avec tes données UNICUM. Ce n'est pas un avis médical.
+de: Unica antwortet mit deinen UNICUM-Daten. Das ist kein ärztlicher Rat.
+pt: A Unica responde com seus dados do UNICUM. Não é uma orientação médica.
+
+it: Confermi?
+en: Confirm?
+es: ¿Confirmas?
+fr: Tu confirmes ?
+de: Bestätigen?
+pt: Confirma?
+
+it: Sì, procedi
+en: Yes, go ahead
+es: Sí, adelante
+fr: Oui, vas-y
+de: Ja, weiter
+pt: Sim, pode seguir
+
+it: No, lascia stare
+en: No, leave it
+es: No, déjalo
+fr: Non, laisse tomber
+de: Nein, lass es
+pt: Não, deixa pra lá
+
+it: Chiedimi di sonno, pasti, allenamenti e recupero, oppure dimmi cosa hai mangiato e lo registro io.
+en: Ask me about sleep, meals, workouts and recovery, or tell me what you ate and I'll log it.
+es: Pregúntame por el sueño, las comidas, los entrenamientos y la recuperación, o dime qué has comido y lo registro yo.
+fr: Pose-moi des questions sur le sommeil, les repas, les entraînements et la récupération, ou dis-moi ce que tu as mangé et je l'enregistre.
+de: Frag mich zu Schlaf, Mahlzeiten, Training und Erholung, oder sag mir, was du gegessen hast, und ich trage es ein.
+pt: Pergunte sobre sono, refeições, treinos e recuperação, ou me diga o que você comeu que eu registro.
+
+it: Registra nel diario
+en: Log in the diary
+es: Registrar en el diario
+fr: Enregistrer dans le journal
+de: Ins Tagebuch eintragen
+pt: Registrar no diário
+
+it: Annullato
+en: Undone
+es: Deshecho
+fr: Annulé
+de: Rückgängig gemacht
+pt: Desfeito
+
+it: Per parlare con Unica e riconoscere i piatti dalle foto serve un account.
+en: To chat with Unica and recognise dishes from photos you need an account.
+es: Para hablar con Unica y reconocer platos a partir de fotos necesitas una cuenta.
+fr: Pour discuter avec Unica et reconnaître les plats à partir de photos, il te faut un compte.
+de: Um mit Unica zu chatten und Gerichte auf Fotos zu erkennen, brauchst du ein Konto.
+pt: Para conversar com a Unica e reconhecer pratos pelas fotos, você precisa de uma conta.
+
+it: Per salvare i tuoi dati sul cloud serve un account: è lì che vanno le copie.
+en: To save your data to the cloud you need an account: that's where the copies go.
+es: Para guardar tus datos en la nube necesitas una cuenta: ahí van las copias.
+fr: Pour enregistrer tes données dans le cloud, il te faut un compte : c'est là que vont les copies.
+de: Um deine Daten in der Cloud zu sichern, brauchst du ein Konto: Dort landen die Kopien.
+pt: Para salvar seus dados na nuvem, você precisa de uma conta: é lá que ficam as cópias.
+
+it: Unica, la tua AI
+en: Unica, your AI
+es: Unica, tu IA
+fr: Unica, ton IA
+de: Unica, deine KI
+pt: Unica, sua IA
+
+it: Chiedile di sonno, pasti e allenamenti: risponde con i tuoi dati e registra quello che le scrivi.
+en: Ask her about sleep, meals and workouts: she answers with your data and logs what you write to her.
+es: Pregúntale por el sueño, las comidas y los entrenamientos: responde con tus datos y registra lo que le escribes.
+fr: Pose-lui des questions sur le sommeil, les repas et les entraînements : elle répond avec tes données et enregistre ce que tu lui écris.
+de: Frag sie zu Schlaf, Mahlzeiten und Training: Sie antwortet mit deinen Daten und trägt ein, was du ihr schreibst.
+pt: Pergunte sobre sono, refeições e treinos: ela responde com seus dados e registra o que você escreve.
+
+it: Pasti da una foto
+en: Meals from a photo
+es: Comidas desde una foto
+fr: Des repas à partir d'une photo
+de: Mahlzeiten per Foto
+pt: Refeições por foto
+
+it: Fotografi il piatto e Unica riconosce gli alimenti e stima i grammi.
+en: You photograph the dish and Unica recognises the foods and estimates the grams.
+es: Fotografías el plato y Unica reconoce los alimentos y estima los gramos.
+fr: Tu photographies le plat et Unica reconnaît les aliments et estime les grammes.
+de: Du fotografierst das Gericht und Unica erkennt die Lebensmittel und schätzt die Gramm.
+pt: Você fotografa o prato e a Unica reconhece os alimentos e estima os gramas.
+
+it: I tuoi dati si salvano da soli, cifrati, e restano allineati su tutti i tuoi dispositivi.
+en: Your data saves itself, encrypted, and stays in sync across all your devices.
+es: Tus datos se guardan solos, cifrados, y se mantienen sincronizados en todos tus dispositivos.
+fr: Tes données s'enregistrent toutes seules, chiffrées, et restent synchronisées sur tous tes appareils.
+de: Deine Daten werden von selbst verschlüsselt gesichert und bleiben auf all deinen Geräten synchron.
+pt: Seus dados são salvos sozinhos, criptografados, e ficam sincronizados em todos os seus dispositivos.
+
+it: Se non hai ancora un account si crea da solo. Di Google usiamo solo la tua email. Il resto di UNICUM funziona anche senza account.
+en: If you don't have an account yet, one is created for you. From Google we only use your email. The rest of UNICUM works without an account too.
+es: Si aún no tienes cuenta, se crea sola. De Google solo usamos tu correo. El resto de UNICUM funciona también sin cuenta.
+fr: Si tu n'as pas encore de compte, il se crée tout seul. De Google, on n'utilise que ton e-mail. Le reste d'UNICUM fonctionne aussi sans compte.
+de: Wenn du noch kein Konto hast, wird es automatisch angelegt. Von Google nutzen wir nur deine E-Mail. Der Rest von UNICUM funktioniert auch ohne Konto.
+pt: Se você ainda não tem conta, ela é criada sozinha. Do Google usamos só o seu e-mail. O resto do UNICUM funciona também sem conta.
+
+it: Con un account UNICUM i tuoi dati si salvano da soli sul cloud, cifrati, e si allineano tra i tuoi dispositivi.
+en: With a UNICUM account your data saves itself to the cloud, encrypted, and syncs across your devices.
+es: Con una cuenta de UNICUM tus datos se guardan solos en la nube, cifrados, y se sincronizan entre tus dispositivos.
+fr: Avec un compte UNICUM, tes données s'enregistrent toutes seules dans le cloud, chiffrées, et se synchronisent entre tes appareils.
+de: Mit einem UNICUM-Konto werden deine Daten von selbst verschlüsselt in der Cloud gesichert und zwischen deinen Geräten abgeglichen.
+pt: Com uma conta UNICUM, seus dados são salvos sozinhos na nuvem, criptografados, e sincronizados entre seus dispositivos.
+
+it: Attiva il backup sul cloud
+en: Turn on cloud backup
+es: Activar la copia en la nube
+fr: Activer la sauvegarde dans le cloud
+de: Cloud-Backup einschalten
+pt: Ativar o backup na nuvem
+
+# --- Finestra della foto del piatto, con la didascalia dopo la foto (8/12/2026)
+it: Scatta
+en: Take photo
+es: Hacer foto
+fr: Prendre
+de: Aufnehmen
+pt: Tirar foto
+
+it: Galleria
+en: Gallery
+es: Galería
+fr: Galerie
+de: Galerie
+pt: Galeria
+
+it: Didascalia (facoltativa)
+en: Caption (optional)
+es: Descripción (opcional)
+fr: Légende (facultative)
+de: Bildunterschrift (optional)
+pt: Legenda (opcional)
+
+it: es. pasta 120 g, condita con olio
+en: e.g. pasta 120 g, with olive oil
+es: p. ej. pasta 120 g, con aceite
+fr: ex. pâtes 120 g, à l'huile d'olive
+de: z. B. Nudeln 120 g, mit Olivenöl
+pt: ex. massa 120 g, com azeite
+
+it: Riconosci gli alimenti
+en: Recognise the foods
+es: Reconocer los alimentos
+fr: Reconnaître les aliments
+de: Lebensmittel erkennen
+pt: Reconhecer os alimentos
+
+it: Fotografa il piatto
+en: Photograph your dish
+es: Fotografía el plato
+fr: Photographie ton assiette
+de: Fotografiere deinen Teller
+pt: Fotografe o prato
+
+it: Dall'alto, con tutto dentro. Unica riconosce gli alimenti e stima i grammi: li controlli prima di salvare.
+en: From above, with everything in frame. Unica recognises the foods and estimates the grams: you check them before saving.
+es: Desde arriba, con todo dentro. Unica reconoce los alimentos y estima los gramos: los revisas antes de guardar.
+fr: Vue du dessus, avec tout dedans. Unica reconnaît les aliments et estime les grammes : tu les vérifies avant d'enregistrer.
+de: Von oben, mit allem im Bild. Unica erkennt die Lebensmittel und schätzt die Gramm: Du prüfst sie vor dem Speichern.
+pt: De cima, com tudo dentro. A Unica reconhece os alimentos e estima os gramas: você confere antes de salvar.
+
+it: Prima di usare Unica
+en: Before using Unica
+es: Antes de usar Unica
+fr: Avant d'utiliser Unica
+de: Bevor du Unica nutzt
+pt: Antes de usar a Unica
+
+it: Unica è un'intelligenza artificiale. Per risponderti l'app invia al server di UNICUM il tuo messaggio, un riepilogo del profilo e solo i dati che servono alla domanda (pasti, allenamenti, sonno…) oppure la foto del piatto. Il server li inoltra a un fornitore di AI (Groq, Cloudflare o Google), anche fuori dall'Unione Europea.
+en: Unica is an artificial intelligence. To answer you, the app sends the UNICUM server your message, a profile summary and only the data the question needs (meals, workouts, sleep…) or the photo of the dish. The server forwards them to an AI provider (Groq, Cloudflare or Google), also outside the European Union.
+es: Unica es una inteligencia artificial. Para responderte, la app envía al servidor de UNICUM tu mensaje, un resumen del perfil y solo los datos que necesita la pregunta (comidas, entrenamientos, sueño…) o la foto del plato. El servidor los reenvía a un proveedor de IA (Groq, Cloudflare o Google), también fuera de la Unión Europea.
+fr: Unica est une intelligence artificielle. Pour te répondre, l'app envoie au serveur d'UNICUM ton message, un résumé du profil et seulement les données utiles à la question (repas, entraînements, sommeil…) ou la photo du plat. Le serveur les transmet à un fournisseur d'IA (Groq, Cloudflare ou Google), y compris hors de l'Union européenne.
+de: Unica ist eine künstliche Intelligenz. Um dir zu antworten, sendet die App an den UNICUM-Server deine Nachricht, eine Profilzusammenfassung und nur die Daten, die die Frage braucht (Mahlzeiten, Trainings, Schlaf …) oder das Foto des Gerichts. Der Server leitet sie an einen KI-Anbieter weiter (Groq, Cloudflare oder Google), auch außerhalb der Europäischen Union.
+pt: A Unica é uma inteligência artificial. Para responder, o app envia ao servidor do UNICUM a sua mensagem, um resumo do perfil e só os dados que a pergunta precisa (refeições, treinos, sono…) ou a foto do prato. O servidor os encaminha a um fornecedor de IA (Groq, Cloudflare ou Google), também fora da União Europeia.
+
+it: Sono dati relativi alla salute: li inviamo solo con il tuo consenso. Il server di UNICUM non li salva. Puoi ritirare il consenso quando vuoi da Profilo → Account.
+en: This is health-related data: we send it only with your consent. The UNICUM server does not store it. You can withdraw your consent at any time from Profile → Account.
+es: Son datos relativos a la salud: los enviamos solo con tu consentimiento. El servidor de UNICUM no los guarda. Puedes retirar el consentimiento cuando quieras en Perfil → Cuenta.
+fr: Ce sont des données relatives à la santé : nous ne les envoyons qu'avec ton consentement. Le serveur d'UNICUM ne les enregistre pas. Tu peux retirer ton consentement à tout moment dans Profil → Compte.
+de: Es sind Gesundheitsdaten: Wir senden sie nur mit deiner Einwilligung. Der UNICUM-Server speichert sie nicht. Du kannst die Einwilligung jederzeit unter Profil → Konto widerrufen.
+pt: São dados relativos à saúde: só os enviamos com o seu consentimento. O servidor do UNICUM não os guarda. Você pode retirar o consentimento quando quiser em Perfil → Conta.
+
+it: Unica può sbagliare: non fa diagnosi e non dà consigli medici.
+en: Unica can make mistakes: it does not diagnose and gives no medical advice.
+es: Unica puede equivocarse: no hace diagnósticos ni da consejos médicos.
+fr: Unica peut se tromper : elle ne pose pas de diagnostic et ne donne pas de conseils médicaux.
+de: Unica kann sich irren: Sie stellt keine Diagnosen und gibt keine medizinischen Ratschläge.
+pt: A Unica pode errar: não faz diagnósticos nem dá conselhos médicos.
+
+it: Leggi l'informativa sulla privacy
+en: Read the privacy policy
+es: Leer la política de privacidad
+fr: Lire la politique de confidentialité
+de: Datenschutzerklärung lesen
+pt: Ler a política de privacidade
+
+it: Accetto
+en: I agree
+es: Acepto
+fr: J'accepte
+de: Ich stimme zu
+pt: Aceito
+
+it: Un attimo…
+en: Just a moment…
+es: Un momento…
+fr: Un instant…
+de: Einen Moment …
+pt: Um instante…
+
+it: Per usare Unica serve il tuo consenso: riprova.
+en: To use Unica we need your consent: try again.
+es: Para usar Unica hace falta tu consentimiento: inténtalo de nuevo.
+fr: Pour utiliser Unica il faut ton consentement : réessaie.
+de: Um Unica zu nutzen, brauchen wir deine Einwilligung: Versuch es noch einmal.
+pt: Para usar a Unica é preciso o seu consentimento: tente de novo.
+
+it: Hai finito le foto di oggi: Unica torna domani.
+en: You have used today's photos: Unica is back tomorrow.
+es: Has terminado las fotos de hoy: Unica vuelve mañana.
+fr: Tu as utilisé les photos d'aujourd'hui : Unica revient demain.
+de: Die Fotos für heute sind aufgebraucht: Unica ist morgen wieder da.
+pt: As fotos de hoje acabaram: a Unica volta amanhã.
+
+it: Hai finito i messaggi di oggi: Unica torna domani.
+en: You have used today's messages: Unica is back tomorrow.
+es: Has terminado los mensajes de hoy: Unica vuelve mañana.
+fr: Tu as utilisé les messages d'aujourd'hui : Unica revient demain.
+de: Die Nachrichten für heute sind aufgebraucht: Unica ist morgen wieder da.
+pt: As mensagens de hoje acabaram: a Unica volta amanhã.
+
+it: Ritira il consenso a Unica
+en: Withdraw consent for Unica
+es: Retirar el consentimiento a Unica
+fr: Retirer le consentement pour Unica
+de: Einwilligung für Unica widerrufen
+pt: Retirar o consentimento para a Unica
+
+it: Foto letta da %s
+en: Photo read by %s
+es: Foto leída por %s
+fr: Photo lue par %s
+de: Foto gelesen von %s
+pt: Foto lida por %s

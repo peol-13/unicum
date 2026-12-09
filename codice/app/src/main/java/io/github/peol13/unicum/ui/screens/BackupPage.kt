@@ -35,7 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.peol13.unicum.UnicumAppState
-import io.github.peol13.unicum.data.AutoBackup
+import io.github.peol13.unicum.data.AccountStore
+import io.github.peol13.unicum.data.CloudBackup
 import io.github.peol13.unicum.data.AutoBackupPolicy
 import io.github.peol13.unicum.data.BackupCodec
 import io.github.peol13.unicum.data.BackupFile
@@ -119,61 +120,35 @@ fun BackupPage() {
         }
     }
 
-    AutoBackupCard(onMessage = { message = it })
-    Spacer(Modifier.height(14.dp))
-    UnicumCard {
-        CardHeader(Icons.Rounded.Save, tr("Esporta"))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            tr("Crea un file con pasti, allenamenti inseriti a mano, alimenti personali, pasti fissi, prodotti salvati, profilo e obiettivi, scarpe, sensazioni e correzioni delle corse (ripetute comprese) e promemoria. Sonno, passi e allenamenti di Health Connect non servono: tornano da soli con la sincronizzazione."),
-                
-                
-            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
-        )
-        if (NotionPlan.connected) {
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(tr("Includi il collegamento a Notion"), color = UnicumDark, style = UnicumType.Detail)
-                    Text(
-                        if (withNotion) tr("Il file conterrà il token in chiaro: chi lo trova può leggere le pagine condivise con l'integrazione. Non metterlo in cartelle condivise.")
-                            
-                        else tr("Spento, il token resta fuori da questo file: sul telefono nuovo va incollato di nuovo (il backup automatico lo include, se l'hai lasciato acceso)."),
-                            
-                        color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Switch(
-                    checked = withNotion,
-                    onCheckedChange = { withNotion = it },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = UnicumOnPrimary, checkedTrackColor = UnicumPrimary,
-                        uncheckedTrackColor = UnicumAccent.copy(alpha = .3f)
-                    )
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        UnicumButton(
-            tr("Esporta i dati"), enabled = !busy,
+    CloudBackupCard(onMessage = { message = it }, onRestore = { file ->
+        scope.launch { pending = PendingImport(file, UnicumRepository.planImport(context, file)) }
+    })
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        TextButton(
+            enabled = !busy,
             onClick = { runCatching { exportLauncher.launch(BackupCodec.nameFor(UnicumRepository.today())) }.onFailure { message = NO_FILE_PICKER } }
-        )
-    }
-    Spacer(Modifier.height(14.dp))
-    UnicumCard {
-        CardHeader(Icons.Rounded.Save, tr("Importa"))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            tr("Scegli un file di backup: prima vedi cosa contiene, poi confermi. I dati si aggiungono a quelli che hai già, senza duplicare gli stessi pasti."),
-                
-            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
-        )
-        Spacer(Modifier.height(12.dp))
-        UnicumButton(
-            tr("Scegli il file"), enabled = !busy,
+        ) { Text(tr("Esporta manualmente"), color = UnicumPrimary, style = UnicumType.Caption) }
+        TextButton(
+            enabled = !busy,
             onClick = { runCatching { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*")) }.onFailure { message = NO_FILE_PICKER } }
-        )
+        ) { Text(tr("Importa manualmente"), color = UnicumPrimary, style = UnicumType.Caption) }
+    }
+    if (NotionPlan.connected) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tr("Includi il collegamento a Notion nell'esportazione (token in chiaro nel file)"),
+                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 15.sp, modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(10.dp))
+            Switch(
+                checked = withNotion, onCheckedChange = { withNotion = it },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = UnicumOnPrimary, checkedTrackColor = UnicumPrimary,
+                    uncheckedTrackColor = UnicumAccent.copy(alpha = .3f)
+                )
+            )
+        }
     }
     message?.let {
         Spacer(Modifier.height(12.dp))
@@ -207,72 +182,69 @@ fun BackupPage() {
     }
 }
 
-/** Backup automatico: una copia al giorno in un posto scelto una volta (anche Google Drive). */
+/** Backup sul cloud: ce l'ha chiunque abbia un account; più dispositivi con lo stesso account si tengono allineati. */
 @Composable
-private fun AutoBackupCard(onMessage: (String) -> Unit) {
+private fun CloudBackupCard(onMessage: (String) -> Unit, onRestore: (BackupFile) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(Unit) { CloudBackup.init(context); AccountStore.init(context) }
     var busy by remember { mutableStateOf(false) }
-    val state = AutoBackup.state
-    val place = remember(state.uri) { AutoBackup.placeLabel(context) }
-    val health = AutoBackup.health()
-
-    val pickLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        if (!AutoBackup.setTarget(context, uri)) {
-            onMessage(tr("Quel posto non permette il salvataggio automatico. Scegline un altro (Drive o una cartella del telefono)."))
-            return@rememberLauncherForActivityResult
-        }
-        busy = true
-        scope.launch {
-            val r = AutoBackup.run(context, force = true)
-            busy = false
-            onMessage(outcomeText(r))
-        }
-    }
+    val signedIn = AccountStore.signedIn
+    // Senza account il backup resta a vista: il tasto apre la schermata di accesso, poi la card mostra lo stato
+    var signingIn by remember { mutableStateOf(false) }
+    if (signingIn) io.github.peol13.unicum.ui.components.SignInSheet(
+        io.github.peol13.unicum.ui.components.SignInReason.BACKUP,
+        onDismiss = { signingIn = false },
+        onSignedIn = { signingIn = false }
+    )
+    val state = CloudBackup.state
+    val health = CloudBackup.health()
 
     fun runNow(overrideHold: Boolean) {
         busy = true
         scope.launch {
-            val r = AutoBackup.run(context, force = true, overrideHold = overrideHold)
+            val r = CloudBackup.run(context, force = true, overrideHold = overrideHold)
             busy = false
-            onMessage(outcomeText(r))
+            onMessage(when (r) {
+                is CloudBackup.Outcome.Saved -> tr("Fatto: letto e salvato sul cloud (%s).", formatSize(r.bytes))
+                CloudBackup.Outcome.UpToDate -> tr("Fatto: sei allineato al cloud.")
+                is CloudBackup.Outcome.Held -> r.message
+                is CloudBackup.Outcome.Failed -> r.message
+                CloudBackup.Outcome.NotConfigured -> tr("Accedi per usare il backup sul cloud")
+                CloudBackup.Outcome.NotDue -> ""
+            })
         }
     }
 
     UnicumCard {
-        CardHeader(Icons.Rounded.Save, tr("Backup automatico"))
+        CardHeader(Icons.Rounded.Save, tr("Backup sul cloud"))
         Spacer(Modifier.height(6.dp))
-        if (!state.enabled) {
+        val gray = UnicumDark.copy(alpha = .6f)
+        if (!signedIn) {
             Text(
-                tr("Una copia al giorno di tutto quello che c'è nell'app (come l'esportazione manuale), anche ad app chiusa. Quando scegli dove salvarla, nel selettore di Android apri Drive: il file resta nel tuo Google Drive, che tiene anche le versioni precedenti. Va bene anche una cartella del telefono."),
-                    
-                    
-                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
+                tr("Con un account UNICUM i tuoi dati si salvano da soli sul cloud, cifrati, e si allineano tra i tuoi dispositivi."),
+                color = gray, style = UnicumType.Caption, lineHeight = 17.sp
             )
             Spacer(Modifier.height(12.dp))
-            UnicumButton(tr("Scegli dove salvarlo"), enabled = !busy, onClick = { runCatching { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) }.onFailure { onMessage(NO_FILE_PICKER) } })
+            UnicumButton(tr("Attiva il backup sul cloud"), onClick = { signingIn = true })
         } else {
-            Text(tr("Salvato in: %s", place ?: "—"), color = UnicumDark, style = UnicumType.Detail)
-            val last = if (state.lastSuccessMillis > 0)
-                SimpleDateFormat(tr("d MMM, HH:mm"), I18n.locale).format(Date(state.lastSuccessMillis)) +
-                    " · " + formatSize(state.lastBytes)
-            else tr("ancora nessuno")
+            fun whenText(ms: Long) = if (ms > 0) SimpleDateFormat(tr("d MMM, HH:mm"), I18n.locale).format(Date(ms)) else tr("ancora nessuna")
             Text(
-                tr("Ultimo backup riuscito: %s", last),
-                color = UnicumDark.copy(alpha = .7f), style = UnicumType.Caption, modifier = Modifier.padding(top = 4.dp)
+                tr("Automatico: legge e scrive sul cloud (%s) ogni mezz'ora circa, così i dispositivi con questo account restano allineati. Il token di Notion non viene mai caricato.", AccountStore.email ?: ""),
+                color = gray, style = UnicumType.Caption, lineHeight = 17.sp
             )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("Ultima scrittura: %s", whenText(state.lastSuccessMillis) + if (state.lastBytes > 0 && state.lastSuccessMillis > 0) " · " + formatSize(state.lastBytes) else ""),
+                color = UnicumDark.copy(alpha = .8f), style = UnicumType.Detail
+            )
+            Text(tr("Ultima lettura: %s", whenText(state.lastReadMillis)), color = UnicumDark.copy(alpha = .8f), style = UnicumType.Detail)
             val problem = state.held ?: state.lastError
             if (problem != null && health != AutoBackupPolicy.Health.OK) {
-                Text(
-                    problem, color = UnicumDark, style = UnicumType.Caption, lineHeight = 17.sp,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
+                Text(problem, color = UnicumDark, style = UnicumType.Caption, lineHeight = 17.sp, modifier = Modifier.padding(top = 6.dp))
             } else if (health == AutoBackupPolicy.Health.STALE) {
                 Text(
-                    tr("Non c'è un backup riuscito da qualche giorno: apri l'app con la rete accesa o salva ora."),
+                    tr("Non c'è un backup riuscito da qualche giorno: apri l'app con la rete accesa o riprova ora."),
                     color = UnicumDark, style = UnicumType.Caption, lineHeight = 17.sp, modifier = Modifier.padding(top = 6.dp)
                 )
             }
@@ -281,46 +253,21 @@ private fun AutoBackupCard(onMessage: (String) -> Unit) {
                 UnicumButton(tr("Salva comunque"), enabled = !busy, onClick = { runNow(overrideHold = true) })
                 Spacer(Modifier.height(8.dp))
             }
-            // Collegamento a Notion nel file: su un telefono nuovo l'app si ricollega da sola
-            if (NotionPlan.connected) {
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(tr("Includi il collegamento a Notion"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            tr("Token e database nel file: su un telefono nuovo l'app si ricollega da sola. Il token legge solo le pagine condivise con l'integrazione: tieni il file in un posto solo tuo."),
-                            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 16.sp
-                        )
+            UnicumButton(if (busy) tr("Sincronizzo...") else tr("Backup sul cloud"), enabled = !busy, onClick = { runNow(overrideHold = false) })
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        val file = runCatching { CloudBackup.fetch(context) }
+                        busy = false
+                        file.onSuccess(onRestore).onFailure { onMessage(it.message ?: tr("Ripristino non riuscito.")) }
                     }
-                    Spacer(Modifier.width(10.dp))
-                    androidx.compose.material3.Switch(
-                        checked = state.includeNotion,
-                        onCheckedChange = { AutoBackup.setIncludeNotion(context, it) },
-                        colors = androidx.compose.material3.SwitchDefaults.colors(
-                            checkedThumbColor = io.github.peol13.unicum.ui.theme.UnicumOnPrimary, checkedTrackColor = UnicumPrimary,
-                            uncheckedTrackColor = io.github.peol13.unicum.ui.theme.UnicumAccent.copy(alpha = .3f)
-                        )
-                    )
-                }
-            }
-            UnicumButton(if (busy) tr("Salvo...") else tr("Salva ora"), enabled = !busy, onClick = { runNow(overrideHold = false) })
-            Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = { runCatching { pickLauncher.launch(AutoBackup.SUGGESTED_NAME) }.onFailure { onMessage(NO_FILE_PICKER) } }, modifier = Modifier.weight(1f)) {
-                    Text(tr("Cambia posto"), color = UnicumPrimary)
-                }
-                TextButton(onClick = { AutoBackup.disable(context) }, modifier = Modifier.weight(1f)) {
-                    Text(tr("Disattiva"), color = UnicumPrimary)
-                }
-            }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(tr("Ripristina tutto dal cloud (anche impostazioni e programmi)"), color = UnicumPrimary, style = UnicumType.Caption) }
         }
     }
-}
-
-private fun outcomeText(r: AutoBackup.Outcome): String = when (r) {
-    is AutoBackup.Outcome.Saved -> tr("Backup salvato (%s).", formatSize(r.bytes))
-    is AutoBackup.Outcome.Held -> r.message
-    is AutoBackup.Outcome.Failed -> r.message
-    AutoBackup.Outcome.NotConfigured -> tr("Scegli prima dove salvare il backup.")
-    AutoBackup.Outcome.NotDue -> tr("Il backup di oggi è già fatto.")
 }
 
 private fun formatSize(bytes: Long): String =

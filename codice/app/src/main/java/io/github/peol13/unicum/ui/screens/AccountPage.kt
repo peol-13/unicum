@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.peol13.unicum.data.AccountStore
+import io.github.peol13.unicum.data.UnicaConsent
 import io.github.peol13.unicum.i18n.tr
 import io.github.peol13.unicum.ui.components.CardHeader
 import io.github.peol13.unicum.ui.components.DeleteRed
@@ -53,6 +54,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import io.github.peol13.unicum.ui.theme.UnicumAccent
 
 /**
@@ -72,18 +74,32 @@ internal fun AccountEntry(onOpen: () -> Unit) {
     } else {
         UnicumCard(onClick = onOpen) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(UnicumAccent.copy(alpha = .35f)),
-                    contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.AccountCircle, null, tint = UnicumPrimary, modifier = Modifier.size(24.dp)) }
+                Avatar(40)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(tr("Account"), color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
+                    Text(AccountStore.profile.fullName.ifBlank { tr("Account") }, color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Text(email, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, maxLines = 1)
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = UnicumDark.copy(alpha = .4f))
             }
         }
+    }
+}
+
+/** Foto del profilo in un cerchio (o l'icona se non c'è). */
+@Composable
+private fun Avatar(size: Int) {
+    val photo = AccountStore.photo
+    Box(
+        Modifier.size(size.dp).clip(CircleShape).background(UnicumAccent.copy(alpha = .35f)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (photo != null) {
+            androidx.compose.foundation.Image(
+                bitmap = photo.asImageBitmap(), contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(size.dp)
+            )
+        } else Icon(Icons.Rounded.AccountCircle, null, tint = UnicumPrimary, modifier = Modifier.size((size * 0.6f).dp))
     }
 }
 
@@ -116,7 +132,7 @@ private fun GoogleSignInCard() {
         CardHeader(Icons.AutoMirrored.Rounded.Login, tr("Accedi o registrati"))
         Spacer(Modifier.height(8.dp))
         Text(
-            tr("Ti serve un account solo per il backup sul cloud e per l'AI. Il resto di UNICUM funziona anche senza. Entra con il tuo account Google: se non hai ancora un account UNICUM si crea da solo. Di Google usiamo solo la tua email."),
+            tr("Con un account UNICUM hai il backup automatico sul cloud (una copia al giorno, cifrata) e potrai usare l'AI. Il resto dell'app funziona anche senza. Entra con il tuo account Google: se non hai ancora un account UNICUM si crea da solo. Di Google usiamo solo la tua email."),
             color = UnicumDark.copy(alpha = .75f), style = UnicumType.Detail, lineHeight = 19.sp
         )
         Spacer(Modifier.height(14.dp))
@@ -269,12 +285,32 @@ private fun SignedInCard() {
         Text(AccountStore.email.orEmpty(), color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(
-            tr("Con l'account potrai tenere il backup sul cloud e usare l'AI. Per ora hai solo creato l'accesso: non viene caricato nessun dato."),
+            tr("Con l'account hai il backup sul cloud, automatico (una copia al giorno, vedi Profilo → Backup dei dati), e potrai usare l'AI."),
             color = UnicumDark.copy(alpha = .75f), style = UnicumType.Detail, lineHeight = 19.sp
         )
     }
     Spacer(Modifier.height(14.dp))
+    ProfileCard()
+    Spacer(Modifier.height(14.dp))
     problem?.let { Text(it, color = DeleteRed, style = UnicumType.Detail, modifier = Modifier.padding(bottom = 8.dp)) }
+    if (UnicaConsent.granted(context)) {
+        // Il consenso a mandare i dati a Unica si ritira da qui, quando si vuole (l'informativa lo promette)
+        TextButton(
+            onClick = {
+                busy = true
+                problem = null
+                scope.launch {
+                    try {
+                        UnicaConsent.withdraw(context)
+                    } catch (e: AccountStore.AccountException) {
+                        problem = e.message
+                    }
+                    busy = false
+                }
+            },
+            enabled = !busy, modifier = Modifier.fillMaxWidth()
+        ) { Text(tr("Ritira il consenso a Unica"), color = UnicumPrimary) }
+    }
     UnicumButton(
         if (busy) tr("Esco…") else tr("Esci da questo telefono"),
         enabled = !busy,
@@ -310,5 +346,186 @@ private fun SignedInCard() {
             }
         })
         TextButton(onClick = { confirmDelete = false }) { Text(tr("Annulla"), color = UnicumPrimary) }
+    }
+}
+
+/** Nome, cognome, data di nascita e foto: tutti facoltativi, salvati sull'account. */
+@Composable
+private fun ProfileCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saved = AccountStore.profile
+    var first by rememberSaveable(saved.firstName) { mutableStateOf(saved.firstName.orEmpty()) }
+    var last by rememberSaveable(saved.lastName) { mutableStateOf(saved.lastName.orEmpty()) }
+    var birth by rememberSaveable(saved.birthDate) { mutableStateOf(saved.birthDate.orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var showPicker by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val changed = first.trim() != saved.firstName.orEmpty() || last.trim() != saved.lastName.orEmpty() || birth != saved.birthDate.orEmpty()
+
+    val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = true
+        message = null
+        scope.launch {
+            try {
+                AccountStore.setPhoto(context, uri)
+            } catch (e: AccountStore.AccountException) {
+                message = e.message
+            } catch (e: Exception) {
+                message = tr("Non riesco a leggere questa foto")
+            }
+            busy = false
+        }
+    }
+
+    UnicumCard {
+        CardHeader(Icons.Rounded.AccountCircle, tr("Il tuo profilo"))
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(72)
+            Spacer(Modifier.width(14.dp))
+            Column {
+                TextButton(
+                    enabled = !busy,
+                    onClick = { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                ) { Text(if (AccountStore.photo == null) tr("Aggiungi una foto") else tr("Cambia foto"), color = UnicumPrimary) }
+                if (AccountStore.photo != null) TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            try { AccountStore.removePhoto(context) } catch (e: AccountStore.AccountException) { message = e.message }
+                            busy = false
+                        }
+                    }
+                ) { Text(tr("Togli la foto"), color = UnicumDark.copy(alpha = .6f)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = first, onValueChange = { first = it.take(60) }, label = { Text(tr("Nome")) }, singleLine = true,
+            enabled = !busy, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = unicumFieldColors(),
+            keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = last, onValueChange = { last = it.take(60) }, label = { Text(tr("Cognome")) }, singleLine = true,
+            enabled = !busy, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = unicumFieldColors(),
+            keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        val birthLabel = runCatching { java.time.LocalDate.parse(birth) }.getOrNull()?.format(
+            java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(io.github.peol13.unicum.i18n.I18n.locale)
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("Data di nascita"), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption)
+                Text(birthLabel ?: tr("Non indicata"), color = UnicumDark, style = UnicumType.Body)
+            }
+            TextButton(enabled = !busy, onClick = { showPicker = true }) { Text(tr("Scegli"), color = UnicumPrimary) }
+            if (birth.isNotEmpty()) TextButton(enabled = !busy, onClick = { birth = "" }) { Text(tr("Togli"), color = UnicumDark.copy(alpha = .6f)) }
+        }
+        message?.let { Text(it, color = DeleteRed, style = UnicumType.Detail, modifier = Modifier.padding(top = 6.dp)) }
+        Spacer(Modifier.height(10.dp))
+        UnicumButton(
+            if (busy) tr("Salvo...") else tr("Salva"),
+            enabled = !busy && changed,
+            onClick = {
+                busy = true
+                message = null
+                scope.launch {
+                    try { AccountStore.saveProfile(context, first, last, birth) } catch (e: AccountStore.AccountException) { message = e.message }
+                    busy = false
+                }
+            }
+        )
+    }
+    if (showPicker) {
+        val today = java.time.LocalDate.now()
+        io.github.peol13.unicum.ui.components.UnicumDatePickerDialog(
+            initial = runCatching { java.time.LocalDate.parse(birth) }.getOrNull() ?: today.minusYears(25),
+            onDismiss = { showPicker = false },
+            onPick = { birth = it.toString() },
+            min = java.time.LocalDate.of(1900, 1, 1), max = today
+        )
+    }
+}
+
+/** Dopo l'accesso: nome, cognome e data di nascita sono obbligatori (la foto no, si aggiunge dal Profilo). */
+@Composable
+fun ProfileRequiredDialog() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(AccountStore.signedIn) {
+        AccountStore.init(context)
+        if (AccountStore.signedIn) AccountStore.refresh(context)
+    }
+    if (!AccountStore.signedIn || !AccountStore.profileKnown || AccountStore.profileComplete) return
+    val saved = AccountStore.profile
+    var first by rememberSaveable { mutableStateOf(saved.firstName.orEmpty()) }
+    var last by rememberSaveable { mutableStateOf(saved.lastName.orEmpty()) }
+    var birth by rememberSaveable { mutableStateOf(saved.birthDate.orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var showPicker by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val birthDate = runCatching { java.time.LocalDate.parse(birth) }.getOrNull()
+    val ok = first.isNotBlank() && last.isNotBlank() && birthDate != null
+
+    UnicumDialog(onDismiss = {}) {
+        Text(tr("Completa il tuo profilo"), color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
+        Text(
+            tr("Per finire di creare l'account servono nome, cognome e data di nascita. La foto è facoltativa: si aggiunge dopo, da Profilo → Account."),
+            color = UnicumDark.copy(alpha = .75f), style = UnicumType.Detail, lineHeight = 19.sp
+        )
+        OutlinedTextField(
+            value = first, onValueChange = { first = it.take(60) }, label = { Text(tr("Nome")) }, singleLine = true, enabled = !busy,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = unicumFieldColors(),
+            keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = last, onValueChange = { last = it.take(60) }, label = { Text(tr("Cognome")) }, singleLine = true, enabled = !busy,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = unicumFieldColors(),
+            keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("Data di nascita"), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption)
+                Text(
+                    birthDate?.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(io.github.peol13.unicum.i18n.I18n.locale))
+                        ?: tr("Non indicata"),
+                    color = UnicumDark, style = UnicumType.Body
+                )
+            }
+            TextButton(enabled = !busy, onClick = { showPicker = true }) { Text(tr("Scegli"), color = UnicumPrimary) }
+        }
+        problem?.let { Text(it, color = DeleteRed, style = UnicumType.Detail) }
+        UnicumButton(
+            if (busy) tr("Salvo...") else tr("Continua"), enabled = ok && !busy,
+            onClick = {
+                busy = true
+                problem = null
+                scope.launch {
+                    try { AccountStore.saveProfile(context, first, last, birth) } catch (e: AccountStore.AccountException) { problem = e.message }
+                    busy = false
+                }
+            }
+        )
+        TextButton(enabled = !busy, onClick = { scope.launch { AccountStore.signOut(context) } }, modifier = Modifier.fillMaxWidth()) {
+            Text(tr("Esci dall'account"), color = UnicumDark.copy(alpha = .6f))
+        }
+    }
+    if (showPicker) {
+        val today = java.time.LocalDate.now()
+        io.github.peol13.unicum.ui.components.UnicumDatePickerDialog(
+            initial = birthDate ?: today.minusYears(25), onDismiss = { showPicker = false },
+            onPick = { birth = it.toString() }, min = java.time.LocalDate.of(1900, 1, 1), max = today
+        )
     }
 }

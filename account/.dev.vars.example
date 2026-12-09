@@ -3,3 +3,11 @@ TOKEN_KEY=prova-chiave-locale-lunga-almeno-trentadue-caratteri
 # Solo in locale: la risposta di /v1/code contiene il codice (nessuna email). Mai in produzione.
 DEV_ECHO=1
 # In produzione (secret del Worker): RESEND_API_KEY e MAIL_FROM
+# Chiave dei backup (32 byte in base64url): node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BACKUP_KEY=
+
+# Groq (facoltativa): allenamenti su gpt-oss. In produzione: npx wrangler secret put GROQ_API_KEY
+GROQ_API_KEY=
+
+# Gemini 3.5 Flash Lite (facoltativa): riserva di Groq e di Mistral, anche per le foto. In produzione: npx wrangler secret put GEMINI_API_KEY
+GEMINI_API_KEY=

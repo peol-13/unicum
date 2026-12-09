@@ -3,12 +3,24 @@ package io.github.peol13.unicum.ui.components
 import io.github.peol13.unicum.i18n.tr
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import io.github.peol13.unicum.ui.theme.UnicumAccent
+import io.github.peol13.unicum.ui.theme.UnicumOnPrimary
+import io.github.peol13.unicum.ui.theme.UnicumPrimary
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -39,9 +51,13 @@ object FabMenu {
     var open by mutableStateOf(false)
 }
 
-/** Pulsante + che apre un piccolo menu: aggiungi un pasto o un allenamento. */
+/**
+ * Pulsante + che apre un piccolo menu: aggiungi un pasto o un allenamento; con [onAddMealAi] (Home, con Unica) anche
+ * "Aggiungi pasto con AI". La pillola "chatta con Unica" che gli stava accanto nella Home è stata tolta l'8/12/2026
+ * (richiesta dell'utente): la chat si apre dal segno di Unica al centro della barra in basso.
+ */
 @Composable
-fun AddFabMenu(onAddMeal: () -> Unit, onAddActivity: () -> Unit) {
+fun AddFabMenu(onAddMeal: () -> Unit, onAddActivity: () -> Unit, onAddMealAi: (() -> Unit)? = null) {
     var open by FabMenu::open
     // Si chiude da solo lasciando la schermata, e con Indietro
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { FabMenu.open = false } }
@@ -51,6 +67,10 @@ fun AddFabMenu(onAddMeal: () -> Unit, onAddActivity: () -> Unit) {
             AddMenuItem(Icons.Rounded.Restaurant, tr("Aggiungi pasto")) {
                 open = false
                 onAddMeal()
+            }
+            if (onAddMealAi != null) AddMenuItem(AiPhotoIcon, tr("Aggiungi pasto con AI")) {
+                open = false
+                onAddMealAi()
             }
             AddMenuItem(Icons.Rounded.FitnessCenter, tr("Aggiungi allenamento")) {
                 open = false
@@ -85,11 +105,15 @@ class AddEntryState {
     /** Tipo di pasto proposto; null = lo sceglie il dialog in base all'ora. */
     var mealType by mutableStateOf<String?>(null)
         private set
+    /** Pasto da una foto con Unica: il dialog apre subito la finestra della foto. */
+    var mealAi by mutableStateOf(false)
+        private set
     var activityOpen by mutableStateOf(false)
         private set
 
-    fun addMeal(type: String? = null) {
+    fun addMeal(type: String? = null, ai: Boolean = false) {
         mealType = type
+        mealAi = ai
         mealOpen = true
     }
 
@@ -113,6 +137,7 @@ fun AddEntryDialogs(state: AddEntryState) {
     if (state.mealOpen) {
         AddMealDialog(
             initialMealType = state.mealType,
+            aiPhoto = state.mealAi,
             onDismiss = state::close,
             onConfirmMeals = {
                 UnicumAppState.addMeals(context, it)

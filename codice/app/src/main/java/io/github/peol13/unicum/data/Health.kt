@@ -118,6 +118,9 @@ object HrvData {
 }
 
 /** Notte di sonno pronta per la UI. */
+/** Un pisolino: una sessione di sonno breve di giorno, a parte dalla notte (non entra nei conti della notte). */
+data class Nap(val startMillis: Long, val endMillis: Long, val minutes: Int, val source: String)
+
 data class SleepNight(
     val date: String,
     val startMillis: Long,
@@ -129,9 +132,13 @@ data class SleepNight(
     val awakeMinutes: Int,
     val source: String,
     /** Fasi con orari, per il grafico a gradini; vuoto se la fonte non le fornisce. */
-    val stages: List<SleepStage> = emptyList()
+    val stages: List<SleepStage> = emptyList(),
+    /** Pisolini dello stesso giorno (sessioni di sonno brevi fuori dalla notte), in ordine di orario. */
+    val naps: List<Nap> = emptyList()
 ) {
     val hasTimeline: Boolean get() = stages.size >= 2
+
+    val napMinutes: Int get() = naps.sumOf { it.minutes }
 
     val hasStages: Boolean get() = deepMinutes + remMinutes + lightMinutes > 0
 

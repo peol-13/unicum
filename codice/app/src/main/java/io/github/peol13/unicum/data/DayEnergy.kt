@@ -7,6 +7,7 @@ import java.time.LocalDate
 /**
  * Calcoli dell'energia di una giornata, in un punto solo per Home, Diario e Statistiche.
  * Deficit = calorie bruciate − calorie assunte (negativo = surplus).
+ * Il deficit obiettivo è negativo per chi vuole prendere peso (surplus voluto).
  */
 object DayEnergy {
 
@@ -26,6 +27,15 @@ object DayEnergy {
 
     /** Circa 7.700 kcal di deficit equivalgono a 1 kg di grasso corporeo (stima indicativa). */
     const val KCAL_PER_KG = 7700.0
+
+    /** true se l'obiettivo è un surplus (prendere peso). */
+    fun gaining(goalDeficit: Int): Boolean = goalDeficit < 0
+
+    /**
+     * Quanto il bilancio va nella direzione dell'obiettivo: il deficit per chi dimagrisce o mantiene, il surplus
+     * per chi vuole prendere peso. Obiettivo raggiunto quando è almeno |[goalDeficit]| (e non negativo).
+     */
+    fun toward(deficit: Int, goalDeficit: Int): Int = if (gaining(goalDeficit)) -deficit else deficit
 
     /** Variazione di peso stimata da un deficit totale: negativa = peso perso. */
     fun weightChangeKg(totalDeficitKcal: Int): Double = -totalDeficitKcal / KCAL_PER_KG

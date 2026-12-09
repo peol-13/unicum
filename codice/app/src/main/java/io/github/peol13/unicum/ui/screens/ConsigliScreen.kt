@@ -57,7 +57,8 @@ internal fun adviceInput(stats: DayStats): AdviceInput {
         minuteOfDay = MealTime.now(),
         mealTypes = UnicumAppState.dayData.meals.map { MealTime.baseType(it.mealType) }.toSet(),
         activityKcal = stats.activityKcal,
-        weightKg = UserSettings.weightKg
+        weightKg = UserSettings.weightKg,
+        gaining = UserSettings.targetDeficitKcal < 0
     )
 }
 

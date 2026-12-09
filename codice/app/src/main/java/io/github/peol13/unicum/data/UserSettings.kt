@@ -113,7 +113,10 @@ object UserSettings {
     /** Metabolismo basale in uso (kcal consumate a riposo in 24 ore, prima degli allenamenti). */
     val dailyBurnKcal: Int get() = bmrSetting.resolve(estimatedBmr)
 
-    /** Deficit calorico che l'utente vuole raggiungere ogni giorno (0 = mantenimento). */
+    const val MAX_DEFICIT = 1500
+    const val MAX_SURPLUS = 1000
+
+    /** Deficit calorico che l'utente vuole raggiungere ogni giorno (0 = mantenimento, negativo = surplus per prendere peso). */
     var targetDeficitKcal by mutableStateOf(500)
         private set
 
@@ -395,7 +398,7 @@ object UserSettings {
         bmrSetting.set(manualBmr, 800..4500)
         intakeSetting.set(manualIntake, 800..6000)
         this.activityLevel = activityLevel
-        targetDeficitKcal = deficitKcal.coerceIn(0, 1500)
+        targetDeficitKcal = deficitKcal.coerceIn(-MAX_SURPLUS, MAX_DEFICIT)
         // Una ripartizione che non fa 100 viene ignorata e si tiene quella precedente
         if (proteinPercent + carbsPercent + fatsPercent == 100 &&
             minOf(proteinPercent, carbsPercent, fatsPercent) >= 0

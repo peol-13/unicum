@@ -42,8 +42,6 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
-        <!-- "Collega Claude" (Profilo → La tua AI) apre l'app di Claude se c'è -->
-        <package android:name="com.anthropic.claude" />
     </queries>
 
     <application
@@ -63,18 +61,12 @@
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Unicum"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <!-- La tua AI: "Apri UNICUM" e QR della pagina di collegamento (App Link verificato da /.well-known/assetlinks.json) -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="${mcpHost}" android:pathPrefix="/collega/" />
             </intent-filter>
             <!-- Android 13 e precedenti: Health Connect chiede perché servono i permessi -->
             <intent-filter>

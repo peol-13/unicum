@@ -2,7 +2,7 @@ name = "unicum-account"
 main = "src/index.ts"
 compatibility_date = "2025-11-01"
 
-# Account di UNICUM (accesso con codice per email). Worker separato da `unicum-ai` (server MCP).
+# Account di UNICUM (accesso con codice per email). Chi ha l'account usa anche l'AI "Unica" (Workers AI, binding AI sotto).
 # I segreti NON stanno qui: si impostano con
 #   npx wrangler secret put TOKEN_KEY        (48+ caratteri casuali: firma le impronte dei codici; cambiarla invalida i codici in corso)
 #   npx wrangler secret put RESEND_API_KEY   (chiave di Resend per mandare le email)
@@ -19,6 +19,10 @@ database_name = "unicum-account"
 # Scritto da `wrangler d1 create unicum-account --jurisdiction eu`; in locale basta un valore qualsiasi.
 database_id = "00000000-0000-0000-0000-000000000000"
 
+# AI "Unica": Mistral su Workers AI (gratis fino a 10.000 neuroni al giorno in tutto; oltre, errore e nessun addebito sul piano Workers Free)
+[ai]
+binding = "AI"
+
 # Limiti di frequenza (al minuto, per IP)
 [[ratelimits]]
 name = "RL_CODE"
@@ -32,4 +36,8 @@ simple = { limit = 30, period = 60 }
 
 # ID cliente Web di Google (pubblico): destinatario dei token accettati da /v1/google
 [vars]
+# Gemini: "free" = chiave del progetto gratuito, Gemini davanti nell'ordine. SOLO finché Unica la usa lo sviluppatore.
+# PRIMA DI APRIRE UNICA AD ALTRI (test pubblico ~26/12/2026): "paid" + chiave di un progetto con fatturazione Cloud attiva
+# (termini di Google: per utenti UE solo servizi a pagamento; l'informativa lo descrive così).
+GEMINI_TIER = "free"
 GOOGLE_CLIENT_ID = "504454742155-sfpav62tr46oc5lu684rvrat6oh322t9.apps.googleusercontent.com"

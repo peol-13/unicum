@@ -68,6 +68,7 @@ object UpdateCheck {
      * [context] solo dal lavoro in background: se trova una versione nuova manda la notifica.
      */
     suspend fun checkIfDue(today: LocalDate = LocalDate.now(), context: Context? = null) {
+        if (!BuildConfig.SELF_UPDATE) return // build per Google Play: gli aggiornamenti passano solo da Play
         if (!::prefs.isInitialized) return
         if (prefs.getString(K_LAST_CHECK, null) == today.toString()) return
         val release = fetchLatest() ?: return

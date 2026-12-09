@@ -48,9 +48,10 @@ object DiaryMonth {
         if (day.isFuture) return DiaryLevel.NONE
         return when (mode) {
             DiaryColorMode.CALORIE -> day.deficitKcal?.let { v ->
+                val t = DayEnergy.toward(v, goalDeficit)
                 when {
-                    v >= goalDeficit && v >= 0 -> DiaryLevel.GOOD
-                    v >= 0 -> DiaryLevel.MID
+                    t >= kotlin.math.abs(goalDeficit) && t >= 0 -> DiaryLevel.GOOD
+                    t >= 0 -> DiaryLevel.MID
                     else -> DiaryLevel.LOW
                 }
             }

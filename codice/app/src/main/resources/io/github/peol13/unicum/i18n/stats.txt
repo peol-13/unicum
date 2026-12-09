@@ -100,13 +100,6 @@ fr: Touche le graphique pour lire chaque mesure
 de: Tippe auf das Diagramm, um jede Messung zu lesen
 pt: Toque no gráfico para ler cada medição
 
-it: previsto dal deficit
-en: predicted by deficit
-es: previsto por el déficit
-fr: prévu par le déficit
-de: laut Defizit
-pt: previsto pelo déficit
-
 # Statistiche
 
 it: Settimana per settimana

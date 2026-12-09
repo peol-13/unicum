@@ -1684,12 +1684,12 @@ fr: Dans les efforts durs tu tiens %d bpm : il manque %d bpm pour l'allure visé
 de: Bei harten Belastungen hältst du %d bpm: Für das Zieltempo fehlen %d bpm.
 pt: Nos esforços duros você mantém %d bpm: faltam %d bpm para o ritmo da meta.
 
-it: Come è calcolata: la stima dei 5 km è la media di due stime. Dal battito: battiti per km (FC media × ritmo) delle uscite facili, mediana delle ultime %d (oggi %s), diviso la FC degli sforzi con RPE ≥ 7 degli ultimi 90 giorni (%d bpm su %d; nelle ripetute conta la FC dei tratti veloci) = %s.
-en: How it's calculated: the 5 km estimate is the average of two estimates. From heart rate: beats per km (avg HR × pace) of easy runs, median of the last %d (today %s), divided by the HR of efforts with RPE ≥ 7 in the last 90 days (%d bpm over %d; in intervals the HR of the fast segments counts) = %s.
-es: Cómo se calcula: la estimación de 5 km es la media de dos estimaciones. Por el pulso: latidos por km (FC media × ritmo) de las salidas suaves, mediana de las últimas %d (hoy %s), dividido por la FC de los esfuerzos con RPE ≥ 7 de los últimos 90 días (%d lpm en %d; en las series cuenta la FC de los tramos rápidos) = %s.
-fr: Calcul : l'estimation sur 5 km est la moyenne de deux estimations. D'après le pouls : battements par km (FC moyenne × allure) des sorties faciles, médiane des %d dernières (aujourd'hui %s), divisée par la FC des efforts avec RPE ≥ 7 des 90 derniers jours (%d bpm sur %d ; dans le fractionné, la FC des parties rapides compte) = %s.
-de: Berechnung: Die 5-km-Schätzung ist der Mittelwert zweier Schätzungen. Aus dem Puls: Schläge pro km (Ø HF × Pace) der lockeren Läufe, Median der letzten %d (heute %s), geteilt durch die HF der Belastungen mit RPE ≥ 7 der letzten 90 Tage (%d bpm aus %d; bei Intervallen zählt die HF der schnellen Abschnitte) = %s.
-pt: Como é calculada: a estimativa dos 5 km é a média de duas estimativas. Pelo batimento: batimentos por km (FC média × ritmo) das saídas leves, mediana das últimas %d (hoje %s), dividido pela FC dos esforços com RPE ≥ 7 dos últimos 90 dias (%d bpm em %d; nos tiros conta a FC dos trechos rápidos) = %s.
+it: Come è calcolata. Dal battito: per ogni uscita facile, ritmo × (FC − %d) = battiti sopra la base per km; mediana delle ultime %d (oggi %s), diviso la FC degli sforzi con RPE ≥ 7 degli ultimi 90 giorni meno la base (%d bpm su %d; nelle ripetute conta la FC dei tratti veloci). Così un facile più lento a FC più bassa non sembra un calo di forma.
+en: How it's calculated. From heart rate: for each easy run, pace × (HR − %d) = beats above baseline per km; median of the last %d (today %s), divided by the HR of efforts with RPE ≥ 7 in the last 90 days minus the baseline (%d bpm over %d; in intervals the HR of the fast segments counts). This way a slower easy run at a lower HR doesn't look like a loss of fitness.
+es: Cómo se calcula. Por el pulso: en cada salida suave, ritmo × (FC − %d) = latidos sobre la base por km; mediana de las últimas %d (hoy %s), dividido por la FC de los esfuerzos con RPE ≥ 7 de los últimos 90 días menos la base (%d lpm en %d; en las series cuenta la FC de los tramos rápidos). Así una salida suave más lenta con FC más baja no parece una pérdida de forma.
+fr: Calcul. D'après le pouls : pour chaque sortie facile, allure × (FC − %d) = battements au-dessus de la base par km ; médiane des %d dernières (aujourd'hui %s), divisée par la FC des efforts avec RPE ≥ 7 des 90 derniers jours moins la base (%d bpm sur %d ; dans le fractionné, la FC des parties rapides compte). Ainsi, une sortie facile plus lente à FC plus basse ne ressemble pas à une baisse de forme.
+de: Berechnung. Aus dem Puls: Für jeden lockeren Lauf Pace × (HF − %d) = Schläge über der Basis pro km; Median der letzten %d (heute %s), geteilt durch die HF der Belastungen mit RPE ≥ 7 der letzten 90 Tage minus Basis (%d bpm aus %d; bei Intervallen zählt die HF der schnellen Abschnitte). So wirkt ein langsamerer lockerer Lauf mit niedrigerer HF nicht wie ein Formverlust.
+pt: Como é calculada. Pelo batimento: em cada saída leve, ritmo × (FC − %d) = batimentos acima da base por km; mediana das últimas %d (hoje %s), dividido pela FC dos esforços com RPE ≥ 7 dos últimos 90 dias menos a base (%d bpm em %d; nos tiros conta a FC dos trechos rápidos). Assim uma saída leve mais lenta com FC mais baixa não parece perda de forma.
 
 it: Dalla prova reale: il miglior sforzo continuo degli ultimi 90 giorni (%s, %s km in %s) portato a 5 km = %s.
 en: From a real effort: the best continuous effort of the last 90 days (%s, %s km in %s) scaled to 5 km = %s.
@@ -1698,19 +1698,33 @@ fr: D'après l'épreuve réelle : le meilleur effort continu des 90 derniers jou
 de: Aus einem echten Lauf: die beste durchgehende Belastung der letzten 90 Tage (%s, %s km in %s) auf 5 km umgerechnet = %s.
 pt: Pela prova real: o melhor esforço contínuo dos últimos 90 dias (%s, %s km em %s) levado a 5 km = %s.
 
-it: Nessuno sforzo continuo duro negli ultimi 90 giorni: conta solo il battito.
-en: No hard continuous effort in the last 90 days: only heart rate counts.
-es: Ningún esfuerzo continuo duro en los últimos 90 días: solo cuenta el pulso.
-fr: Aucun effort continu dur ces 90 derniers jours : seul le pouls compte.
-de: Keine harte durchgehende Belastung in den letzten 90 Tagen: Es zählt nur der Puls.
-pt: Nenhum esforço contínuo duro nos últimos 90 dias: conta só o batimento.
+it: Nessuno sforzo continuo duro negli ultimi 90 giorni: conta solo il battito (%s).
+en: No hard continuous effort in the last 90 days: only heart rate counts (%s).
+es: Ningún esfuerzo continuo duro en los últimos 90 días: solo cuenta el pulso (%s).
+fr: Aucun effort continu dur ces 90 derniers jours : seul le pouls compte (%s).
+de: Keine harte durchgehende Belastung in den letzten 90 Tagen: Es zählt nur der Puls (%s).
+pt: Nenhum esforço contínuo duro nos últimos 90 dias: conta só o batimento (%s).
 
-it: Si scartano le uscite facili con RPE oltre 6, sotto i 2 km o con battiti per km fuori scala (±15%). I 7 e i 10 km vengono dai 5 con la formula di Riegel (esponente 1,08; forchetta 1,06–1,10): valgono se riesci a tenere il ritmo per tutta la distanza.
-en: Easy runs with RPE over 6, under 2 km or with out-of-range beats per km (±15%) are discarded. 7 and 10 km come from 5 km with Riegel's formula (exponent 1.08; range 1.06–1.10): they hold if you can keep the pace for the whole distance.
-es: Se descartan las salidas suaves con RPE mayor de 6, de menos de 2 km o con latidos por km fuera de escala (±15%). Los 7 y 10 km salen de los 5 con la fórmula de Riegel (exponente 1,08; horquilla 1,06–1,10): valen si consigues mantener el ritmo toda la distancia.
-fr: Les sorties faciles avec RPE au-dessus de 6, sous 2 km ou avec des battements par km hors norme (±15%) sont écartées. Les 7 et 10 km viennent des 5 km avec la formule de Riegel (exposant 1,08 ; fourchette 1,06–1,10) : valables si tu tiens l'allure sur toute la distance.
-de: Lockere Läufe mit RPE über 6, unter 2 km oder mit Schlägen pro km außerhalb der Skala (±15%) werden verworfen. 7 und 10 km kommen aus den 5 km mit der Riegel-Formel (Exponent 1,08; Spanne 1,06–1,10): Sie gelten, wenn du das Tempo über die ganze Distanz hältst.
-pt: Descartam-se as saídas leves com RPE acima de 6, abaixo de 2 km ou com batimentos por km fora da escala (±15%). Os 7 e 10 km vêm dos 5 com a fórmula de Riegel (expoente 1,08; faixa 1,06–1,10): valem se você conseguir manter o ritmo a distância toda.
+it: Il battito è tarato su quella prova: quel giorno la stima vale la prova, poi si muove di quanto cambiano le uscite facili (oggi %s).
+en: Heart rate is calibrated on that effort: on that day the estimate equals the effort, then it moves as much as your easy runs change (today %s).
+es: El pulso se calibra con esa prueba: ese día la estimación vale la prueba y luego se mueve según cambian las salidas suaves (hoy %s).
+fr: Le pouls est calé sur cette épreuve : ce jour-là l'estimation vaut l'épreuve, puis elle bouge autant que changent les sorties faciles (aujourd'hui %s).
+de: Der Puls ist auf diesen Lauf kalibriert: An dem Tag entspricht die Schätzung dem Lauf, danach bewegt sie sich so, wie sich die lockeren Läufe ändern (heute %s).
+pt: O batimento é calibrado nessa prova: nesse dia a estimativa vale a prova, depois se move conforme mudam as saídas leves (hoje %s).
+
+it: Quel giorno le uscite facili non bastavano per tararla: la stima è la media tra battito e prova.
+en: That day there weren't enough easy runs to calibrate it: the estimate is the average of heart rate and effort.
+es: Ese día no había bastantes salidas suaves para calibrarla: la estimación es la media entre pulso y prueba.
+fr: Ce jour-là, il n'y avait pas assez de sorties faciles pour le calage : l'estimation est la moyenne entre pouls et épreuve.
+de: An dem Tag gab es nicht genug lockere Läufe zum Kalibrieren: Die Schätzung ist der Mittelwert aus Puls und Lauf.
+pt: Nesse dia não havia saídas leves suficientes para calibrar: a estimativa é a média entre batimento e prova.
+
+it: Di ogni uscita facile contano solo i tratti di corsa stabile di almeno 5 minuti: fuori cammino, primi 3 minuti, allunghi, scatti e pezzi veloci con i loro recuperi e i 2 minuti e mezzo dopo (il battito sta ancora scendendo); salite e discese sono portate al passo in piano quando c'è l'altitudine. Si scartano le uscite facili con RPE oltre 6, sotto i 2 km o fuori scala (±15%). I 7 e i 10 km vengono dai 5 con la formula di Riegel (esponente 1,08; forchetta 1,06–1,10): valgono se riesci a tenere il ritmo per tutta la distanza.
+en: For each easy run only steady running stretches of at least 5 minutes count: walking, the first 3 minutes, strides, surges and fast pieces with their recoveries and the 2.5 minutes after are left out (your heart rate is still coming down); climbs and descents are converted to flat pace when altitude is available. Easy runs with RPE over 6, under 2 km or out of range (±15%) are discarded. 7 and 10 km come from 5 km with Riegel's formula (exponent 1.08; range 1.06–1.10): they hold if you can keep the pace for the whole distance.
+es: De cada salida suave solo cuentan los tramos de carrera estable de al menos 5 minutos: fuera caminar, los primeros 3 minutos, progresiones, aceleraciones y tramos rápidos con sus recuperaciones y los 2 minutos y medio siguientes (el pulso aún está bajando); subidas y bajadas se convierten a ritmo en llano cuando hay altitud. Se descartan las salidas suaves con RPE mayor de 6, de menos de 2 km o fuera de escala (±15%). Los 7 y 10 km salen de los 5 con la fórmula de Riegel (exponente 1,08; horquilla 1,06–1,10): valen si consigues mantener el ritmo toda la distancia.
+fr: Pour chaque sortie facile, seules comptent les portions de course régulière d'au moins 5 minutes : hors marche, 3 premières minutes, lignes droites, accélérations et parties rapides avec leurs récupérations et les 2 minutes et demie qui suivent (le pouls redescend encore) ; montées et descentes sont ramenées à l'allure sur le plat quand l'altitude est disponible. Les sorties faciles avec RPE au-dessus de 6, sous 2 km ou hors norme (±15%) sont écartées. Les 7 et 10 km viennent des 5 km avec la formule de Riegel (exposant 1,08 ; fourchette 1,06–1,10) : valables si tu tiens l'allure sur toute la distance.
+de: Bei jedem lockeren Lauf zählen nur gleichmäßige Abschnitte von mindestens 5 Minuten: ohne Gehen, die ersten 3 Minuten, Steigerungen, Antritte und schnelle Abschnitte mit ihren Erholungen und den 2,5 Minuten danach (der Puls sinkt noch); Anstiege und Gefälle werden in Tempo auf der Ebene umgerechnet, wenn die Höhe vorliegt. Lockere Läufe mit RPE über 6, unter 2 km oder außerhalb der Skala (±15%) werden verworfen. 7 und 10 km kommen aus den 5 km mit der Riegel-Formel (Exponent 1,08; Spanne 1,06–1,10): Sie gelten, wenn du das Tempo über die ganze Distanz hältst.
+pt: De cada saída leve contam só os trechos de corrida estável de pelo menos 5 minutos: fora caminhada, os primeiros 3 minutos, acelerações, arrancadas e trechos rápidos com suas recuperações e os 2 minutos e meio seguintes (o batimento ainda está descendo); subidas e descidas viram ritmo no plano quando há altitude. Descartam-se as saídas leves com RPE acima de 6, abaixo de 2 km ou fora da escala (±15%). Os 7 e 10 km vêm dos 5 com a fórmula de Riegel (expoente 1,08; faixa 1,06–1,10): valem se você conseguir manter o ritmo a distância toda.
 
 it: %s: hai corso %s km in %s (%s/km)
 en: %s: you ran %s km in %s (%s/km)
@@ -1747,12 +1761,19 @@ fr: pouls %s, épreuve réelle %s
 de: Puls %s, echter Lauf %s
 pt: batimento %s, prova real %s
 
-it: %s battiti/km ÷ %d bpm
-en: %s beats/km ÷ %d bpm
-es: %s latidos/km ÷ %d lpm
-fr: %s battements/km ÷ %d bpm
-de: %s Schläge/km ÷ %d bpm
-pt: %s batimentos/km ÷ %d bpm
+it: dal battito, FC sforzi %d bpm
+en: from heart rate, effort HR %d bpm
+es: por el pulso, FC esfuerzos %d lpm
+fr: d'après le pouls, FC des efforts %d bpm
+de: aus dem Puls, Belastungs-HF %d bpm
+pt: pelo batimento, FC dos esforços %d bpm
+
+it: tarata sulla prova del %s
+en: calibrated on the effort of %s
+es: calibrada con la prueba del %s
+fr: calée sur l'épreuve du %s
+de: kalibriert auf den Lauf vom %s
+pt: calibrada na prova de %s
 
 it: Tocca un punto per i dettagli. Gli anelli sono i %s km corsi davvero, per confrontarli con la stima.
 en: Tap a point for details. The rings are the %s km you actually ran, to compare with the estimate.
@@ -2231,6 +2252,20 @@ es: Antes del
 fr: D'ici le
 de: Bis
 pt: Até
+
+it: Dislivello (facoltativo)
+en: Elevation gain (optional)
+es: Desnivel (opcional)
+fr: Dénivelé (facultatif)
+de: Höhenmeter (optional)
+pt: Altimetria (opcional)
+
+it: Dislivello %d m: per la stima 100 m di salita valgono 1 km in piano.
+en: %d m of climbing: for the estimate, 100 m up count as 1 km on the flat.
+es: Desnivel %d m: para la estimación, 100 m de subida cuentan como 1 km en llano.
+fr: Dénivelé %d m : pour l'estimation, 100 m de montée comptent comme 1 km à plat.
+de: %d Höhenmeter: Für die Schätzung zählen 100 m Anstieg wie 1 km in der Ebene.
+pt: Altimetria %d m: na estimativa, 100 m de subida valem 1 km no plano.
 
 it: Togli obiettivo
 en: Remove goal
@@ -3282,7 +3317,6 @@ es: Las vueltas del reloj no llegan a Health Connect: toca "Vueltas" y escribe l
 fr: Les tours de la montre n'arrivent pas dans Health Connect : touche "Tours" et écris la durée de chaque tour, ou la structure du fractionné (ex. 10' d'échauffement, 3 × 4' rapide et 2' de récup).
 de: Die Runden der Uhr kommen nicht in Health Connect an: Tippe auf "Runden" und trag die Dauer jeder Runde ein, oder den Aufbau der Intervalle (z. B. 10' Aufwärmen, 3 × 4' schnell und 2' Pause).
 pt: As voltas do relógio não chegam ao Health Connect: toque em "Voltas" e escreva a duração de cada volta, ou a estrutura dos tiros (ex. 10' de aquecimento, 3 × 4' rápido e 2' de recuperação).
-
 
 it: Scrivi come era fatta la seduta. Ogni parte a tempo (min:sec) o a distanza (km). Il resto in fondo diventa defaticamento.
 en: Write how the session was built. Each part by time (min:sec) or distance (km). Whatever's left at the end becomes cool-down.

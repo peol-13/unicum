@@ -44,6 +44,13 @@ fr: Le journal de course Notion n'est plus nécessaire : RPE, type et notes s'é
 de: Das Lauftagebuch in Notion wird nicht mehr gebraucht: RPE, Typ und Notizen schreibst du in der App (die bereits gelesenen bleiben).
 pt: O Registro de corridas do Notion não é mais necessário: RPE, tipo e notas se escrevem no app (os já lidos ficam).
 
+it: Obiettivi di corsa in montagna: se vuoi aggiungi il dislivello, e la stima ne tiene conto.
+en: Mountain running goals: add the elevation gain if you like, and the estimate takes it into account.
+es: Objetivos de carrera en montaña: añade el desnivel si quieres y la estimación lo tiene en cuenta.
+fr: Objectifs de course en montagne : ajoute le dénivelé si tu veux, l'estimation en tient compte.
+de: Laufziele in den Bergen: Gib auf Wunsch die Höhenmeter an, die Schätzung berücksichtigt sie.
+pt: Metas de corrida na montanha: se quiser, informe a altimetria e a estimativa leva isso em conta.
+
 it: Profilo e impostazioni ora sono nel pallino in alto a destra.
 en: Profile and settings are now in the circle at the top right.
 es: Perfil y ajustes ahora están en el círculo de arriba a la derecha.
@@ -124,12 +131,6 @@ de: Profil und Einstellungen
 pt: Perfil e configurações
 
 # --- Scheda Pasti
-it: Il tuo piano della settimana
-en: Your plan for the week
-es: Tu plan de la semana
-fr: Ton plan de la semaine
-de: Dein Plan für die Woche
-pt: Seu plano da semana
 
 it: Questa settimana
 en: This week
@@ -138,13 +139,6 @@ fr: Cette semaine
 de: Diese Woche
 pt: Esta semana
 
-it: Tocca Aggiungi in un pasto e scegli i cibi come quando registri un pasto. Le quantità sono facoltative.
-en: Tap Add on a meal and pick the foods just like when you log a meal. Quantities are optional.
-es: Toca Añadir en una comida y elige los alimentos como cuando registras una comida. Las cantidades son opcionales.
-fr: Touche Ajouter sur un repas et choisis les aliments comme quand tu enregistres un repas. Les quantités sont facultatives.
-de: Tippe bei einer Mahlzeit auf Hinzufügen und wähle die Lebensmittel wie beim Erfassen einer Mahlzeit. Mengen sind optional.
-pt: Toque em Adicionar numa refeição e escolha os alimentos como quando registra uma refeição. As quantidades são opcionais.
-
 it: Lista della spesa
 en: Shopping list
 es: Lista de la compra
@@ -152,68 +146,12 @@ fr: Liste de courses
 de: Einkaufsliste
 pt: Lista de compras
 
-it: Con quantità
-en: With amounts
-es: Con cantidades
-fr: Avec quantités
-de: Mit Mengen
-pt: Com quantidades
-
 it: Piano di %s
 en: Plan for %s
 es: Plan de %s
 fr: Plan de %s
 de: Plan für %s
 pt: Plano de %s
-
-it: di %s kcal
-en: of %s kcal
-es: de %s kcal
-fr: sur %s kcal
-de: von %s kcal
-pt: de %s kcal
-
-it: Ancora niente in programma
-en: Nothing planned yet
-es: Aún no hay nada planificado
-fr: Rien de prévu pour l'instant
-de: Noch nichts geplant
-pt: Ainda nada planejado
-
-it: Ti restano %s kcal
-en: %s kcal left
-es: Te quedan %s kcal
-fr: Il te reste %s kcal
-de: Noch %s kcal übrig
-pt: Restam %s kcal
-
-it: %s kcal sopra l'obiettivo
-en: %s kcal over your goal
-es: %s kcal por encima del objetivo
-fr: %s kcal au-dessus de l'objectif
-de: %s kcal über dem Ziel
-pt: %s kcal acima da meta
-
-it: Stima: %s senza quantità, contati con una porzione tipica.
-en: Estimate: %s without amounts, counted with a typical portion.
-es: Estimación: %s sin cantidad, contados con una porción típica.
-fr: Estimation : %s sans quantité, comptés avec une portion type.
-de: Schätzung: %s ohne Menge, mit einer typischen Portion gezählt.
-pt: Estimativa: %s sem quantidade, contados com uma porção típica.
-
-it: Mangiate finora: %s kcal
-en: Eaten so far: %s kcal
-es: Comidas hasta ahora: %s kcal
-fr: Mangées jusqu'ici : %s kcal
-de: Bisher gegessen: %s kcal
-pt: Comidas até agora: %s kcal
-
-it: Mangiate davvero: %s kcal
-en: Actually eaten: %s kcal
-es: Comidas de verdad: %s kcal
-fr: Vraiment mangées : %s kcal
-de: Tatsächlich gegessen: %s kcal
-pt: Comidas de verdade: %s kcal
 
 it: Niente in programma.
 en: Nothing planned.
@@ -229,82 +167,12 @@ fr: Rien de prévu
 de: Nichts geplant
 pt: Nada planejado
 
-it: senza quantità
-en: no amount
-es: sin cantidad
-fr: sans quantité
-de: ohne Menge
-pt: sem quantidade
-
-it: Senza quantità
-en: No amount
-es: Sin cantidad
-fr: Sans quantité
-de: Ohne Menge
-pt: Sem quantidade
-
-it: Le calorie si stimano con una porzione tipica (%d g): circa %s kcal.
-en: Calories are estimated with a typical portion (%d g): about %s kcal.
-es: Las calorías se estiman con una porción típica (%d g): unas %s kcal.
-fr: Les calories sont estimées avec une portion type (%d g) : environ %s kcal.
-de: Die Kalorien werden mit einer typischen Portion geschätzt (%d g): etwa %s kcal.
-pt: As calorias são estimadas com uma porção típica (%d g): cerca de %s kcal.
-
 it: Togli dal piano
 en: Remove from plan
 es: Quitar del plan
 fr: Retirer du plan
 de: Aus dem Plan entfernen
 pt: Tirar do plano
-
-it: Media della settimana
-en: Weekly average
-es: Media de la semana
-fr: Moyenne de la semaine
-de: Wochendurchschnitt
-pt: Média da semana
-
-it: Nessun giorno in programma. Scegli un giorno o copia una settimana.
-en: No days planned. Pick a day or copy a week.
-es: Ningún día planificado. Elige un día o copia una semana.
-fr: Aucun jour prévu. Choisis un jour ou copie une semaine.
-de: Kein Tag geplant. Wähle einen Tag oder kopiere eine Woche.
-pt: Nenhum dia planejado. Escolha um dia ou copie uma semana.
-
-it: kcal al giorno · obiettivo %s
-en: kcal a day · goal %s
-es: kcal al día · objetivo %s
-fr: kcal par jour · objectif %s
-de: kcal pro Tag · Ziel %s
-pt: kcal por dia · meta %s
-
-it: %d giorno su 7 in programma
-en: %d of 7 days planned
-es: %d de 7 días planificado
-fr: %d jour sur 7 prévu
-de: %d von 7 Tagen geplant
-pt: %d de 7 dias planejado
-
-it: %d giorni su 7 in programma
-en: %d of 7 days planned
-es: %d de 7 días planificados
-fr: %d jours sur 7 prévus
-de: %d von 7 Tagen geplant
-pt: %d de 7 dias planejados
-
-it: finora %s kcal
-en: %s kcal so far
-es: hasta ahora %s kcal
-fr: %s kcal jusqu'ici
-de: bisher %s kcal
-pt: até agora %s kcal
-
-it: mangiate %s kcal
-en: eaten %s kcal
-es: comidas %s kcal
-fr: mangées %s kcal
-de: gegessen %s kcal
-pt: comidas %s kcal
 
 it: Copia in questa settimana
 en: Copy into this week
@@ -354,62 +222,6 @@ es: Copiar la lista
 fr: Copier la liste
 de: Liste kopieren
 pt: Copiar a lista
-
-it: Programma i pasti della settimana
-en: Plan your meals for the week
-es: Planifica las comidas de la semana
-fr: Planifie les repas de la semaine
-de: Plane die Mahlzeiten der Woche
-pt: Planeje as refeições da semana
-
-it: Scrivi cosa mangerai: vedi le calorie di ogni giorno e, quando registri un pasto, lo prendi dal piano con un tocco.
-en: Write what you'll eat: see each day's calories and, when you log a meal, take it from the plan with one tap.
-es: Escribe lo que vas a comer: ve las calorías de cada día y, cuando registres una comida, tómala del plan con un toque.
-fr: Écris ce que tu vas manger : vois les calories de chaque jour et, quand tu enregistres un repas, prends-le du plan d'un geste.
-de: Schreib auf, was du essen wirst: Sieh die Kalorien jedes Tages und übernimm beim Erfassen einer Mahlzeit den Plan mit einem Tipp.
-pt: Escreva o que vai comer: veja as calorias de cada dia e, quando registrar uma refeição, pegue do plano com um toque.
-
-it: Come vuoi aggiungere i cibi?
-en: How do you want to add foods?
-es: ¿Cómo quieres añadir los alimentos?
-fr: Comment veux-tu ajouter les aliments ?
-de: Wie möchtest du Lebensmittel hinzufügen?
-pt: Como quer adicionar os alimentos?
-
-it: Puoi cambiarlo quando vuoi nella scheda Settimana.
-en: You can change it anytime in the Week tab.
-es: Puedes cambiarlo cuando quieras en la pestaña Semana.
-fr: Tu peux le changer quand tu veux dans l'onglet Semaine.
-de: Du kannst es jederzeit im Tab Woche ändern.
-pt: Você pode mudar quando quiser na aba Semana.
-
-it: Inizia
-en: Start
-es: Empezar
-fr: Commencer
-de: Los geht's
-pt: Começar
-
-it: Copia quello che ho mangiato la settimana scorsa
-en: Copy what I ate last week
-es: Copiar lo que comí la semana pasada
-fr: Copier ce que j'ai mangé la semaine dernière
-de: Kopieren, was ich letzte Woche gegessen habe
-pt: Copiar o que comi na semana passada
-
-it: %d volta
-en: %d time
-es: %d vez
-fr: %d fois
-de: %d-mal
-pt: %d vez
-
-it: %d volte
-en: %d times
-es: %d veces
-fr: %d fois
-de: %d-mal
-pt: %d vezes
 
 # --- Programma di allenamento modificabile
 it: PDF
@@ -813,27 +625,6 @@ fr: Dans l'onglet Programme ajoute ton plan (PDF, Notion ou à la main) : les s�
 de: Im Tab Plan hinterlegst du deinen Plan (PDF, Notion oder von Hand): Erledigte Einheiten werden automatisch markiert, und jede Einheit lässt sich mit einem Tipp verschieben oder ändern.
 pt: Na aba Plano coloque seu plano (PDF, Notion ou à mão): as sessões feitas se marcam sozinhas, e cada sessão se move ou se altera com um toque.
 
-it: Scrivi i pasti della settimana: vedi le calorie di ogni giorno rispetto all'obiettivo.
-en: Write your meals for the week: see each day's calories against your goal.
-es: Escribe las comidas de la semana: ve las calorías de cada día frente al objetivo.
-fr: Écris les repas de la semaine : vois les calories de chaque jour par rapport à l'objectif.
-de: Schreib die Mahlzeiten der Woche auf: Sieh die Kalorien jedes Tages im Vergleich zum Ziel.
-pt: Escreva as refeições da semana: veja as calorias de cada dia em relação à meta.
-
-it: Le quantità sono facoltative: senza grammi le calorie si stimano con una porzione tipica.
-en: Amounts are optional: without grams, calories are estimated with a typical portion.
-es: Las cantidades son opcionales: sin gramos las calorías se estiman con una porción típica.
-fr: Les quantités sont facultatives : sans grammes, les calories sont estimées avec une portion type.
-de: Mengen sind optional: Ohne Gramm werden die Kalorien mit einer typischen Portion geschätzt.
-pt: As quantidades são opcionais: sem gramas as calorias são estimadas com uma porção típica.
-
-it: Quando registri un pasto, "Prendi dal piano" lo copia con un tocco. Nella scheda Settimana c'è la lista della spesa.
-en: When you log a meal, "Take from plan" copies it with one tap. The Week tab has the shopping list.
-es: Cuando registras una comida, "Tomar del plan" la copia con un toque. En la pestaña Semana está la lista de la compra.
-fr: Quand tu enregistres un repas, « Prendre du plan » le copie d'un geste. L'onglet Semaine contient la liste de courses.
-de: Beim Erfassen einer Mahlzeit übernimmt „Aus dem Plan übernehmen“ sie mit einem Tipp. Im Tab Woche findest du die Einkaufsliste.
-pt: Quando você registra uma refeição, "Pegar do plano" a copia com um toque. Na aba Semana está a lista de compras.
-
 # --- 1.4.0, dopo la prova dell'utente (3/12): piano senza pesi, spunte della spesa, pasti di oggi
 it: %s nel pasto. Cosa ne facciamo?
 en: %s in the meal. What should we do with them?
@@ -849,75 +640,12 @@ fr: Ajouté : %s
 de: Hinzugefügt: %s
 pt: Adicionado: %s
 
-it: Tocca Aggiungi in un pasto e scegli i cibi: senza pesi basta un tocco per cibo.
-en: Tap Add in a meal and pick the foods: without weights, one tap per food is enough.
-es: Toca Añadir en una comida y elige los alimentos: sin pesos basta un toque por alimento.
-fr: Touche Ajouter dans un repas et choisis les aliments : sans poids, un geste par aliment suffit.
-de: Tippe in einer Mahlzeit auf Hinzufügen und wähle die Lebensmittel: Ohne Gewichte reicht ein Tipp pro Lebensmittel.
-pt: Toque em Adicionar numa refeição e escolha os alimentos: sem pesos basta um toque por alimento.
-
-it: Pesi e calorie nel piano
-en: Weights and calories in the plan
-es: Pesos y calorías en el plan
-fr: Poids et calories dans le plan
-de: Gewichte und Kalorien im Plan
-pt: Pesos e calorias no plano
-
-it: Con i pesi
-en: With weights
-es: Con pesos
-fr: Avec les poids
-de: Mit Gewichten
-pt: Com pesos
-
-it: Senza pesi
-en: Without weights
-es: Sin pesos
-fr: Sans les poids
-de: Ohne Gewichte
-pt: Sem pesos
-
-it: Scrivi solo cosa mangerai: niente grammi e niente calorie. La lista della spesa dice quante volte compare ogni cibo.
-en: Just write what you'll eat: no grams and no calories. The shopping list tells you how many times each food appears.
-es: Escribe solo lo que comerás: sin gramos ni calorías. La lista de la compra dice cuántas veces aparece cada alimento.
-fr: Écris seulement ce que tu mangeras : ni grammes ni calories. La liste de courses indique combien de fois chaque aliment apparaît.
-de: Schreib nur, was du essen wirst: keine Gramm und keine Kalorien. Die Einkaufsliste zeigt, wie oft jedes Lebensmittel vorkommt.
-pt: Escreva só o que vai comer: sem gramas e sem calorias. A lista de compras diz quantas vezes aparece cada alimento.
-
-it: Per ogni cibo la quantità abituale (si cambia toccandolo): vedi le calorie di ogni giorno rispetto all'obiettivo.
-en: Each food gets your usual amount (tap it to change it): you see each day's calories against your goal.
-es: Cada alimento con la cantidad habitual (se cambia tocándolo): ves las calorías de cada día frente al objetivo.
-fr: Chaque aliment avec la quantité habituelle (touche-le pour la changer) : tu vois les calories de chaque jour par rapport à l'objectif.
-de: Jedes Lebensmittel mit der üblichen Menge (zum Ändern antippen): Du siehst die Kalorien jedes Tages im Vergleich zum Ziel.
-pt: Cada alimento com a quantidade habitual (toque para mudar): você vê as calorias de cada dia em relação à meta.
-
-it: pasti in programma
-en: meals planned
-es: comidas planificadas
-fr: repas prévus
-de: Mahlzeiten geplant
-pt: refeições planejadas
-
-it: Tocca un cibo quando l'hai preso o se ce l'hai già in casa.
-en: Tap a food once you've bought it or if you already have it at home.
-es: Toca un alimento cuando lo hayas comprado o si ya lo tienes en casa.
-fr: Touche un aliment quand tu l'as acheté ou si tu l'as déjà à la maison.
-de: Tippe ein Lebensmittel an, wenn du es gekauft hast oder schon zu Hause hast.
-pt: Toque num alimento quando já o comprou ou se já o tem em casa.
-
 it: Hai già tutto.
 en: You have everything.
 es: Ya lo tienes todo.
 fr: Tu as déjà tout.
 de: Du hast schon alles.
 pt: Você já tem tudo.
-
-it: Presi o già in casa
-en: Bought or already at home
-es: Comprados o ya en casa
-fr: Achetés ou déjà à la maison
-de: Gekauft oder schon zu Hause
-pt: Comprados ou já em casa
 
 it: Togli le spunte
 en: Clear checks
@@ -947,30 +675,52 @@ fr: À acheter
 de: Zu kaufen
 pt: Para comprar
 
-it: Grammi o porzioni: vedi le calorie di ogni giorno.
-en: Grams or portions: see the calories of each day.
-es: Gramos o porciones: ves las calorías de cada día.
-fr: Grammes ou portions : tu vois les calories de chaque jour.
-de: Gramm oder Portionen: Du siehst die Kalorien jedes Tages.
-pt: Gramas ou porções: veja as calorias de cada dia.
+# --- Piano dei pasti senza pesi, nel Riepilogo e nella Home (8/12/2026)
+it: Piano dei pasti
+en: Meal plan
+es: Plan de comidas
+fr: Plan des repas
+de: Essensplan
+pt: Plano de refeições
 
-it: Più veloce: scrivi solo i cibi, senza grammi né calorie.
-en: Faster: write just the foods, no grams or calories.
-es: Más rápido: escribe solo los alimentos, sin gramos ni calorías.
-fr: Plus rapide : écris seulement les aliments, sans grammes ni calories.
-de: Schneller: Schreib nur die Lebensmittel, ohne Gramm und Kalorien.
-pt: Mais rápido: escreva só os alimentos, sem gramas nem calorias.
+it: Cosa mangerai questa settimana
+en: What you'll eat this week
+es: Lo que comerás esta semana
+fr: Ce que tu mangeras cette semaine
+de: Was du diese Woche isst
+pt: O que você vai comer nesta semana
 
-it: %d cibo in tutto
-en: %d food in all
-es: %d alimento en total
-fr: %d aliment en tout
-de: %d Lebensmittel insgesamt
-pt: %d alimento no total
+it: Tocca Aggiungi in un pasto e scegli i cibi: basta un tocco per cibo.
+en: Tap Add on a meal and pick the foods: one tap per food.
+es: Toca Añadir en una comida y elige los alimentos: basta un toque por alimento.
+fr: Touche Ajouter dans un repas et choisis les aliments : un toucher par aliment suffit.
+de: Tippe bei einer Mahlzeit auf Hinzufügen und wähle die Lebensmittel: ein Tipp pro Lebensmittel.
+pt: Toque em Adicionar numa refeição e escolha os alimentos: basta um toque por alimento.
 
-it: %d cibi in tutto
-en: %d foods in all
-es: %d alimentos en total
-fr: %d aliments en tout
-de: %d Lebensmittel insgesamt
-pt: %d alimentos no total
+it: Pasti della settimana
+en: This week's meals
+es: Comidas de la semana
+fr: Repas de la semaine
+de: Mahlzeiten der Woche
+pt: Refeições da semana
+
+it: Pasti di oggi
+en: Today's meals
+es: Comidas de hoy
+fr: Repas du jour
+de: Heutige Mahlzeiten
+pt: Refeições de hoje
+
+it: Il piano di colazione, pranzo e cena
+en: Your plan for breakfast, lunch and dinner
+es: Tu plan de desayuno, comida y cena
+fr: Ton plan du petit-déjeuner, déjeuner et dîner
+de: Dein Plan für Frühstück, Mittag- und Abendessen
+pt: Seu plano de café da manhã, almoço e jantar
+
+it: In cima i pasti della settimana: tocca un giorno per vedere colazione, pranzo e cena. Dettagli apre il piano, con la lista della spesa.
+en: At the top, this week's meals: tap a day to see breakfast, lunch and dinner. Details opens the plan, with the shopping list.
+es: Arriba, las comidas de la semana: toca un día para ver desayuno, comida y cena. Detalles abre el plan, con la lista de la compra.
+fr: En haut, les repas de la semaine : touche un jour pour voir petit-déjeuner, déjeuner et dîner. Détails ouvre le plan, avec la liste de courses.
+de: Oben die Mahlzeiten der Woche: Tippe auf einen Tag, um Frühstück, Mittag- und Abendessen zu sehen. Details öffnet den Plan mit der Einkaufsliste.
+pt: No topo, as refeições da semana: toque num dia para ver café da manhã, almoço e jantar. Detalhes abre o plano, com a lista de compras.

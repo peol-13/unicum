@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- File che l'app passa ad altre app (FileProvider): solo l'APK dell'aggiornamento scaricato (data/ApkUpdate.kt). -->
+<!-- File che l'app passa ad altre app (FileProvider): l'APK dell'aggiornamento scaricato (data/ApkUpdate.kt) e la foto
+     del piatto scattata dall'app della fotocamera per "Pasto con AI" (ui/components/UnicaUi.kt). -->
 <paths>
     <files-path name="updates" path="updates/" />
+    <cache-path name="ai" path="ai/" />
 </paths>

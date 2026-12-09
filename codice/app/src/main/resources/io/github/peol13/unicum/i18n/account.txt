@@ -99,13 +99,6 @@ fr: Ton compte
 de: Dein Konto
 pt: A tua conta
 
-it: Con l'account potrai tenere il backup sul cloud e usare l'AI. Per ora hai solo creato l'accesso: non viene caricato nessun dato.
-en: With the account you will be able to keep a cloud backup and use the AI. For now you have only created the login: no data is uploaded.
-es: Con la cuenta podrás tener la copia en la nube y usar la IA. Por ahora solo has creado el acceso: no se sube ningún dato.
-fr: Avec le compte tu pourras garder la sauvegarde dans le cloud et utiliser l'IA. Pour l'instant tu as seulement créé l'accès : aucune donnée n'est envoyée.
-de: Mit dem Konto kannst du das Cloud-Backup behalten und die KI nutzen. Bisher hast du nur den Zugang angelegt: Es werden keine Daten hochgeladen.
-pt: Com a conta poderás ter a cópia na nuvem e usar a IA. Por agora só criaste o acesso: não é enviado nenhum dado.
-
 it: Esco…
 en: Signing out…
 es: Saliendo…
@@ -190,26 +183,12 @@ fr: Je n'ai pas pu envoyer l'e-mail : réessaie dans un instant
 de: Die E-Mail konnte nicht gesendet werden: Versuche es gleich noch einmal
 pt: Não consegui enviar o e-mail: tenta de novo daqui a pouco
 
-it: Il codice ha 6 cifre
-en: The code has 6 digits
-es: El código tiene 6 cifras
-fr: Le code a 6 chiffres
-de: Der Code hat 6 Ziffern
-pt: O código tem 6 dígitos
-
 it: Errore del server (%d)
 en: Server error (%d)
 es: Error del servidor (%d)
 fr: Erreur du serveur (%d)
 de: Serverfehler (%d)
 pt: Erro do servidor (%d)
-
-it: Ti serve un account solo per il backup sul cloud e per l'AI. Il resto di UNICUM funziona anche senza. Entra con il tuo account Google: se non hai ancora un account UNICUM si crea da solo. Di Google usiamo solo la tua email.
-en: You only need an account for cloud backup and for the AI. The rest of UNICUM works without one. Sign in with your Google account: if you don't have a UNICUM account yet, one is created for you. From Google we only use your email.
-es: Solo necesitas una cuenta para la copia en la nube y para la IA. El resto de UNICUM funciona sin ella. Entra con tu cuenta de Google: si aún no tienes cuenta de UNICUM, se crea sola. De Google solo usamos tu correo.
-fr: Il te faut un compte seulement pour la sauvegarde dans le cloud et pour l'IA. Le reste d'UNICUM fonctionne sans. Connecte-toi avec ton compte Google : si tu n'as pas encore de compte UNICUM, il se crée tout seul. De Google, on n'utilise que ton e-mail.
-de: Ein Konto brauchst du nur für das Cloud-Backup und für die KI. Der Rest von UNICUM funktioniert auch ohne. Melde dich mit deinem Google-Konto an: Wenn du noch kein UNICUM-Konto hast, wird es automatisch angelegt. Von Google verwenden wir nur deine E-Mail.
-pt: Só precisas de uma conta para a cópia de segurança na nuvem e para a IA. O resto do UNICUM funciona sem ela. Entra com a tua conta Google: se ainda não tens conta UNICUM, ela cria-se sozinha. Da Google usamos só o teu e-mail.
 
 it: Continua con Google
 en: Continue with Google
@@ -238,3 +217,332 @@ es: No hay ninguna cuenta de Google en este teléfono: añádela desde los ajust
 fr: Il n'y a aucun compte Google sur ce téléphone : ajoute-en un depuis les réglages d'Android
 de: Auf diesem Handy gibt es kein Google-Konto: Füge eines in den Android-Einstellungen hinzu
 pt: Não há nenhuma conta Google neste telemóvel: adiciona uma nas definições do Android
+
+it: Accedi per usare il backup sul cloud
+en: Sign in to use the cloud backup
+es: Inicia sesión para usar la copia en la nube
+fr: Connecte-toi pour utiliser la sauvegarde dans le cloud
+de: Melde dich an, um das Cloud-Backup zu nutzen
+pt: Inicia a sessão para usar a cópia na nuvem
+
+it: Backup sul cloud
+en: Cloud backup
+es: Copia en la nube
+fr: Sauvegarde dans le cloud
+de: Cloud-Backup
+pt: Cópia na nuvem
+
+it: Backup sul cloud non riuscito (%s).
+en: Cloud backup failed (%s).
+es: La copia en la nube no ha funcionado (%s).
+fr: La sauvegarde dans le cloud a échoué (%s).
+de: Cloud-Backup fehlgeschlagen (%s).
+pt: A cópia na nuvem falhou (%s).
+
+it: Il backup di adesso ha %d alimenti nei pasti contro i %d dell'ultimo sul cloud: non l'ho sovrascritto. Se è giusto così, salva comunque.
+en: The backup now has %d foods in meals against %d in the last one in the cloud: I did not overwrite it. If that is right, save anyway.
+es: La copia de ahora tiene %d alimentos en las comidas frente a los %d de la última en la nube: no la he sobrescrito. Si es correcto, guarda igualmente.
+fr: La sauvegarde actuelle a %d aliments dans les repas contre %d dans la dernière du cloud : je ne l'ai pas écrasée. Si c'est normal, enregistre quand même.
+de: Das jetzige Backup hat %d Lebensmittel in den Mahlzeiten gegenüber %d im letzten in der Cloud: Ich habe es nicht überschrieben. Wenn das stimmt, speichere trotzdem.
+pt: A cópia de agora tem %d alimentos nas refeições contra %d da última na nuvem: não a substituí. Se estiver certo, guarda mesmo assim.
+
+it: Il backup sul cloud non è ancora attivo sul server
+en: Cloud backup is not yet active on the server
+es: La copia en la nube aún no está activa en el servidor
+fr: La sauvegarde dans le cloud n'est pas encore active sur le serveur
+de: Das Cloud-Backup ist auf dem Server noch nicht aktiv
+pt: A cópia na nuvem ainda não está ativa no servidor
+
+it: Il backup è troppo grande per il cloud
+en: The backup is too large for the cloud
+es: La copia es demasiado grande para la nube
+fr: La sauvegarde est trop volumineuse pour le cloud
+de: Das Backup ist zu groß für die Cloud
+pt: A cópia é demasiado grande para a nuvem
+
+it: Il file sul cloud non è leggibile.
+en: The file in the cloud cannot be read.
+es: El archivo de la nube no se puede leer.
+fr: Le fichier du cloud est illisible.
+de: Die Datei in der Cloud ist nicht lesbar.
+pt: O ficheiro na nuvem não é legível.
+
+it: Nessun backup sul cloud da ripristinare
+en: No cloud backup to restore
+es: No hay copia en la nube que restaurar
+fr: Aucune sauvegarde du cloud à restaurer
+de: Kein Cloud-Backup zum Wiederherstellen
+pt: Nenhuma cópia na nuvem para restaurar
+
+it: Ripristino non riuscito.
+en: Restore failed.
+es: No se ha podido restaurar.
+fr: Restauration impossible.
+de: Wiederherstellung fehlgeschlagen.
+pt: Não foi possível restaurar.
+
+it: Sessione scaduta: accedi di nuovo
+en: Session expired: sign in again
+es: Sesión caducada: inicia sesión de nuevo
+fr: Session expirée : reconnecte-toi
+de: Sitzung abgelaufen: melde dich erneut an
+pt: Sessão expirada: inicia a sessão de novo
+
+it: backup cloud fatto
+en: cloud backup done
+es: copia en la nube hecha
+fr: sauvegarde cloud faite
+de: Cloud-Backup erledigt
+pt: cópia na nuvem feita
+
+it: backup cloud fermo, serve conferma
+en: cloud backup on hold, needs confirmation
+es: copia en la nube en pausa, falta confirmar
+fr: sauvegarde cloud en pause, confirmation requise
+de: Cloud-Backup angehalten, Bestätigung nötig
+pt: cópia na nuvem parada, falta confirmar
+
+it: backup cloud non riuscito
+en: cloud backup failed
+es: copia en la nube fallida
+fr: sauvegarde cloud échouée
+de: Cloud-Backup fehlgeschlagen
+pt: cópia na nuvem falhou
+
+it: Accedi per avere il backup sul cloud, o esporta a mano
+en: Sign in to get the cloud backup, or export by hand
+es: Inicia sesión para tener la copia en la nube, o exporta a mano
+fr: Connecte-toi pour avoir la sauvegarde dans le cloud, ou exporte à la main
+de: Melde dich an für das Cloud-Backup, oder exportiere von Hand
+pt: Inicia a sessão para teres a cópia na nuvem, ou exporta à mão
+
+it: Aggiungi una foto
+en: Add a photo
+es: Añadir una foto
+fr: Ajouter une photo
+de: Foto hinzufügen
+pt: Adicionar uma foto
+
+it: Cambia foto
+en: Change photo
+es: Cambiar foto
+fr: Changer la photo
+de: Foto ändern
+pt: Mudar foto
+
+it: Cognome
+en: Last name
+es: Apellidos
+fr: Nom de famille
+de: Nachname
+pt: Apelido
+
+it: Con l'account hai il backup sul cloud, automatico (una copia al giorno, vedi Profilo → Backup dei dati), e potrai usare l'AI.
+en: With the account you get the cloud backup, automatic (one copy a day, see Profile → Data backup), and you will be able to use the AI.
+es: Con la cuenta tienes la copia en la nube, automática (una copia al día, mira Perfil → Copia de datos), y podrás usar la IA.
+fr: Avec le compte tu as la sauvegarde dans le cloud, automatique (une copie par jour, voir Profil → Sauvegarde des données), et tu pourras utiliser l'IA.
+de: Mit dem Konto hast du das Cloud-Backup, automatisch (eine Kopie pro Tag, siehe Profil → Datensicherung), und kannst bald die KI nutzen.
+pt: Com a conta tens a cópia na nuvem, automática (uma cópia por dia, vê Perfil → Cópia dos dados), e poderás usar a IA.
+
+it: Con un account UNICUM hai il backup automatico sul cloud (una copia al giorno, cifrata) e potrai usare l'AI. Il resto dell'app funziona anche senza. Entra con il tuo account Google: se non hai ancora un account UNICUM si crea da solo. Di Google usiamo solo la tua email.
+en: With a UNICUM account you get automatic cloud backup (one copy a day, encrypted) and you will be able to use the AI. The rest of the app works without one. Sign in with your Google account: if you do not have a UNICUM account yet, one is created automatically. From Google we only use your email.
+es: Con una cuenta de UNICUM tienes copia automática en la nube (una copia al día, cifrada) y podrás usar la IA. El resto de la app funciona sin ella. Entra con tu cuenta de Google: si aún no tienes cuenta de UNICUM, se crea sola. De Google solo usamos tu correo.
+fr: Avec un compte UNICUM tu as la sauvegarde automatique dans le cloud (une copie par jour, chiffrée) et tu pourras utiliser l'IA. Le reste de l'app fonctionne sans. Connecte-toi avec ton compte Google : si tu n'as pas encore de compte UNICUM, il se crée tout seul. De Google nous n'utilisons que ton e-mail.
+de: Mit einem UNICUM-Konto hast du das automatische Cloud-Backup (eine Kopie pro Tag, verschlüsselt) und kannst bald die KI nutzen. Der Rest der App funktioniert auch ohne. Melde dich mit deinem Google-Konto an: Hast du noch kein UNICUM-Konto, wird es automatisch angelegt. Von Google nutzen wir nur deine E-Mail.
+pt: Com uma conta UNICUM tens a cópia automática na nuvem (uma cópia por dia, cifrada) e poderás usar a IA. O resto da app funciona sem ela. Entra com a tua conta Google: se ainda não tens conta UNICUM, é criada automaticamente. Da Google usamos apenas o teu e-mail.
+
+it: Controlla i dati inseriti
+en: Check the data you entered
+es: Revisa los datos introducidos
+fr: Vérifie les données saisies
+de: Prüfe die eingegebenen Daten
+pt: Verifica os dados inseridos
+
+it: Data di nascita
+en: Date of birth
+es: Fecha de nacimiento
+fr: Date de naissance
+de: Geburtsdatum
+pt: Data de nascimento
+
+it: Il tuo profilo
+en: Your profile
+es: Tu perfil
+fr: Ton profil
+de: Dein Profil
+pt: O teu perfil
+
+it: La foto è troppo grande
+en: The photo is too large
+es: La foto es demasiado grande
+fr: La photo est trop grande
+de: Das Foto ist zu groß
+pt: A foto é demasiado grande
+
+it: Non indicata
+en: Not given
+es: No indicada
+fr: Non indiquée
+de: Nicht angegeben
+pt: Não indicada
+
+it: Non riesco a leggere questa foto
+en: I cannot read this photo
+es: No puedo leer esta foto
+fr: Je n'arrive pas à lire cette photo
+de: Ich kann dieses Foto nicht lesen
+pt: Não consigo ler esta foto
+
+it: Questa foto non va bene: provane un'altra
+en: This photo does not work: try another one
+es: Esta foto no sirve: prueba con otra
+fr: Cette photo ne convient pas : essaie-en une autre
+de: Dieses Foto geht nicht: Probiere ein anderes
+pt: Esta foto não serve: tenta outra
+
+it: Scegli
+en: Choose
+es: Elegir
+fr: Choisir
+de: Wählen
+pt: Escolher
+
+it: Sul cloud · ultimo backup: %s
+en: In the cloud · last backup: %s
+es: En la nube · última copia: %s
+fr: Dans le cloud · dernière sauvegarde : %s
+de: In der Cloud · letztes Backup: %s
+pt: Na nuvem · última cópia: %s
+
+it: Togli la foto
+en: Remove the photo
+es: Quitar la foto
+fr: Retirer la photo
+de: Foto entfernen
+pt: Remover a foto
+
+it: Automatico: legge e scrive sul cloud (%s) ogni mezz'ora circa, così i dispositivi con questo account restano allineati. Il token di Notion non viene mai caricato.
+en: Automatic: reads and writes the cloud (%s) about every half hour, so the devices with this account stay aligned. The Notion token is never uploaded.
+es: Automático: lee y escribe en la nube (%s) cada media hora más o menos, así los dispositivos con esta cuenta se mantienen alineados. El token de Notion nunca se sube.
+fr: Automatique : lit et écrit dans le cloud (%s) environ toutes les demi-heures, ainsi les appareils de ce compte restent alignés. Le jeton Notion n'est jamais envoyé.
+de: Automatisch: liest und schreibt etwa alle halbe Stunde in der Cloud (%s), damit die Geräte mit diesem Konto abgeglichen bleiben. Das Notion-Token wird nie hochgeladen.
+pt: Automático: lê e escreve na nuvem (%s) cerca de meia em meia hora, assim os dispositivos com esta conta ficam alinhados. O token do Notion nunca é enviado.
+
+it: Completa il tuo profilo
+en: Complete your profile
+es: Completa tu perfil
+fr: Complète ton profil
+de: Vervollständige dein Profil
+pt: Completa o teu perfil
+
+it: Esci dall'account
+en: Sign out
+es: Salir de la cuenta
+fr: Se déconnecter du compte
+de: Vom Konto abmelden
+pt: Sair da conta
+
+it: Esporta manualmente
+en: Export manually
+es: Exportar a mano
+fr: Exporter à la main
+de: Manuell exportieren
+pt: Exportar manualmente
+
+it: Fatto: letto e salvato sul cloud (%s).
+en: Done: read and saved to the cloud (%s).
+es: Hecho: leído y guardado en la nube (%s).
+fr: Fait : lu et enregistré dans le cloud (%s).
+de: Erledigt: gelesen und in der Cloud gespeichert (%s).
+pt: Feito: lido e guardado na nuvem (%s).
+
+it: Fatto: sei allineato al cloud.
+en: Done: you are in line with the cloud.
+es: Hecho: estás alineado con la nube.
+fr: Fait : tu es aligné avec le cloud.
+de: Erledigt: Du bist mit der Cloud abgeglichen.
+pt: Feito: estás alinhado com a nuvem.
+
+it: Importa manualmente
+en: Import manually
+es: Importar a mano
+fr: Importer à la main
+de: Manuell importieren
+pt: Importar manualmente
+
+it: Includi il collegamento a Notion nell'esportazione (token in chiaro nel file)
+en: Include the Notion link in the export (token in plain text in the file)
+es: Incluir el enlace con Notion en la exportación (token en claro en el archivo)
+fr: Inclure le lien avec Notion dans l'export (jeton en clair dans le fichier)
+de: Notion-Verbindung in den Export aufnehmen (Token im Klartext in der Datei)
+pt: Incluir a ligação ao Notion na exportação (token em claro no ficheiro)
+
+it: Non c'è un backup riuscito da qualche giorno: apri l'app con la rete accesa o riprova ora.
+en: There has been no successful backup for a few days: open the app with the network on or try again now.
+es: No hay una copia correcta desde hace unos días: abre la app con la red encendida o reintenta ahora.
+fr: Aucune sauvegarde réussie depuis quelques jours : ouvre l'app avec le réseau activé ou réessaie maintenant.
+de: Seit einigen Tagen gab es kein erfolgreiches Backup: Öffne die App mit eingeschaltetem Netz oder versuche es jetzt erneut.
+pt: Não há uma cópia bem-sucedida há alguns dias: abre a app com a rede ligada ou tenta de novo agora.
+
+it: Per finire di creare l'account servono nome, cognome e data di nascita. La foto è facoltativa: si aggiunge dopo, da Profilo → Account.
+en: To finish creating the account we need your first name, last name and date of birth. The photo is optional: add it later from Profile → Account.
+es: Para terminar de crear la cuenta hacen falta nombre, apellidos y fecha de nacimiento. La foto es opcional: se añade después, desde Perfil → Cuenta.
+fr: Pour finir de créer le compte il faut le prénom, le nom et la date de naissance. La photo est facultative : on l'ajoute après, depuis Profil → Compte.
+de: Um das Konto fertig anzulegen, brauchen wir Vorname, Nachname und Geburtsdatum. Das Foto ist freiwillig: Du kannst es später unter Profil → Konto hinzufügen.
+pt: Para acabar de criar a conta são precisos nome, apelido e data de nascimento. A foto é opcional: adiciona-se depois, em Perfil → Conta.
+
+it: Ripristina tutto dal cloud (anche impostazioni e programmi)
+en: Restore everything from the cloud (settings and programs too)
+es: Restaurar todo desde la nube (también ajustes y programas)
+fr: Tout restaurer depuis le cloud (réglages et programmes compris)
+de: Alles aus der Cloud wiederherstellen (auch Einstellungen und Programme)
+pt: Restaurar tudo da nuvem (também definições e programas)
+
+it: Ultima lettura: %s
+en: Last read: %s
+es: Última lectura: %s
+fr: Dernière lecture : %s
+de: Letztes Lesen: %s
+pt: Última leitura: %s
+
+it: Ultima scrittura: %s
+en: Last write: %s
+es: Última escritura: %s
+fr: Dernière écriture : %s
+de: Letztes Schreiben: %s
+pt: Última escrita: %s
+
+it: ancora nessuna
+en: none yet
+es: todavía ninguna
+fr: aucune pour l'instant
+de: noch keine
+pt: ainda nenhuma
+
+it: Risposta del server non valida
+en: Invalid server response
+es: Respuesta del servidor no válida
+fr: Réponse du serveur non valide
+de: Ungültige Serverantwort
+pt: Resposta do servidor inválida
+
+it: Troppe richieste: riprova tra un minuto
+en: Too many requests: try again in a minute
+es: Demasiadas solicitudes: inténtalo de nuevo en un minuto
+fr: Trop de demandes : réessaie dans une minute
+de: Zu viele Anfragen: versuch es in einer Minute noch einmal
+pt: Pedidos demais: tente de novo em um minuto
+
+it: Invio…
+en: Sending…
+es: Enviando…
+fr: Envoi…
+de: Wird gesendet…
+pt: Enviando…
+
+it: L'AI non è ancora attiva sul server
+en: The AI is not active on the server yet
+es: La IA aún no está activa en el servidor
+fr: L'IA n'est pas encore active sur le serveur
+de: Die KI ist auf dem Server noch nicht aktiv
+pt: A IA ainda não está ativa no servidor

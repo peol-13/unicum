@@ -416,3 +416,10 @@ es: Superávit de %,d kcal, objetivo de déficit %,d kcal
 fr: Surplus de %,d kcal, objectif de déficit %,d kcal
 de: Überschuss von %,d kcal, Defizitziel %,d kcal
 pt: Superávit de %,d kcal, meta de déficit %,d kcal
+
+it: Riepilogo
+en: Summary
+es: Resumen
+fr: Résumé
+de: Übersicht
+pt: Resumo

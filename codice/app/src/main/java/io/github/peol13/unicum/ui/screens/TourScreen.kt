@@ -77,7 +77,7 @@ private class TourPage(
 
 /**
  * Guida rapida alle funzioni principali, a schede da scorrere: Home e calorie, registrazione dei pasti (il + che
- * aggiunge l'ultima quantità, il tocco che apre la scelta), sonno e recupero, allenamenti, Diario e Statistiche.
+ * aggiunge l'ultima quantità, il tocco che apre la scelta), sonno e recupero, allenamenti, Diario e Riepilogo.
  * Compare una volta dopo il primo avvio e si riapre da Profilo → Aiuto → Guida rapida.
  */
 @Composable
@@ -88,7 +88,9 @@ fun TourScreen(onClose: () -> Unit) {
             Icons.Rounded.Home, tr("La tua giornata"),
             listOf(
                 tr("L'anello mostra le calorie mangiate rispetto all'obiettivo del giorno."),
-                tr("La linea colorata è il deficit: verde obiettivo raggiunto, giallo in deficit, rosso surplus. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora."),
+                if (io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0)
+                    tr("La linea colorata è il surplus: verde obiettivo raggiunto, giallo in surplus, rosso deficit. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora.")
+                else tr("La linea colorata è il deficit: verde obiettivo raggiunto, giallo in deficit, rosso surplus. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora."),
                 tr("Tocca una card per i dettagli; tienila premuta per riordinare la Home."),
                 tr("Profilo e impostazioni sono nel pallino in alto a destra.")
             ),
@@ -121,14 +123,6 @@ fun TourScreen(onClose: () -> Unit) {
             )
         ),
         TourPage(
-            Icons.Rounded.Restaurant, tr("Pasti"),
-            listOf(
-                tr("Scrivi i pasti della settimana: vedi le calorie di ogni giorno rispetto all'obiettivo."),
-                tr("Le quantità sono facoltative: senza grammi le calorie si stimano con una porzione tipica."),
-                tr("Quando registri un pasto, \"Prendi dal piano\" lo copia con un tocco. Nella scheda Settimana c'è la lista della spesa.")
-            )
-        ),
-        TourPage(
             Icons.Rounded.CalendarMonth, tr("Diario"),
             listOf(
                 tr("Il mese a colpo d'occhio: ogni giorno colorato per calorie, sonno o prontezza; il puntino è un allenamento."),
@@ -137,11 +131,11 @@ fun TourScreen(onClose: () -> Unit) {
             )
         ),
         TourPage(
-            Icons.Rounded.BarChart, tr("Statistiche"),
+            Icons.Rounded.BarChart, tr("Riepilogo"),
             listOf(
+                tr("In cima i pasti della settimana: tocca un giorno per vedere colazione, pranzo e cena. Dettagli apre il piano, con la lista della spesa."),
                 tr("La settimana da lunedì a domenica: deficit medio e peso stimato, attività, sonno e recupero."),
-                tr("Le frecce portano alle settimane precedenti; il lunedì trovi il racconto della settimana appena finita."),
-                tr("Le correlazioni ti dicono, per esempio, come dormi dopo gli allenamenti.")
+                tr("Le frecce portano alle settimane precedenti; il lunedì trovi il racconto della settimana appena finita.")
             )
         )
     )
@@ -215,9 +209,10 @@ private fun CaloriesPreview() {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text("420 kcal", color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
-                Text(tr("deficit"), color = UnicumPrimary, style = UnicumType.Detail)
+                val gaining = io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0
+                Text(if (gaining) tr("surplus") else tr("deficit"), color = UnicumPrimary, style = UnicumType.Detail)
                 Spacer(Modifier.height(10.dp))
-                DeficitLine(deficit = 420, goalDeficit = 500)
+                DeficitLine(deficit = if (gaining) -420 else 420, goalDeficit = if (gaining) -500 else 500)
             }
         }
     }

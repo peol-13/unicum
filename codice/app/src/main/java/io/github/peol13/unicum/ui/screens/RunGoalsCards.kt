@@ -74,7 +74,7 @@ import java.time.ZoneOffset
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// Obiettivi di corsa a breve e lungo termine (distanza, ritmo, scadenza), modificabili dall'app e inclusi nel
+// Obiettivi di corsa a breve e lungo termine (distanza, ritmo, scadenza, dislivello facoltativo), modificabili dall'app e inclusi nel
 // backup. Per ognuno: stima di oggi, tendenza, dove si arriva alla scadenza continuando così. Conti in [GoalProgress].
 
 /** Sezione "Obiettivi" della scheda Programma: le due card e il dialog di modifica. */
@@ -150,7 +150,10 @@ private fun GoalCard(
         }
         val today = DateUtils.today()
         val p = remember(goal, runs, today) { GoalProgress.of(goal, runs, today) }
-        val real = remember(runs, goal.km) { RunProgress.realAt(runs, goal.km) }
+        // Con il dislivello le corse vere sulla stessa distanza non si confrontano: non si sa quanto salivano
+        val real = remember(runs, goal.km, goal.elevationM) {
+            if (goal.elevationM == null) RunProgress.realAt(runs, goal.km) else emptyList()
+        }
         val kmL = kmLabel(goal.km)
         val deadline = withYear(DateUtils.shortLabel(goal.deadlineDate), goal.deadlineDate)
 
@@ -159,6 +162,13 @@ private fun GoalCard(
             "${pace(goal.paceSec)}/km · " + tr("entro %s", deadline.lowercase(io.github.peol13.unicum.i18n.I18n.locale)) + " · ${daysText(p.daysLeft)}",
             color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption
         )
+        goal.elevationM?.let { up ->
+            Spacer(Modifier.height(2.dp))
+            Text(
+                tr("Dislivello %d m: per la stima 100 m di salita valgono 1 km in piano.", up),
+                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
+            )
+        }
         Spacer(Modifier.height(12.dp))
 
         // Lo stato, chiaro a colpo d'occhio, e la frase che lo spiega
@@ -239,7 +249,7 @@ private fun GoalCard(
 
 private fun paceInput(sec: Int): String = "${sec / 60}:${(sec % 60).toString().padStart(2, '0')}"
 
-/** Distanza, ritmo e scadenza; [onSave] con null toglie l'obiettivo. [estimateAt]: stima di oggi su una distanza. */
+/** Distanza, ritmo, dislivello e scadenza; [onSave] con null toglie l'obiettivo. [estimateAt]: stima di oggi su una distanza. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GoalDialog(
@@ -253,9 +263,14 @@ private fun GoalDialog(
     var kmText by remember { mutableStateOf(initial?.km?.let(::kmLabel) ?: "5") }
     var paceText by remember { mutableStateOf(initial?.paceSec?.let(::paceInput).orEmpty()) }
     var deadline by remember { mutableStateOf(initial?.deadline ?: today.plusMonths(2).toString()) }
+    var upText by remember { mutableStateOf(initial?.elevationM?.toString().orEmpty()) }
     var picking by remember { mutableStateOf(false) }
     val km = RunGoal.parseKm(kmText)
     val paceSec = RunGoal.parsePace(paceText)
+    val up = RunGoal.parseElevation(upText)
+    // Vuoto o 0 = in piano; un numero troppo grande va corretto prima di salvare
+    val upValid = upText.isBlank() || up != null || upText.toIntOrNull() == 0
+    val valid = km != null && paceSec != null && upValid
 
     if (picking) {
         UnicumDatePickerDialog(
@@ -289,12 +304,19 @@ private fun GoalDialog(
                 colors = unicumFieldColors(), shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f)
             )
         }
+        OutlinedTextField(
+            value = upText, onValueChange = { upText = it.filter(Char::isDigit).take(4) },
+            label = { Text(tr("Dislivello (facoltativo)")) }, suffix = { Text("m") }, singleLine = true,
+            isError = !upValid,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            colors = unicumFieldColors(), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()
+        )
         // Il tempo che ne viene e, per riferimento, la stima di oggi su quella distanza
         Text(
             if (km != null && paceSec != null) {
                 val target = (km * paceSec).roundToInt()
                 tr("Tempo obiettivo: %s sui %s km", mmss(target), kmLabel(km)) +
-                    (estimateAt(km)?.let { " · " + tr("stima di oggi %s", mmss(it)) } ?: "")
+                    (estimateAt(RunGoal(km, paceSec, deadline, up).effortKm)?.let { " · " + tr("stima di oggi %s", mmss(it)) } ?: "")
             } else tr("Ritmo in minuti e secondi al km, per esempio 6:30."),
             color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
         )
@@ -313,8 +335,8 @@ private fun GoalDialog(
         }
         Spacer(Modifier.height(4.dp))
         UnicumButton(
-            tr("Salva"), enabled = km != null && paceSec != null,
-            onClick = { if (km != null && paceSec != null) onSave(RunGoal(km, paceSec, deadline)) }
+            tr("Salva"), enabled = valid,
+            onClick = { if (km != null && paceSec != null && upValid) onSave(RunGoal(km, paceSec, deadline, up)) }
         )
         if (initial != null) {
             TextButton(onClick = { onSave(null) }, modifier = Modifier.fillMaxWidth()) {

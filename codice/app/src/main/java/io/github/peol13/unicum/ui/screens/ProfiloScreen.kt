@@ -57,7 +57,8 @@ import kotlinx.coroutines.launch
 import io.github.peol13.unicum.data.SyncResult
 import io.github.peol13.unicum.data.HealthConnectSource
 import io.github.peol13.unicum.data.BackgroundSync
-import io.github.peol13.unicum.data.AutoBackup
+import io.github.peol13.unicum.data.CloudBackup
+import io.github.peol13.unicum.data.AccountStore
 import io.github.peol13.unicum.data.AutoBackupPolicy
 import io.github.peol13.unicum.UnicumAppState
 import androidx.compose.material3.TextButton
@@ -87,6 +88,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Notifications
 import io.github.peol13.unicum.ui.components.CardHeader
+import io.github.peol13.unicum.ui.components.ExpandRow
 import io.github.peol13.unicum.ui.components.PersonalDataFields
 import io.github.peol13.unicum.ui.components.PersonalFormState
 import io.github.peol13.unicum.ui.components.ScreenTitle
@@ -102,7 +104,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.AutoAwesome
 
 @Composable
 fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate(Route.Home) }) {
@@ -164,11 +165,6 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 Spacer(Modifier.height(14.dp))
                 AboutPage(onWhatsNew = { whatsNew = true })
             }
-            "ai" -> {
-                PageHeader(tr("La tua AI"), tr("Fai leggere i tuoi dati a Claude o a un'altra AI"), onBack = { page = null })
-                Spacer(Modifier.height(14.dp))
-                YourAiPage()
-            }
             "account" -> {
                 PageHeader(tr("Account"), tr("Per il backup sul cloud e per l'AI"), onBack = { page = null })
                 Spacer(Modifier.height(14.dp))
@@ -188,66 +184,49 @@ fun ProfiloScreen(onNavigate: (Route) -> Unit, onBack: () -> Unit = { onNavigate
                 // Fonti dati: Health Connect (stato e "Sincronizza ora", tasto piccolo), poi il programma
                 HealthConnectCard(compactSync = true)
 
-                MenuSection(tr("Tu"))
-                ProfileMenuRow(
-                    Icons.Rounded.Person, tr("Profilo e alimentazione"),
-                    tr("Peso, altezza, metabolismo, obiettivo calorico e macro")
-                ) { page = "dati" }
-
-                MenuSection(tr("Allenamento"))
-                ProfileMenuRow(
-                    Icons.Rounded.CalendarMonth, tr("Programma di allenamento"),
-                    when (TrainingPlan.source) {
-                        TrainingPlan.Source.NOTION -> tr("Da Notion: programma e registro delle corse")
-                        TrainingPlan.Source.LOCAL -> tr("Nell'app: %d sedute", LocalPlan.runs.size) + (LocalPlan.data.sourceName?.let { " " + tr("da «%s»", it) } ?: "")
-                        TrainingPlan.Source.NONE -> tr("Importa un PDF, scrivi le sedute a mano o collega Notion")
-                    }
-                ) { page = "programma" }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.MonitorHeart, tr("Recupero e HRV"),
-                    UserSettings.hrvReliableFrom?.let {
-                        tr("HRV confrontabile dal %s", "${it.dayOfMonth}/${it.monthValue}/${it.year}") +
-                            " " + if (UserSettings.hrvFromManual != null) tr("(scelto da te)") else tr("(trovato dall'app)")
-                    } ?: tr("HRV: tutta la serie è confrontabile")
-                ) { page = "recupero" }
-
-                MenuSection(tr("App"))
-                ProfileMenuRow(
-                    Icons.Rounded.AutoAwesome, tr("La tua AI"), yourAiSummary
-                ) { page = "ai" }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.Notifications, tr("Notifiche"),
-                    tr("Promemoria agli orari dei pasti e avviso quando il recupero è più basso del solito")
-                ) { page = "notifiche" }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.Tune, tr("Aspetto"),
-                    tr("Tema, lingua e schermata principale: %s", "${UserSettings.themeMode.label} · ${I18n.language.nativeName} · ${UserSettings.dashboardMode.label}")
-                ) { page = "aspetto" }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.Save, tr("Backup dei dati"), backupSummary()
-                ) { page = "backup" }
-                if (io.github.peol13.unicum.data.UsageStats.available) {
-                    Spacer(Modifier.height(10.dp))
-                    ProfileMenuRow(
-                        Icons.Rounded.BarChart, tr("Statistiche anonime"), usageStatsSummary
-                    ) { page = "statistiche" }
-                }
-                MenuSection(tr("Aiuto"))
-                ProfileMenuRow(
-                    Icons.Rounded.School, tr("Guida rapida"), tr("Le funzioni principali in sei schede")
-                ) { UserSettings.requestTour() }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.Forum, tr("Invia un parere"), tr("Un problema, un'idea o com'è andata: in privato o su GitHub")
-                ) { page = "parere" }
-                Spacer(Modifier.height(10.dp))
-                ProfileMenuRow(
-                    Icons.Rounded.Info, tr("Informazioni"), tr("Novità, privacy, licenza e crediti")
-                ) { page = "info" }
+                MenuGroup(
+                    tr("Tu"),
+                    MenuItem(
+                        Icons.Rounded.Person, tr("Profilo e alimentazione"),
+                        tr("Peso, altezza, metabolismo, obiettivo calorico e macro")
+                    ) { page = "dati" },
+                    MenuItem(
+                        Icons.Rounded.CalendarMonth, tr("Programma di allenamento"),
+                        when (TrainingPlan.source) {
+                            TrainingPlan.Source.NOTION -> tr("Da Notion: programma e registro delle corse")
+                            TrainingPlan.Source.LOCAL -> tr("Nell'app: %d sedute", LocalPlan.runs.size) + (LocalPlan.data.sourceName?.let { " " + tr("da «%s»", it) } ?: "")
+                            TrainingPlan.Source.NONE -> tr("Importa un PDF, scrivi le sedute a mano o collega Notion")
+                        }
+                    ) { page = "programma" },
+                    MenuItem(
+                        Icons.Rounded.MonitorHeart, tr("Recupero e HRV"),
+                        UserSettings.hrvReliableFrom?.let {
+                            tr("HRV confrontabile dal %s", "${it.dayOfMonth}/${it.monthValue}/${it.year}") +
+                                " " + if (UserSettings.hrvFromManual != null) tr("(scelto da te)") else tr("(trovato dall'app)")
+                        } ?: tr("HRV: tutta la serie è confrontabile")
+                    ) { page = "recupero" }
+                )
+                MenuGroup(
+                    tr("App"),
+                    MenuItem(
+                        Icons.Rounded.Notifications, tr("Notifiche"),
+                        tr("Promemoria agli orari dei pasti e avviso quando il recupero è più basso del solito")
+                    ) { page = "notifiche" },
+                    MenuItem(
+                        Icons.Rounded.Tune, tr("Aspetto"),
+                        tr("Tema, lingua e schermata principale: %s", "${UserSettings.themeMode.label} · ${I18n.language.nativeName} · ${UserSettings.dashboardMode.label}")
+                    ) { page = "aspetto" },
+                    MenuItem(Icons.Rounded.Save, tr("Backup dei dati"), backupSummary()) { page = "backup" },
+                    if (io.github.peol13.unicum.data.UsageStats.available)
+                        MenuItem(Icons.Rounded.BarChart, tr("Statistiche anonime"), usageStatsSummary) { page = "statistiche" }
+                    else null
+                )
+                MenuGroup(
+                    tr("Aiuto"),
+                    MenuItem(Icons.Rounded.School, tr("Guida rapida"), tr("Le funzioni principali in sei schede")) { UserSettings.requestTour() },
+                    MenuItem(Icons.Rounded.Forum, tr("Invia un parere"), tr("Un problema, un'idea o com'è andata: in privato o su GitHub")) { page = "parere" },
+                    MenuItem(Icons.Rounded.Info, tr("Informazioni"), tr("Novità, privacy, licenza e crediti")) { page = "info" }
+                )
                 Spacer(Modifier.height(18.dp))
                 VersionLine()
             }
@@ -296,24 +275,37 @@ private fun VersionLine() {
 private fun MenuSection(title: String) {
     Text(
         title, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 22.dp, bottom = 10.dp, start = 4.dp)
+        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp, start = 4.dp)
     )
 }
 
+private class MenuItem(val icon: ImageVector, val title: String, val subtitle: String, val onClick: () -> Unit)
+
+/** Un gruppo di voci del Profilo: titoletto e una sola card con le voci separate da una linea sottile. */
 @Composable
-private fun ProfileMenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    UnicumCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).background(UnicumAccent.copy(alpha = .35f)),
-                contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = UnicumPrimary, modifier = Modifier.size(22.dp)) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp)
+private fun MenuGroup(title: String, vararg items: MenuItem?) {
+    MenuSection(title)
+    UnicumCard(padding = 6.dp) {
+        items.filterNotNull().forEachIndexed { i, item ->
+            if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 58.dp, end = 10.dp).height(1.dp).background(UnicumAccent.copy(alpha = .3f)))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { item.onClick() }.padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.size(38.dp).clip(CircleShape).background(UnicumAccent.copy(alpha = .35f)),
+                    contentAlignment = Alignment.Center
+                ) { Icon(item.icon, null, tint = UnicumPrimary, modifier = Modifier.size(21.dp)) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        item.subtitle, color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp,
+                        maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = UnicumDark.copy(alpha = .4f))
             }
-            Icon(Icons.Rounded.ChevronRight, null, tint = UnicumDark.copy(alpha = .4f))
         }
     }
 }
@@ -488,15 +480,15 @@ internal fun ModeOption(mode: DashboardMode, selected: Boolean, onClick: () -> U
 }
 
 
-/** Una riga che dice se il backup automatico è a posto, fermo o non ancora attivo. */
+/** Una riga che dice se il backup sul cloud è a posto, fermo o non ancora attivo (serve l'account). */
 @Composable
 private fun backupSummary(): String {
-    val s = AutoBackup.state
+    val s = CloudBackup.state
     val last = if (s.lastSuccessMillis > 0)
         SimpleDateFormat(tr("d MMM, HH:mm"), I18n.locale).format(Date(s.lastSuccessMillis)) else null
-    return when (AutoBackup.health()) {
-        AutoBackupPolicy.Health.OFF -> tr("Nessun backup automatico: scegli dove salvarlo, o esporta a mano")
-        AutoBackupPolicy.Health.OK -> tr("Automatico · ultimo backup: %s", last ?: tr("in corso"))
+    if (!AccountStore.signedIn) return tr("Accedi per avere il backup sul cloud, o esporta a mano")
+    return when (CloudBackup.health()) {
+        AutoBackupPolicy.Health.OFF, AutoBackupPolicy.Health.OK -> tr("Sul cloud · ultimo backup: %s", last ?: tr("in corso"))
         AutoBackupPolicy.Health.STALE -> tr("Attenzione: nessun backup riuscito da giorni (ultimo: %s)", last ?: tr("mai"))
         AutoBackupPolicy.Health.HELD -> tr("Attenzione: un backup è fermo e aspetta la tua conferma")
         AutoBackupPolicy.Health.ERROR -> tr("Attenzione: l'ultimo backup non è riuscito")
@@ -524,8 +516,12 @@ internal fun HealthConnectCard(compactSync: Boolean = false) {
     LaunchedEffect(Unit) { refresh() }
 
     UnicumCard {
-        CardHeader(Icons.Rounded.Sync, "Health Connect")
-        Spacer(Modifier.height(10.dp))
+        // Nel Profilo, a Health Connect collegato, l'intestazione è la riga compatta qui sotto (con la data e il tasto)
+        val compactRow = compactSync && (status as? HealthConnectSource.Status.Available)?.anyGranted == true
+        if (!compactRow) {
+            CardHeader(Icons.Rounded.Sync, "Health Connect")
+            Spacer(Modifier.height(10.dp))
+        }
 
         when (val s = status) {
             null -> Text(tr("Controllo Health Connect..."), color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail)
@@ -555,6 +551,83 @@ internal fun HealthConnectCard(compactSync: Boolean = false) {
                         // Health Connect può essere stato disinstallato nel frattempo: niente crash
                         runCatching { permissionLauncher.launch(s.wanted) }
                     })
+                } else if (compactSync) {
+                    // Profilo: una riga sola (ultima sincronizzazione + tasto), il resto sta nella tendina
+                    val busy = UnicumAppState.syncing || NotionPlan.syncing
+                    val last = UserSettings.lastSyncMillis
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        io.github.peol13.unicum.ui.components.IconBadge(Icons.Rounded.Sync, size = 40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Health Connect", color = UnicumDark, style = UnicumType.Emphasis, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (last > 0) tr("Ultima sincronizzazione: %s",
+                                    SimpleDateFormat(tr("d MMM, HH:mm"), I18n.locale).format(Date(last)))
+                                else tr("Mai sincronizzato"),
+                                color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption, lineHeight = 16.sp
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        // Tasto piccolo a pillola (UnicumButton occupa tutta la larghezza)
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (busy) UnicumPrimary.copy(alpha = .45f) else UnicumPrimary)
+                                .clickable(enabled = !busy) { UnicumAppState.sync(context, days = 30) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                if (busy) tr("Sincronizzo...") else tr("Sincronizza ora"),
+                                color = io.github.peol13.unicum.ui.theme.UnicumOnPrimary, style = UnicumType.Caption,
+                                fontWeight = FontWeight.SemiBold, maxLines = 1
+                            )
+                        }
+                    }
+                    // Gli errori e i permessi mancanti restano sempre in vista
+                    UnicumAppState.lastSyncResult?.let { r ->
+                        val problem = when {
+                            r.error != null -> tr("Sincronizzazione non riuscita: %s", r.error)
+                            r.skipped.isNotEmpty() -> tr("Permessi mancanti: %s.", r.skipped.joinToString(", "))
+                            else -> null
+                        }
+                        problem?.let {
+                            Spacer(Modifier.height(10.dp))
+                            Text(it, color = UnicumDark.copy(alpha = .75f), style = UnicumType.Caption, lineHeight = 17.sp)
+                        }
+                    }
+                    if (!s.allGranted) {
+                        TextButton(
+                            onClick = { runCatching { permissionLauncher.launch(s.wanted) } },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(tr("Concedi i permessi mancanti"), color = UnicumPrimary) }
+                    }
+                    var open by rememberSaveable { mutableStateOf(false) }
+                    ExpandRow(open, tr("Più informazioni"), { open = !open })
+                    if (open) {
+                        Spacer(Modifier.height(8.dp))
+                        UnicumAppState.lastSyncResult?.takeIf { it.error == null && it.isEmpty }?.let {
+                            Text(
+                                tr("Nessun dato nuovo trovato. Controlla che le app dell'orologio, dell'anello o della bilancia condividano i dati con Health Connect."),
+                                color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        }
+                        if (NotionPlan.connected) Text(
+                            tr("Health Connect e Notion insieme"),
+                            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                        Text(
+                            when {
+                                !s.backgroundSupported -> tr("Su questo telefono Health Connect non legge ad app chiusa: i dati si aggiornano quando apri UNICUM.")
+                                !s.backgroundGranted -> tr("Per aggiornarsi anche ad app chiusa serve il permesso \"in background\" di Health Connect.")
+                                else -> tr("Si aggiorna da sola anche ad app chiusa, circa ogni 3 ore") +
+                                    (BackgroundSync.lastRunText(context)?.let { " " + tr("(ultima volta: %s)", it) } ?: "") + "."
+                            },
+                            color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption, lineHeight = 17.sp
+                        )
+                        OtherAppsHint()
+                    }
                 } else {
                     val busy = UnicumAppState.syncing || NotionPlan.syncing
                     UnicumButton(
@@ -602,7 +675,9 @@ internal fun HealthConnectCard(compactSync: Boolean = false) {
             }
         }
         // I dati arrivano solo se anche le altre app (orologio, anello, bilancia) scrivono in Health Connect
-        if (status is HealthConnectSource.Status.Available) OtherAppsHint()
+        // (nel Profilo, a Health Connect collegato, il promemoria sta nella tendina "Più informazioni")
+        val st = status
+        if (st is HealthConnectSource.Status.Available && !(compactSync && st.anyGranted)) OtherAppsHint()
     }
 }
 

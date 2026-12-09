@@ -243,9 +243,10 @@ private fun ProjectionSummary(p: Projection) {
             .background(UnicumAccent.copy(alpha = .2f))
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Text(tr("Deficit teorico e peso reale"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
+        val gaining = io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0
+        Text(if (gaining) tr("Surplus teorico e peso reale") else tr("Deficit teorico e peso reale"), color = UnicumDark, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold)
         Text(
-            tr("Previsto dal deficit: %s · reale (tendenza): %s in %d giorni.",
+            tr("Previsto dalle calorie: %s · reale (tendenza): %s in %d giorni.",
                 signed(p.predictedChange) + " " + io.github.peol13.unicum.data.Units.weightUnit(),
                 signed(p.realChange) + " " + io.github.peol13.unicum.data.Units.weightUnit(), p.days),
                 
@@ -428,7 +429,7 @@ private fun LineChart(values: Map<String, Double>, unit: String, days: Int, proj
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         ChartLegend(dot.copy(alpha = .6f), tr("misure"), isLine = false)
         ChartLegend(line, tr("tendenza (media di %d giorni)", window), isLine = true)
-        if (projected.isNotEmpty()) ChartLegend(forecast, tr("previsto dal deficit"), isLine = true, dashed = true)
+        if (projected.isNotEmpty()) ChartLegend(forecast, tr("previsto dalle calorie"), isLine = true, dashed = true)
     }
 }
 

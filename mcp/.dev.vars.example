@@ -1,4 +1,0 @@
-# Copia in .dev.vars (ignorato da git) per provare in locale con `npm run dev`.
-TOKEN_KEY=prova-chiave-locale-lunga-almeno-trentadue-caratteri
-# Facoltativa: impronta della firma dell'APK di debug, per provare l'App Link sull'emulatore
-APP_CERT_SHA256=

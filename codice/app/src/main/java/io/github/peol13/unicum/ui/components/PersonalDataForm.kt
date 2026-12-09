@@ -69,7 +69,9 @@ class PersonalFormState {
     val bmr = EstimateInput(UserSettings.bmrIsManual, UserSettings.manualBmr.toString())
 
     var activityLevel by mutableStateOf(UserSettings.activityLevel)
-    var deficit by mutableStateOf(UserSettings.targetDeficitKcal.toString())
+    /** Prendere peso: [deficit] è allora il surplus voluto (il campo contiene sempre un numero positivo). */
+    var gaining by mutableStateOf(UserSettings.targetDeficitKcal < 0)
+    var deficit by mutableStateOf(kotlin.math.abs(UserSettings.targetDeficitKcal).toString())
     val intake = EstimateInput(UserSettings.intakeIsManual, UserSettings.manualIntake.toString())
 
     var proteinPct by mutableStateOf(UserSettings.proteinPct.toString())
@@ -79,7 +81,18 @@ class PersonalFormState {
     val ageValue get() = age.toIntOrNull()
     val weightValue get() = weight.toIntOrNull()
     val heightValue get() = height.toIntOrNull()
-    val deficitValue get() = deficit.toIntOrNull()
+    /** Deficit obiettivo con il segno (negativo = surplus); null se il numero manca o è fuori dai limiti. */
+    val deficitValue: Int?
+        get() {
+            val max = if (gaining) UserSettings.MAX_SURPLUS else UserSettings.MAX_DEFICIT
+            val v = deficit.toIntOrNull()?.takeIf { it in 0..max } ?: return null
+            return if (gaining) -v else v
+        }
+
+    fun chooseGoal(deficitKcal: Int) {
+        gaining = deficitKcal < 0
+        deficit = kotlin.math.abs(deficitKcal).toString()
+    }
 
     /** Stima del metabolismo basale con i dati inseriti, se sono tutti validi. */
     val bmrEstimate: Int?
@@ -98,7 +111,7 @@ class PersonalFormState {
     val intakeEstimate: Int?
         get() {
             val b = bmrToSave ?: return null
-            val d = deficitValue?.takeIf { it in 0..1500 } ?: return null
+            val d = deficitValue ?: return null
             return UserSettings.estimateIntakeGoal(b, activityLevel, d, male)
         }
 
@@ -107,7 +120,7 @@ class PersonalFormState {
     val pctSum: Int get() = (proteinPct.toIntOrNull() ?: 0) + (carbsPct.toIntOrNull() ?: 0) + (fatsPct.toIntOrNull() ?: 0)
 
     val isValid: Boolean
-        get() = bmrEstimate != null && bmrToSave != null && deficitValue in 0..1500 &&
+        get() = bmrEstimate != null && bmrToSave != null && deficitValue != null &&
             intakeToSave != null && pctSum == 100
 
     /** Salva profilo e obiettivi in [UserSettings] (schermata di benvenuto e Profilo). */
@@ -130,7 +143,7 @@ class PersonalFormState {
     /** Cambia a ogni modifica di qualsiasi campo (serve a riabilitare il pulsante Salva). */
     val snapshot: List<Any?>
         get() = listOf(
-            male, age, weight, height, bmr.manual, bmr.text, activityLevel, deficit,
+            male, age, weight, height, bmr.manual, bmr.text, activityLevel, gaining, deficit,
             intake.manual, intake.text, proteinPct, carbsPct, fatsPct
         )
 }
@@ -200,9 +213,15 @@ fun GoalFields(state: PersonalFormState) {
     Text(state.activityLevel.description, color = UnicumDark.copy(alpha = .6f), style = UnicumType.Caption)
 
     Spacer(Modifier.height(14.dp))
-    UnicumNumberField(tr("Deficit giornaliero"), state.deficit, "kcal") { state.deficit = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        UnicumChip(tr("Perdere o mantenere"), !state.gaining, { state.gaining = false })
+        UnicumChip(tr("Prendere peso"), state.gaining, { state.gaining = true })
+    }
+    Spacer(Modifier.height(8.dp))
+    UnicumNumberField(if (state.gaining) tr("Surplus giornaliero") else tr("Deficit giornaliero"), state.deficit, "kcal") { state.deficit = it }
     Text(
-        tr("Quanto vuoi bruciare in più di quanto mangi ogni giorno (0 = mantenimento)."),
+        if (state.gaining) tr("Quanto vuoi mangiare in più di quanto bruci ogni giorno.")
+        else tr("Quanto vuoi bruciare in più di quanto mangi ogni giorno (0 = mantenimento)."),
         color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption,
         modifier = Modifier.padding(top = 4.dp)
     )
@@ -210,7 +229,8 @@ fun GoalFields(state: PersonalFormState) {
     Spacer(Modifier.height(14.dp))
     Text(tr("Obiettivo calorico"), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold)
     Text(
-        tr("Le calorie da mangiare ogni giorno. È fisso: l'attività fisica non lo aumenta, aumenta solo il deficit."),
+        if (state.gaining) tr("Le calorie da mangiare ogni giorno. È fisso: l'attività fisica non lo aumenta.")
+        else tr("Le calorie da mangiare ogni giorno. È fisso: l'attività fisica non lo aumenta, aumenta solo il deficit."),
         color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
     )
     Spacer(Modifier.height(8.dp))
@@ -219,7 +239,8 @@ fun GoalFields(state: PersonalFormState) {
         suffix = "kcal",
         estimate = state.intakeEstimate,
         input = state.intake,
-        explanation = tr("Metabolismo basale × livello di attività − deficit.")
+        explanation = if (state.gaining) tr("Metabolismo basale × livello di attività + surplus.")
+        else tr("Metabolismo basale × livello di attività − deficit.")
     )
 
     Spacer(Modifier.height(14.dp))

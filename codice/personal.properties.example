@@ -8,7 +8,7 @@ hrv_from=
 notion_plan_database=
 # Obiettivo di corsa a breve termine: km|ritmo|scadenza, per esempio 10|5:45|2027-06-30
 run_goal_short=
-# Solo per provare il server "La tua AI" in locale (cartella mcp/): indirizzo al posto di quello pubblico.
-mcp_server=
 # Solo per provare gli account in locale (cartella account/): indirizzo al posto di quello pubblico (emulatore: http://10.0.2.2:8788).
 account_server=
+# Schermata di prova di Unica (Mistral) nel Profilo: 1 = accesa. Serve l'account.
+ai_test=

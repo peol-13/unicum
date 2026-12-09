@@ -46,6 +46,7 @@ object ApkUpdate {
 
     /** Scarica [apkUrl] e, appena pronto, apre l'installazione. */
     fun start(context: Context, apkUrl: String, version: String) {
+        if (!io.github.peol13.unicum.BuildConfig.SELF_UPDATE) return // build per Google Play
         if (state is State.Downloading) return
         val app = context.applicationContext
         scope.launch {

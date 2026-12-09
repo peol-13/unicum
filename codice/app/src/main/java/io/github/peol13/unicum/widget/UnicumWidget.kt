@@ -126,7 +126,7 @@ object UnicumWidget {
             setTextViewText(
                 R.id.widget_deficit,
                 (if (deficit >= 0) tr("Deficit %s kcal", fmt(deficit)) else tr("Surplus %s kcal", fmt(-deficit))) +
-                    " · " + tr("obiettivo %s", fmt(UserSettings.targetDeficitKcal))
+                    " · " + goalText(UserSettings.targetDeficitKcal)
             )
             setRing(context, R.id.widget_ring_track, R.id.widget_ring, eaten / goal.coerceAtLeast(1).toFloat())
             setDeficitLine(context, R.id.widget_deficit_line, R.id.widget_deficit_marker, deficit, UserSettings.targetDeficitKcal)
@@ -174,6 +174,10 @@ object UnicumWidget {
         tint(context, arcId, R.color.widget_primary)
     }
 
+    /** "obiettivo 500", oppure "obiettivo surplus 300" per chi vuole prendere peso. */
+    internal fun goalText(goalDeficit: Int): String =
+        if (goalDeficit < 0) tr("obiettivo surplus %s", fmt(-goalDeficit)) else tr("obiettivo %s", fmt(goalDeficit))
+
     /**
      * Linea del deficit come nell'app: verde, giallo, rosso ([barId], colori fissi) e il triangolo che indica a che
      * punto sei ([markerId], nel colore del testo). Le due immagini hanno la stessa misura e stanno sovrapposte.
@@ -184,8 +188,8 @@ object UnicumWidget {
         val d = context.resources.displayMetrics.density
         val w = (widthDp * d).toInt()
         val h = (18 * d).toInt()
-        val goal = if (goalDeficit > 0) goalDeficit.toFloat() else 500f
-        val pos = ((-deficit - (-2 * goal)) / (3 * goal)).coerceIn(0f, 1f)
+        val goal = if (goalDeficit != 0) abs(goalDeficit).toFloat() else 500f
+        val pos = ((-DayEnergy.toward(deficit, goalDeficit) - (-2 * goal)) / (3 * goal)).coerceIn(0f, 1f)
         val barTop = 10 * d
         val barH = 7 * d
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)

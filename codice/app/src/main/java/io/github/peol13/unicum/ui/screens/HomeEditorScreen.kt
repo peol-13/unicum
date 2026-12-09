@@ -79,7 +79,7 @@ internal fun homeCardIcon(card: HomeCard): ImageVector = when (card) {
     HomeCard.ATTIVITA, HomeCard.ATTIVITA_SONNO -> Icons.AutoMirrored.Rounded.DirectionsRun
     HomeCard.SONNO -> Icons.Rounded.Bedtime
     HomeCard.RECUPERO_SONNO, HomeCard.RECUPERO_ATTIVITA -> Icons.Rounded.Bolt
-    HomeCard.PASTI -> Icons.Rounded.Restaurant
+    HomeCard.PASTI, HomeCard.PIANO_PASTI -> Icons.Rounded.Restaurant
     HomeCard.ALLENAMENTI -> Icons.Rounded.FitnessCenter
     HomeCard.PESO -> Icons.Rounded.MonitorWeight
     HomeCard.ACQUA_CAFFEINA -> Icons.Rounded.WaterDrop

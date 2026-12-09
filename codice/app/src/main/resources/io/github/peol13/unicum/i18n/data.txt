@@ -494,41 +494,6 @@ pt: Uma fonte de proteína (iogurte grego, ovos, leguminosas, peixe) ajuda você
 
 # Backup automatico, sincronizzazione
 
-it: Memoria del telefono
-en: Phone storage
-es: Memoria del teléfono
-fr: Mémoire du téléphone
-de: Telefonspeicher
-pt: Memória do telefone
-
-it: Il backup di adesso ha %d alimenti nei pasti contro i %d dell'ultimo: non l'ho sovrascritto. Se è giusto così, salva comunque.
-en: This backup has %d foods in meals versus %d in the last one: I didn't overwrite it. If that's right, save anyway.
-es: La copia de ahora tiene %d alimentos en las comidas frente a los %d de la última: no la he sobrescrito. Si es correcto, guarda de todos modos.
-fr: Cette sauvegarde a %d aliments dans les repas contre %d dans la dernière : je ne l'ai pas écrasée. Si c'est normal, enregistre quand même.
-de: Diese Sicherung hat %d Lebensmittel in Mahlzeiten gegenüber %d in der letzten: Ich habe sie nicht überschrieben. Wenn das stimmt, speichere trotzdem.
-pt: O backup de agora tem %d alimentos nas refeições contra %d do último: não o sobrescrevi. Se estiver certo, salve mesmo assim.
-
-it: Non ho più il permesso di scrivere in quel posto: scegli di nuovo dove salvare.
-en: I no longer have permission to write there: choose again where to save.
-es: Ya no tengo permiso para escribir en ese lugar: elige de nuevo dónde guardar.
-fr: Je n'ai plus l'autorisation d'écrire à cet endroit : choisis à nouveau où enregistrer.
-de: Ich darf dort nicht mehr schreiben: Wähle erneut einen Speicherort.
-pt: Não tenho mais permissão para gravar nesse local: escolha de novo onde salvar.
-
-it: Il file non c'è più (cancellato o spostato): scegli di nuovo dove salvare.
-en: The file is gone (deleted or moved): choose again where to save.
-es: El archivo ya no está (borrado o movido): elige de nuevo dónde guardar.
-fr: Le fichier n'existe plus (supprimé ou déplacé) : choisis à nouveau où enregistrer.
-de: Die Datei ist weg (gelöscht oder verschoben): Wähle erneut einen Speicherort.
-pt: O arquivo não existe mais (apagado ou movido): escolha de novo onde salvar.
-
-it: Backup non riuscito (%s).
-en: Backup failed (%s).
-es: La copia ha fallado (%s).
-fr: Échec de la sauvegarde (%s).
-de: Sicherung fehlgeschlagen (%s).
-pt: Falha no backup (%s).
-
 it: Health Connect non legge ad app chiusa su questo telefono
 en: Health Connect doesn't read with the app closed on this phone
 es: Health Connect no lee con la app cerrada en este teléfono
@@ -563,27 +528,6 @@ es: nada que actualizar
 fr: rien à mettre à jour
 de: nichts zu aktualisieren
 pt: nada para atualizar
-
-it: backup fatto
-en: backup done
-es: copia hecha
-fr: sauvegarde faite
-de: Sicherung erledigt
-pt: backup feito
-
-it: backup non riuscito
-en: backup failed
-es: copia fallida
-fr: sauvegarde échouée
-de: Sicherung fehlgeschlagen
-pt: falha no backup
-
-it: backup fermo, serve conferma
-en: backup on hold, needs confirmation
-es: copia detenida, hace falta confirmar
-fr: sauvegarde en attente, confirmation requise
-de: Sicherung angehalten, Bestätigung nötig
-pt: backup parado, precisa de confirmação
 
 # Permessi di Health Connect
 

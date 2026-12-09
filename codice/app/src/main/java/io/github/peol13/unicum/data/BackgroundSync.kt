@@ -62,7 +62,6 @@ object BackgroundSync {
         UserSettings.init(app)
         NotionPlan.init(app)
         Shoes.init(app)
-        AutoBackup.init(app)
         val notes = mutableListOf<String>()
 
         step("Health Connect") {
@@ -81,12 +80,11 @@ object BackgroundSync {
             }
         }
         step("Notion") { NotionPlan.sync(app, force = false) }
-        step("MCP") { McpSync.sync(app) }
-        step("Backup automatico") {
-            when (val r = AutoBackup.run(app)) {
-                is AutoBackup.Outcome.Saved -> notes += tr("backup fatto")
-                is AutoBackup.Outcome.Failed -> notes += tr("backup non riuscito")
-                is AutoBackup.Outcome.Held -> notes += tr("backup fermo, serve conferma")
+        step("Backup sul cloud") {
+            when (CloudBackup.run(app)) {
+                is CloudBackup.Outcome.Saved -> notes += tr("backup cloud fatto")
+                is CloudBackup.Outcome.Failed -> notes += tr("backup cloud non riuscito")
+                is CloudBackup.Outcome.Held -> notes += tr("backup cloud fermo, serve conferma")
                 else -> Unit
             }
         }
