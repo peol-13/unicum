@@ -44,6 +44,13 @@ fr: Le journal de course Notion n'est plus nécessaire : RPE, type et notes s'é
 de: Das Lauftagebuch in Notion wird nicht mehr gebraucht: RPE, Typ und Notizen schreibst du in der App (die bereits gelesenen bleiben).
 pt: O Registro de corridas do Notion não é mais necessário: RPE, tipo e notas se escrevem no app (os já lidos ficam).
 
+it: Obiettivi di corsa in montagna: se vuoi aggiungi il dislivello, e la stima ne tiene conto.
+en: Mountain running goals: add the elevation gain if you like, and the estimate takes it into account.
+es: Objetivos de carrera en montaña: añade el desnivel si quieres y la estimación lo tiene en cuenta.
+fr: Objectifs de course en montagne : ajoute le dénivelé si tu veux, l'estimation en tient compte.
+de: Laufziele in den Bergen: Gib auf Wunsch die Höhenmeter an, die Schätzung berücksichtigt sie.
+pt: Metas de corrida na montanha: se quiser, informe a altimetria e a estimativa leva isso em conta.
+
 it: Profilo e impostazioni ora sono nel pallino in alto a destra.
 en: Profile and settings are now in the circle at the top right.
 es: Perfil y ajustes ahora están en el círculo de arriba a la derecha.

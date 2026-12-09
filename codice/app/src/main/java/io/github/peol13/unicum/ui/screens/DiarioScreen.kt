@@ -71,7 +71,9 @@ fun DiarioScreen(onNavigate: (Route) -> Unit) {
         DiaryCalendar(
             month = month,
             onMonth = { month = it },
-            mode = DiaryColorMode.entries[modeIndex],
+            // Ciclo spento nel frattempo: si torna alle calorie
+            mode = DiaryColorMode.entries[modeIndex].takeIf { it != DiaryColorMode.CICLO || io.github.peol13.unicum.data.CycleStore.enabled }
+                ?: DiaryColorMode.CALORIE,
             onMode = { modeIndex = it.ordinal },
             days = days,
             selected = selected,

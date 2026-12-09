@@ -962,13 +962,6 @@ fr: Aliments et portions traduits, et unités impériales (lb, ft) pour le poids
 de: Lebensmittel und Portionen übersetzt, und imperiale Einheiten (lb, ft) für Gewicht, Größe und Lasten.
 pt: Alimentos e porções traduzidos, e unidades imperiais (lb, ft) para peso, altura e cargas.
 
-it: Previsto dal deficit: %s · reale (tendenza): %s in %d giorni.
-en: Predicted from deficit: %s · actual (trend): %s in %d days.
-es: Previsto por el déficit: %s · real (tendencia): %s en %d días.
-fr: Prévu par le déficit : %s · réel (tendance) : %s en %d jours.
-de: Aus dem Defizit erwartet: %s · tatsächlich (Trend): %s in %d Tagen.
-pt: Previsto pelo déficit: %s · real (tendência): %s em %d dias.
-
 it: Controlla anche le altre app: l'app dell'orologio, dell'anello o della bilancia (Samsung Health, Garmin Connect, Oura, Health Sync…) deve avere il permesso di scrivere in Health Connect, altrimenti qui non arriva niente.
 en: Check your other apps too: your watch, ring or scale app (Samsung Health, Garmin Connect, Oura, Health Sync…) must be allowed to write to Health Connect, otherwise nothing arrives here.
 es: Revisa también las otras apps: la app del reloj, del anillo o de la báscula (Samsung Health, Garmin Connect, Oura, Health Sync…) debe tener permiso para escribir en Health Connect; si no, aquí no llega nada.
@@ -1138,3 +1131,243 @@ es: Dispositivo excluido de las estadísticas
 fr: Appareil exclu des statistiques
 de: Gerät von den Statistiken ausgeschlossen
 pt: Dispositivo excluído das estatísticas
+
+# Obiettivo di prendere peso (surplus)
+
+it: Perdere o mantenere
+en: Lose or maintain
+es: Perder o mantener
+fr: Perdre ou maintenir
+de: Abnehmen oder halten
+pt: Perder ou manter
+
+it: Prendere peso
+en: Gain weight
+es: Ganar peso
+fr: Prendre du poids
+de: Zunehmen
+pt: Ganhar peso
+
+it: Prendere peso con calma
+en: Gain weight slowly
+es: Ganar peso con calma
+fr: Prendre du poids en douceur
+de: Langsam zunehmen
+pt: Ganhar peso com calma
+
+it: Surplus di 250 kcal al giorno
+en: 250 kcal surplus per day
+es: Superávit de 250 kcal al día
+fr: Surplus de 250 kcal par jour
+de: 250 kcal Überschuss pro Tag
+pt: Superávit de 250 kcal por dia
+
+it: Surplus di 500 kcal al giorno (circa ½ kg a settimana)
+en: 500 kcal surplus per day (about ½ kg a week)
+es: Superávit de 500 kcal al día (unos ½ kg a la semana)
+fr: Surplus de 500 kcal par jour (environ ½ kg par semaine)
+de: 500 kcal Überschuss pro Tag (etwa ½ kg pro Woche)
+pt: Superávit de 500 kcal por dia (cerca de ½ kg por semana)
+
+it: Surplus giornaliero
+en: Daily surplus
+es: Superávit diario
+fr: Surplus quotidien
+de: Täglicher Überschuss
+pt: Superávit diário
+
+it: Quanto vuoi mangiare in più di quanto bruci ogni giorno.
+en: How much more than you burn you want to eat each day.
+es: Cuánto quieres comer cada día por encima de lo que quemas.
+fr: Combien tu veux manger chaque jour en plus de ce que tu brûles.
+de: Wie viel mehr du täglich essen willst, als du verbrauchst.
+pt: Quanto você quer comer a mais do que gasta a cada dia.
+
+it: Le calorie da mangiare ogni giorno. È fisso: l'attività fisica non lo aumenta.
+en: The calories to eat each day. It's fixed: exercise doesn't raise it.
+es: Las calorías que debes comer cada día. Es fijo: la actividad física no lo aumenta.
+fr: Les calories à manger chaque jour. C'est fixe : l'activité physique ne l'augmente pas.
+de: Die Kalorien, die du täglich essen sollst. Fester Wert: Bewegung erhöht ihn nicht.
+pt: As calorias para comer a cada dia. É fixo: a atividade física não o aumenta.
+
+it: Metabolismo basale × livello di attività + surplus.
+en: Basal metabolic rate × activity level + surplus.
+es: Metabolismo basal × nivel de actividad + superávit.
+fr: Métabolisme de base × niveau d'activité + surplus.
+de: Grundumsatz × Aktivitätslevel + Überschuss.
+pt: Metabolismo basal × nível de atividade + superávit.
+
+it: Con un deficit mangi meno di quanto consumi, con un surplus di più.
+en: With a deficit you eat less than you burn, with a surplus more.
+es: Con un déficit comes menos de lo que gastas; con un superávit, más.
+fr: Avec un déficit tu manges moins que tu ne dépenses, avec un surplus davantage.
+de: Bei einem Defizit isst du weniger, als du verbrauchst, bei einem Überschuss mehr.
+pt: Com um déficit você come menos do que gasta; com um superávit, mais.
+
+it: Oppure scrivi il surplus
+en: Or type the surplus
+es: O escribe el superávit
+fr: Ou saisis le surplus
+de: Oder gib den Überschuss ein
+pt: Ou digite o superávit
+
+it: Surplus previsto: %,d kcal
+en: Planned surplus: %,d kcal
+es: Superávit previsto: %,d kcal
+fr: Surplus prévu : %,d kcal
+de: Geplanter Überschuss: %,d kcal
+pt: Superávit previsto: %,d kcal
+
+it: Surplus obiettivo: %,d kcal
+en: Target surplus: %,d kcal
+es: Superávit objetivo: %,d kcal
+fr: Surplus visé : %,d kcal
+de: Ziel-Überschuss: %,d kcal
+pt: Meta de superávit: %,d kcal
+
+it: Surplus di %,d kcal, obiettivo di surplus %,d kcal
+en: Surplus of %,d kcal, surplus goal %,d kcal
+es: Superávit de %,d kcal, objetivo de superávit %,d kcal
+fr: Surplus de %,d kcal, objectif de surplus %,d kcal
+de: Überschuss von %,d kcal, Überschuss-Ziel %,d kcal
+pt: Superávit de %,d kcal, meta de superávit %,d kcal
+
+it: Deficit di %,d kcal, obiettivo di surplus %,d kcal
+en: Deficit of %,d kcal, surplus goal %,d kcal
+es: Déficit de %,d kcal, objetivo de superávit %,d kcal
+fr: Déficit de %,d kcal, objectif de surplus %,d kcal
+de: Defizit von %,d kcal, Überschuss-Ziel %,d kcal
+pt: Déficit de %,d kcal, meta de superávit %,d kcal
+
+it: obiettivo surplus %s
+en: surplus goal %s
+es: objetivo superávit %s
+fr: objectif surplus %s
+de: Ziel Überschuss %s
+pt: meta superávit %s
+
+it: Surplus calorico
+en: Calorie surplus
+es: Superávit calórico
+fr: Surplus calorique
+de: Kalorienüberschuss
+pt: Superávit calórico
+
+it: Obiettivo: surplus di %,d kcal al giorno.
+en: Goal: %,d kcal surplus per day.
+es: Objetivo: superávit de %,d kcal al día.
+fr: Objectif : surplus de %,d kcal par jour.
+de: Ziel: %,d kcal Überschuss pro Tag.
+pt: Meta: superávit de %,d kcal por dia.
+
+it: Peso stimato: 7.700 kcal di surplus ≈ 1 kg di peso; la bilancia varia anche per acqua e digestione.
+en: Estimated weight: 7,700 kcal of surplus ≈ 1 kg of body weight; the scale also varies with water and digestion.
+es: Peso estimado: 7.700 kcal de superávit ≈ 1 kg de peso; la báscula también varía por el agua y la digestión.
+fr: Poids estimé : 7 700 kcal de surplus ≈ 1 kg de poids ; la balance varie aussi avec l'eau et la digestion.
+de: Geschätztes Gewicht: 7.700 kcal Überschuss ≈ 1 kg Körpergewicht; die Waage schwankt auch durch Wasser und Verdauung.
+pt: Peso estimado: 7.700 kcal de superávit ≈ 1 kg de peso; a balança também varia com água e digestão.
+
+it: deficit %,d kcal
+en: deficit %,d kcal
+es: déficit %,d kcal
+fr: déficit %,d kcal
+de: Defizit %,d kcal
+pt: déficit %,d kcal
+
+it: Surplus teorico e peso reale
+en: Theoretical surplus and actual weight
+es: Superávit teórico y peso real
+fr: Surplus théorique et poids réel
+de: Theoretischer Überschuss und echtes Gewicht
+pt: Superávit teórico e peso real
+
+it: Previsto dalle calorie: %s · reale (tendenza): %s in %d giorni.
+en: Predicted from calories: %s · actual (trend): %s over %d days.
+es: Previsto por las calorías: %s · real (tendencia): %s en %d días.
+fr: Prévu d'après les calories : %s · réel (tendance) : %s en %d jours.
+de: Aus den Kalorien erwartet: %s · tatsächlich (Trend): %s in %d Tagen.
+pt: Previsto pelas calorias: %s · real (tendência): %s em %d dias.
+
+it: previsto dalle calorie
+en: predicted from calories
+es: previsto por las calorías
+fr: prévu d'après les calories
+de: aus Kalorien erwartet
+pt: previsto pelas calorias
+
+it: Hai mangiato %s kcal oltre l'obiettivo calorico.
+en: You ate %s kcal above your calorie goal.
+es: Has comido %s kcal por encima de tu objetivo calórico.
+fr: Tu as mangé %s kcal au-delà de ton objectif calorique.
+de: Du hast %s kcal über dein Kalorienziel hinaus gegessen.
+pt: Você comeu %s kcal acima da meta calórica.
+
+it: La linea colorata è il surplus: verde obiettivo raggiunto, giallo in surplus, rosso deficit. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora.
+en: The coloured line is your surplus: green goal reached, yellow in surplus, red deficit. Resting burn grows through the day, so the count is right at any hour.
+es: La línea de color es el superávit: verde objetivo alcanzado, amarillo en superávit, rojo déficit. El gasto en reposo crece durante el día, así la cuenta es correcta a cualquier hora.
+fr: La ligne colorée est le surplus : vert objectif atteint, jaune en surplus, rouge déficit. La dépense au repos augmente au fil de la journée, le compte est donc juste à toute heure.
+de: Die farbige Linie ist dein Überschuss: Grün Ziel erreicht, Gelb im Überschuss, Rot Defizit. Der Ruheverbrauch wächst im Lauf des Tages, so stimmt die Rechnung zu jeder Stunde.
+pt: A linha colorida é o superávit: verde meta atingida, amarelo em superávit, vermelho déficit. O gasto em repouso cresce ao longo do dia, então a conta está certa a qualquer hora.
+
+it: Hai mangiato meno di quanto hai consumato: %s kcal di deficit in tutta la settimana.
+en: You ate less than you burned: %s kcal of deficit over the whole week.
+es: Has comido menos de lo que has gastado: %s kcal de déficit en toda la semana.
+fr: Tu as mangé moins que ce que tu as dépensé : %s kcal de déficit sur toute la semaine.
+de: Du hast weniger gegessen, als du verbraucht hast: %s kcal Defizit in der ganzen Woche.
+pt: Você comeu menos do que gastou: %s kcal de déficit na semana inteira.
+
+it: Surplus di %,d kcal non ancora raggiunto in nessun giorno.
+en: %,d kcal surplus not yet reached on any day.
+es: Superávit de %,d kcal aún no alcanzado ningún día.
+fr: Surplus de %,d kcal pas encore atteint un seul jour.
+de: Überschuss von %,d kcal noch an keinem Tag erreicht.
+pt: Superávit de %,d kcal ainda não atingido em nenhum dia.
+
+it: Surplus di %,d kcal raggiunto in %s su %d.
+en: %,d kcal surplus reached on %s out of %d.
+es: Superávit de %,d kcal alcanzado en %s de %d.
+fr: Surplus de %,d kcal atteint %s sur %d.
+de: Überschuss von %,d kcal erreicht an %s von %d.
+pt: Superávit de %,d kcal atingido em %s de %d.
+
+it: In tutta la settimana: %s kcal in più, circa %s di peso.
+en: Over the whole week: %s extra kcal, about %s of body weight.
+es: En toda la semana: %s kcal de más, unos %s de peso.
+fr: Sur toute la semaine : %s kcal en plus, environ %s de poids.
+de: In der ganzen Woche: %s kcal mehr, etwa %s Körpergewicht.
+pt: Na semana inteira: %s kcal a mais, cerca de %s de peso.
+
+it: Il surplus è sotto l'obiettivo: aggiungi uno spuntino o una porzione più abbondante.
+en: Your surplus is below the goal: add a snack or a bigger portion.
+es: El superávit está por debajo del objetivo: añade un tentempié o una ración más abundante.
+fr: Le surplus est sous l'objectif : ajoute une collation ou une portion plus copieuse.
+de: Der Überschuss liegt unter dem Ziel: Iss einen Snack oder eine größere Portion mehr.
+pt: O superávit está abaixo da meta: acrescente um lanche ou uma porção maior.
+
+it: Ti mancano %,d kcal
+en: %,d kcal to go
+es: Te faltan %,d kcal
+fr: Il te manque %,d kcal
+de: Dir fehlen %,d kcal
+pt: Faltam %,d kcal
+
+it: Per il tuo surplus ci sta ancora uno spuntino sostanzioso: yogurt greco con frutta secca, pane e ricotta o latte e cereali.
+en: For your surplus there's still room for a hearty snack: Greek yogurt with nuts, bread and ricotta, or milk and cereal.
+es: Para tu superávit aún cabe un tentempié contundente: yogur griego con frutos secos, pan con requesón o leche con cereales.
+fr: Pour ton surplus, il reste de la place pour une collation consistante : yaourt grec aux fruits secs, pain et ricotta ou lait et céréales.
+de: Für deinen Überschuss passt noch ein kräftiger Snack: griechischer Joghurt mit Nüssen, Brot mit Ricotta oder Milch mit Müsli.
+pt: Para o seu superávit ainda cabe um lanche reforçado: iogurte grego com castanhas, pão com ricota ou leite com cereais.
+
+it: L'allenamento riduce il surplus di oggi: aggiungi circa %,d kcal, meglio con carboidrati e proteine.
+en: The workout cuts into today's surplus: add about %,d kcal, ideally carbs and protein.
+es: El entrenamiento reduce el superávit de hoy: añade unas %,d kcal, mejor con carbohidratos y proteínas.
+fr: L'entraînement réduit le surplus d'aujourd'hui : ajoute environ %,d kcal, de préférence glucides et protéines.
+de: Das Training schmälert den heutigen Überschuss: Iss etwa %,d kcal mehr, am besten Kohlenhydrate und Eiweiß.
+pt: O treino reduz o superávit de hoje: acrescente cerca de %,d kcal, de preferência com carboidratos e proteínas.
+
+it: Prendere peso: tra gli obiettivi ora c'è anche il surplus di calorie, e linea, statistiche e consigli si adattano.
+en: Gain weight: you can now set a calorie surplus as your goal, and the line, stats and tips adapt.
+es: Ganar peso: ahora puedes fijar un superávit de calorías como objetivo, y la línea, las estadísticas y los consejos se adaptan.
+fr: Prise de poids : tu peux maintenant viser un surplus de calories, et la ligne, les statistiques et les conseils s'adaptent.
+de: Zunehmen: Als Ziel gibt es jetzt auch einen Kalorienüberschuss, und Linie, Statistiken und Tipps passen sich an.
+pt: Ganhar peso: agora a meta pode ser um superávit de calorias, e a linha, as estatísticas e as dicas se adaptam.

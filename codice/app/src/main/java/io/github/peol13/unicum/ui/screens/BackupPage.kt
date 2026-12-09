@@ -375,6 +375,12 @@ private fun ImportConfirmDialog(p: PendingImport, onCancel: () -> Unit, onConfir
                     color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail, lineHeight = 18.sp
                 )
             }
+            if (plan.hasCycle) {
+                Text(
+                    tr("I giorni del ciclo e le sue impostazioni del file sostituiranno quelli attuali."),
+                    color = UnicumDark.copy(alpha = .6f), style = UnicumType.Detail, lineHeight = 18.sp
+                )
+            }
             if (plan.hasNotion) {
                 Text(
                     tr("Il file contiene il collegamento a Notion: l'app si ricollega senza reinserire il token."),

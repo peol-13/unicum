@@ -19,6 +19,10 @@ object WhatsNew {
                 tk("Il programma di allenamento si modifica nell'app: sposta una seduta, cambia tipo, km o struttura. Le modifiche dell'app vincono su Notion."),
                 tk("Segna una seduta come fatta scegliendo l'allenamento giusto, anche fatta un altro giorno o senza orologio."),
                 tk("Il Registro corse di Notion non serve più: RPE, tipo e note si scrivono nell'app (quelli già letti restano)."),
+                tk("Ciclo: una card in fondo alla Home con la fase di oggi, quando arriva il prossimo ciclo e la finestra fertile, anche con la pillola. Si accende dal Profilo."),
+                tk("Nel Diario i giorni del ciclo passati, e nella pagina del ciclo come cambiano HRV, sonno, temperatura e allenamenti in ogni fase."),
+                tk("Prendere peso: tra gli obiettivi ora c'è anche il surplus di calorie, e linea, statistiche e consigli si adattano."),
+                tk("Obiettivi di corsa in montagna: se vuoi aggiungi il dislivello, e la stima ne tiene conto."),
                 tk("Profilo e impostazioni ora sono nel pallino in alto a destra."),
                 tk("Nella card Acqua e caffeina: \"Altro…\" anche per l'acqua, solo bevande con caffeina nell'altro e, nei dettagli, ml e caffeina delle quantità fisse modificabili.")
             )

@@ -2232,6 +2232,20 @@ fr: D'ici le
 de: Bis
 pt: Até
 
+it: Dislivello (facoltativo)
+en: Elevation gain (optional)
+es: Desnivel (opcional)
+fr: Dénivelé (facultatif)
+de: Höhenmeter (optional)
+pt: Altimetria (opcional)
+
+it: Dislivello %d m: per la stima 100 m di salita valgono 1 km in piano.
+en: %d m of climbing: for the estimate, 100 m up count as 1 km on the flat.
+es: Desnivel %d m: para la estimación, 100 m de subida cuentan como 1 km en llano.
+fr: Dénivelé %d m : pour l'estimation, 100 m de montée comptent comme 1 km à plat.
+de: %d Höhenmeter: Für die Schätzung zählen 100 m Anstieg wie 1 km in der Ebene.
+pt: Altimetria %d m: na estimativa, 100 m de subida valem 1 km no plano.
+
 it: Togli obiettivo
 en: Remove goal
 es: Quitar objetivo

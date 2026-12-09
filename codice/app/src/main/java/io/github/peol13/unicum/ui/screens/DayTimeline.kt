@@ -104,6 +104,9 @@ internal fun DayTimeline(onNavigate: (Route) -> Unit, adding: AddEntryState, onA
     )
     Spacer(Modifier.height(10.dp))
 
+    // Ciclo del giorno (fase, giorno del ciclo, flusso): apre la pagina del ciclo
+    CycleDiaryLine(day) { onNavigate(Route.Detail(DetailTopic.CICLO)) }
+
     // Tre numeri del giorno: le calorie e i passi aprono le pagine di dettaglio (macro, vitamine, attività)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SummaryTile(tr("mangiato"), "${fmt(stats.eaten)} kcal", Modifier.weight(1f)) { onNavigate(Route.Detail(DetailTopic.CALORIE)) }

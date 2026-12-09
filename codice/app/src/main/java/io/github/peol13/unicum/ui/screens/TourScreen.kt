@@ -88,7 +88,9 @@ fun TourScreen(onClose: () -> Unit) {
             Icons.Rounded.Home, tr("La tua giornata"),
             listOf(
                 tr("L'anello mostra le calorie mangiate rispetto all'obiettivo del giorno."),
-                tr("La linea colorata è il deficit: verde obiettivo raggiunto, giallo in deficit, rosso surplus. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora."),
+                if (io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0)
+                    tr("La linea colorata è il surplus: verde obiettivo raggiunto, giallo in surplus, rosso deficit. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora.")
+                else tr("La linea colorata è il deficit: verde obiettivo raggiunto, giallo in deficit, rosso surplus. Il consumo a riposo cresce durante il giorno, così il conto è giusto a ogni ora."),
                 tr("Tocca una card per i dettagli; tienila premuta per riordinare la Home."),
                 tr("Profilo e impostazioni sono nel pallino in alto a destra.")
             ),
@@ -215,9 +217,10 @@ private fun CaloriesPreview() {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text("420 kcal", color = UnicumDark, style = UnicumType.Heading, fontWeight = FontWeight.SemiBold)
-                Text(tr("deficit"), color = UnicumPrimary, style = UnicumType.Detail)
+                val gaining = io.github.peol13.unicum.data.UserSettings.targetDeficitKcal < 0
+                Text(if (gaining) tr("surplus") else tr("deficit"), color = UnicumPrimary, style = UnicumType.Detail)
                 Spacer(Modifier.height(10.dp))
-                DeficitLine(deficit = 420, goalDeficit = 500)
+                DeficitLine(deficit = if (gaining) -420 else 420, goalDeficit = if (gaining) -500 else 500)
             }
         }
     }

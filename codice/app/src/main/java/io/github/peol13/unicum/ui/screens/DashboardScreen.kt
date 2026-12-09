@@ -161,6 +161,7 @@ private fun HomeCardContent(card: HomeCard, stats: DayStats, weekMinutes: List<I
         HomeCard.ALLENAMENTI -> WorkoutsCard(data.activities, onAll = { onNavigate(Route.Detail(DetailTopic.ATTIVITA)) })
         HomeCard.PESO -> BodyCompositionCard(onDetails = { onNavigate(Route.Detail(DetailTopic.PESO)) })
         HomeCard.ACQUA_CAFFEINA -> DrinksHomeCard(onDetails = { onNavigate(Route.Detail(DetailTopic.ACQUA)) })
+        HomeCard.CICLO -> CycleHomeCard(onDetails = { onNavigate(Route.Detail(DetailTopic.CICLO)) })
     }
 }
 
@@ -341,6 +342,8 @@ private fun NutritionBanner(s: DayStats, onClick: () -> Unit) {
             tr("Puoi aggiungere i pasti di questo giorno con il pulsante +.")
         s.eaten == 0 -> tr("Inizia a registrare i pasti") to
             tr("Oggi hai %s kcal per restare sul tuo obiettivo.", fmt(s.remaining.coerceAtLeast(0)))
+        s.remaining < 0 && UserSettings.targetDeficitKcal < 0 -> tr("Obiettivo del giorno raggiunto!") to
+            tr("Hai mangiato %s kcal oltre l'obiettivo calorico.", fmt(-s.remaining))
         s.remaining < 0 -> tr("Hai superato l'obiettivo") to
             tr("Sei oltre di %s kcal rispetto al tuo obiettivo calorico.", fmt(-s.remaining))
         s.remaining > 0 -> tr("Sei in linea con il tuo obiettivo!") to

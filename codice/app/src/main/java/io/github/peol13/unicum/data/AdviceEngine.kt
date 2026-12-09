@@ -47,7 +47,9 @@ data class AdviceInput(
     /** Tipi di pasto già registrati oggi (vedi [MealTime.TYPES]). */
     val mealTypes: Set<String> = emptySet(),
     val activityKcal: Int = 0,
-    val weightKg: Int = 70
+    val weightKg: Int = 70,
+    /** L'obiettivo è prendere peso (surplus): niente consigli per compensare, anzi per arrivare alle calorie. */
+    val gaining: Boolean = false
 )
 
 /**
@@ -82,7 +84,7 @@ object AdviceEngine {
         val workoutMargin = if (i.activityKcal >= 300) (i.activityKcal / 2 / 50) * 50 else 0
 
         // Oltre l'obiettivo: quanto movimento lo compensa, senza sensi di colpa
-        if (i.remainingKcal < 0 && -i.remainingKcal > workoutMargin) {
+        if (!i.gaining && i.remainingKcal < 0 && -i.remainingKcal > workoutMargin) {
             val over = -i.remainingKcal
             val minutes = (((over / walkKcalPerMin) / 5).roundToInt() * 5).coerceIn(15, 90)
             out += Advice(
@@ -105,7 +107,13 @@ object AdviceEngine {
                         ": " + (if (protein >= 10) tr("punta a circa %,d kcal con %d g di proteine.", kcal, protein) else tr("punta a circa %,d kcal.", kcal)),
                     tr("Finora %,d kcal e %d g di proteine", i.eatenKcal, i.proteinEaten.roundToInt())
                 )
-            } else if (upcoming.isEmpty() && now >= 20 * 60 + 30 && i.remainingKcal > 800) {
+            } else if (i.gaining && upcoming.isEmpty() && now >= 20 * 60 + 30 && i.remainingKcal >= 200) {
+                out += Advice(
+                    AdviceCategory.GIORNATA, tr("Ti mancano %,d kcal", i.remainingKcal),
+                    tr("Per il tuo surplus ci sta ancora uno spuntino sostanzioso: yogurt greco con frutta secca, pane e ricotta o latte e cereali."),
+                    tr("Hai assunto %,d kcal", i.eatenKcal)
+                )
+            } else if (!i.gaining && upcoming.isEmpty() && now >= 20 * 60 + 30 && i.remainingKcal > 800) {
                 // Sera, con un deficit molto ampio
                 out += Advice(
                     AdviceCategory.GIORNATA, tr("Oggi hai mangiato poco"),
@@ -117,7 +125,12 @@ object AdviceEngine {
         }
 
         // Allenamento importante: margine in più se si ha fame
-        if (workoutMargin > 0 && i.remainingKcal < 300) {
+        if (i.gaining && i.activityKcal >= 300) {
+            out += Advice(
+                AdviceCategory.GIORNATA, tr("Allenamento da %,d kcal", i.activityKcal),
+                tr("L'allenamento riduce il surplus di oggi: aggiungi circa %,d kcal, meglio con carboidrati e proteine.", workoutMargin)
+            )
+        } else if (!i.gaining && workoutMargin > 0 && i.remainingKcal < 300) {
             out += Advice(
                 AdviceCategory.GIORNATA, tr("Allenamento da %,d kcal", i.activityKcal),
                 if (i.remainingKcal < 0)
@@ -139,7 +152,7 @@ object AdviceEngine {
         }
 
         // Pomeriggio fermo
-        if (now in 16 * 60 until 21 * 60 && i.activityKcal == 0 && i.steps != null && i.steps < 5000) {
+        if (!i.gaining && now in 16 * 60 until 21 * 60 && i.activityKcal == 0 && i.steps != null && i.steps < 5000) {
             out += Advice(
                 AdviceCategory.GIORNATA, tr("Muoviti un po' prima di sera"),
                 tr("Una camminata di 30 minuti adesso aggiunge circa %,d kcal al deficit e circa 3.500 passi.", (30 * walkKcalPerMin).roundToInt()),

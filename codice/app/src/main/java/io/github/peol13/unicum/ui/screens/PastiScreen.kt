@@ -313,7 +313,7 @@ private fun DayTotalsCard(date: String, goal: Int, eaten: List<Meal>?) {
                 left >= 0 -> tr("Ti restano %s kcal", approx(t) + lnum(left))
                 else -> tr("%s kcal sopra l'obiettivo", approx(t) + lnum(-left))
             },
-            color = if (left < 0 && t.kcal > 0) DeleteRed else UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold
+            color = if (left < 0 && t.kcal > 0 && io.github.peol13.unicum.data.UserSettings.targetDeficitKcal >= 0) DeleteRed else UnicumPrimary, style = UnicumType.Detail, fontWeight = FontWeight.SemiBold
         )
         Spacer(Modifier.height(10.dp))
         ThinProgress(if (goal > 0) t.kcal.toFloat() / goal else 0f)

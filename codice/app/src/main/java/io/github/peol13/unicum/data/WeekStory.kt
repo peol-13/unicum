@@ -63,10 +63,17 @@ object WeekStory {
         if (mealDays.isNotEmpty()) {
             val values = mealDays.map { it.deficitKcal!! }
             val avg = values.average().roundToInt()
-            val reached = values.count { it >= deficitGoal }
+            val gaining = DayEnergy.gaining(deficitGoal)
+            val reached = values.count { DayEnergy.toward(it, deficitGoal) >= abs(deficitGoal) }
             pages += StoryPage(
                 StoryPage.Kind.DEFICIT, if (avg >= 0) tr("Deficit medio") else tr("Surplus medio"), fmt(abs(avg)), tr("kcal al giorno"),
-                if (avg >= 0) (if (reached == 0) tr("Obiettivo di %,d kcal non ancora raggiunto in nessun giorno.", deficitGoal) + " "
+                if (gaining) {
+                    if (avg > 0) tr("Hai mangiato meno di quanto hai consumato: %s kcal di deficit in tutta la settimana.", fmt(values.sum()))
+                    else (if (reached == 0) tr("Surplus di %,d kcal non ancora raggiunto in nessun giorno.", -deficitGoal) + " "
+                        else tr("Surplus di %,d kcal raggiunto in %s su %d.", -deficitGoal, trp(reached, "%d giorno", "%d giorni"), values.size) + " ") +
+                        tr("In tutta la settimana: %s kcal in più, circa %s di peso.", fmt(-values.sum()), kg(-values.sum() / BodyTrend.KCAL_PER_KG))
+                }
+                else if (avg >= 0) (if (reached == 0) tr("Obiettivo di %,d kcal non ancora raggiunto in nessun giorno.", deficitGoal) + " "
                     else tr("Obiettivo di %,d kcal raggiunto in %s su %d.", deficitGoal, trp(reached, "%d giorno", "%d giorni"), values.size) + " ") +
                     tr("In tutta la settimana: %s kcal, circa %s di grasso.", fmt(values.sum()), kg(values.sum() / BodyTrend.KCAL_PER_KG))
                 else tr("Hai mangiato più di quanto hai consumato: %s kcal di surplus in tutta la settimana.", fmt(-values.sum()))
@@ -128,7 +135,9 @@ object WeekStory {
                 tr("Il sonno è il punto da curare: prova ad andare a letto 30 minuti prima per qualche sera.")
             minutes < WEEKLY_ACTIVITY_GOAL ->
                 tr("Aggiungi una o due sessioni da 30 minuti: bastano per arrivare ai %d minuti.", WEEKLY_ACTIVITY_GOAL)
-            deficitAvg != null && deficitAvg < goal * 0.6 ->
+            deficitAvg != null && DayEnergy.gaining(goal) && -deficitAvg < -goal * 0.6 ->
+                tr("Il surplus è sotto l'obiettivo: aggiungi uno spuntino o una porzione più abbondante.")
+            deficitAvg != null && !DayEnergy.gaining(goal) && deficitAvg < goal * 0.6 ->
                 tr("Il deficit è sotto l'obiettivo: registra tutti i pasti e tieni d'occhio gli spuntini.")
             deficits.isEmpty() ->
                 tr("Registra i pasti ogni giorno: la prossima settimana potrai vedere anche il bilancio calorico.")

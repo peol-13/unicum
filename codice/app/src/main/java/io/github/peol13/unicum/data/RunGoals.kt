@@ -12,9 +12,17 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Un obiettivo di corsa: [km] al ritmo [paceSec] (secondi al km) entro [deadline] (yyyy-MM-dd). */
+/**
+ * Un obiettivo di corsa: [km] al ritmo [paceSec] (secondi al km) entro [deadline] (yyyy-MM-dd).
+ * [elevationM] = dislivello positivo in metri, facoltativo (null = in piano), per chi corre in montagna.
+ */
 @Serializable
-data class RunGoal(val km: Double, val paceSec: Int, val deadline: String) {
+data class RunGoal(val km: Double, val paceSec: Int, val deadline: String, val elevationM: Int? = null) {
+    /**
+     * Distanza in piano che costa quanto il percorso (regola del "km sforzo": 100 m di salita = 1 km in più):
+     * le stime si fanno su questa, perché vengono da corse in piano. Senza dislivello è [km].
+     */
+    val effortKm: Double get() = km + (elevationM ?: 0) / METERS_UP_PER_KM
     val targetSeconds: Int get() = (km * paceSec).roundToInt()
     val deadlineDate: LocalDate get() = LocalDate.parse(deadline)
 
@@ -23,6 +31,8 @@ data class RunGoal(val km: Double, val paceSec: Int, val deadline: String) {
         const val MAX_KM = 50.0
         const val MIN_PACE = 150
         const val MAX_PACE = 900
+        const val MAX_ELEVATION = 5000
+        const val METERS_UP_PER_KM = 100.0
 
         /** "6:30", "6'30", "6.30", "630" → 390 secondi al km; null se non è un ritmo sensato. */
         fun parsePace(text: String): Int? {
@@ -41,6 +51,9 @@ data class RunGoal(val km: Double, val paceSec: Int, val deadline: String) {
         /** "5", "7,5", "21.1" → km; null fuori da 1–50 km. */
         fun parseKm(text: String): Double? =
             text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in MIN_KM..MAX_KM }
+
+        /** "500" → metri di dislivello; null se vuoto, zero o oltre [MAX_ELEVATION]. */
+        fun parseElevation(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in 1..MAX_ELEVATION }
     }
 }
 
@@ -49,9 +62,12 @@ data class RunGoal(val km: Double, val paceSec: Int, val deadline: String) {
 data class RunGoals(val short: RunGoal? = null, val long: RunGoal? = null) {
     val all: List<RunGoal> get() = listOfNotNull(short, long)
 
-    /** L'obiettivo su questa distanza (se sono due, quello che scade prima tra quelli non scaduti). */
+    /**
+     * L'obiettivo in piano su questa distanza (se sono due, quello che scade prima tra quelli non scaduti).
+     * Quelli con dislivello no: il loro tempo non si confronta con le stime in piano.
+     */
     fun forKm(km: Double, today: LocalDate): RunGoal? {
-        val same = all.filter { abs(it.km - km) < 0.05 }
+        val same = all.filter { it.elevationM == null && abs(it.km - km) < 0.05 }
         return same.filter { !it.deadlineDate.isBefore(today) }.minByOrNull { it.deadline } ?: same.maxByOrNull { it.deadline }
     }
 
@@ -147,7 +163,7 @@ object GoalProgress {
 
     fun of(goal: RunGoal, runs: List<RunProgress.Run>, today: LocalDate): Progress {
         val target = goal.targetSeconds
-        val points = RunProgress.estimateHistory(runs).map { it.date to RunProgress.atDistance(it.seconds5k, goal.km) }
+        val points = RunProgress.estimateHistory(runs).map { it.date to RunProgress.atDistance(it.seconds5k, goal.effortKm) }
         val current = points.lastOrNull()?.second
         val daysLeft = ChronoUnit.DAYS.between(today, goal.deadlineDate).toInt()
         val longest = RunProgress.longestKm(runs)

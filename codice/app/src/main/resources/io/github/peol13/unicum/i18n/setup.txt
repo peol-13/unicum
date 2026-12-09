@@ -452,13 +452,6 @@ fr: Quel est ton objectif ?
 de: Was ist dein Ziel?
 pt: Qual é a sua meta?
 
-it: Il deficit è quanto vuoi bruciare in più di quanto mangi ogni giorno.
-en: The deficit is how much more you want to burn than you eat each day.
-es: El déficit es cuánto quieres quemar de más respecto a lo que comes cada día.
-fr: Le déficit, c'est combien tu veux brûler de plus que ce que tu manges chaque jour.
-de: Das Defizit ist, wie viel du täglich mehr verbrennen willst, als du isst.
-pt: O déficit é quanto você quer queimar a mais do que come por dia.
-
 it: Dimagrire
 en: Lose weight
 es: Adelgazar

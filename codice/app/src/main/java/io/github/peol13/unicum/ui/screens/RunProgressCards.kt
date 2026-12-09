@@ -234,7 +234,9 @@ internal fun EstimateChart(
     projection: Int? = null
 ) {
     if (history.isEmpty()) return
-    val points = remember(history, km) { history.map { RunProgress.atDistance(it.seconds5k, km) } }
+    // Con un obiettivo in salita la stima è sulla distanza in piano equivalente
+    val estimateKm = goal?.effortKm ?: km
+    val points = remember(history, estimateKm) { history.map { RunProgress.atDistance(it.seconds5k, estimateKm) } }
     // Punto toccato: una stima (pallino) oppure una corsa vera (anello)
     var selected by remember(km) { mutableStateOf<Int?>(null) }
     var selectedReal by remember(km) { mutableStateOf<Int?>(null) }
@@ -278,7 +280,7 @@ internal fun EstimateChart(
             sel != null -> {
                 val t = points[selected!!]
                 tr("Dopo il %s: %s (%s/km)", dayLabel(sel.date), mmss(t), pace((t / km).roundToInt())) + " · " +
-                    if (km > 5.0) tr("dai 5 km in %s", mmss(sel.seconds5k))
+                    if (estimateKm > 5.0) tr("dai 5 km in %s", mmss(sel.seconds5k))
                     else sel.perfSeconds5k?.let { tr("battito %s, prova reale %s", mmss(sel.hrSeconds5k), mmss(it)) }
                         ?: tr("%s battiti/km ÷ %d bpm", thousands(sel.beatsPerKm), sel.hardHr)
             }
@@ -291,7 +293,7 @@ internal fun EstimateChart(
     )
     Spacer(Modifier.height(8.dp))
     Canvas(
-        Modifier.fillMaxWidth().height(200.dp).pointerInput(history, real, km, x1) {
+        Modifier.fillMaxWidth().height(200.dp).pointerInput(history, real, points, x1) {
             detectTapGestures { p ->
                 // Il segno più vicino al dito, pallino o anello (stessa geometria del disegno qui sotto)
                 val left = leftDp.toPx()

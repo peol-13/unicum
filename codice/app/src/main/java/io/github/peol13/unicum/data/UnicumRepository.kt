@@ -114,6 +114,16 @@ object UnicumRepository {
             .toSet()
     }
 
+    /** Minuti di allenamento vero (come [trainedDays]) per giorno tra [from] e [to]. */
+    suspend fun trainingMinutesByDay(context: Context, from: String, to: String): Map<String, Int> = withContext(Dispatchers.IO) {
+        val dao = dao(context)
+        val details = dao.workoutDetailIds().toSet()
+        dao.activitiesBetween(from, to).first()
+            .filter { it.source == "manual" || it.externalId in details }
+            .groupBy { it.date }
+            .mapValues { (_, l) -> l.sumOf { it.durationMinutes } }
+    }
+
     // ==============================
     // ULTIMI 7 GIORNI (per grafici e trend)
     // ==============================
@@ -269,7 +279,7 @@ object UnicumRepository {
                 System.currentTimeMillis(),
                 Shoes.data, loadWorkoutFeedback(context), localSessions(context), exportReminders(context),
                 RunGoalStore.load(context), LocalPlan.load(context), notion, d.allDrinks(),
-                PlanEdits.load(context), MealPlan.load(context), savedRoutes(context)
+                PlanEdits.load(context), MealPlan.load(context), savedRoutes(context), CycleStore.load(context)
             )
         )
     }
@@ -385,6 +395,7 @@ object UnicumRepository {
         file.localPlan?.let { withContext(Dispatchers.Main) { LocalPlan.init(context); LocalPlan.importBackup(it) } }
         file.planEdits?.let { withContext(Dispatchers.Main) { PlanEdits.init(context); PlanEdits.importBackup(it) } }
         file.mealPlan?.let { withContext(Dispatchers.Main) { MealPlan.init(context); MealPlan.importBackup(it) } }
+        file.cycle?.let { withContext(Dispatchers.Main) { CycleStore.init(context); CycleStore.importBackup(it) } }
         if (plan.hasNotion) file.notion?.let { n ->
             val error = withContext(Dispatchers.Main) { NotionPlan.init(context); NotionPlan.importConnection(n) }
             if (error == null) NotionPlan.sync(context)

@@ -186,7 +186,8 @@ internal fun DeficitSummary(s: DayStats, modifier: Modifier = Modifier) {
         DeficitLine(s.deficit, UserSettings.targetDeficitKcal)
         Spacer(Modifier.height(4.dp))
         Text(
-            tr("Deficit obiettivo: %,d kcal", UserSettings.targetDeficitKcal),
+            if (UserSettings.targetDeficitKcal < 0) tr("Surplus obiettivo: %,d kcal", -UserSettings.targetDeficitKcal)
+            else tr("Deficit obiettivo: %,d kcal", UserSettings.targetDeficitKcal),
             color = UnicumDark.copy(alpha = .5f), style = UnicumType.Note
         )
     }

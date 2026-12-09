@@ -181,7 +181,7 @@ fun SetupScreen(onDone: () -> Unit) {
         Step.AGE -> form.ageValue in 14..100
         Step.WEIGHT -> form.weightValue in 30..250
         Step.HEIGHT -> form.heightValue in 120..230
-        Step.GOAL -> form.deficitValue in 0..1500
+        Step.GOAL -> form.deficitValue != null
         Step.NEEDS -> form.isValid
         Step.PLAN -> SetupDraft.plan != null
         Step.SEX -> SetupDraft.sexChosen
@@ -316,18 +316,20 @@ private fun StepContent(step: Step, form: PersonalFormState) {
         }
 
         Step.GOAL -> {
-            Question(tr("Qual è il tuo obiettivo?"), tr("Il deficit è quanto vuoi bruciare in più di quanto mangi ogni giorno."))
+            Question(tr("Qual è il tuo obiettivo?"), tr("Con un deficit mangi meno di quanto consumi, con un surplus di più."))
             val presets = listOf(
                 Triple(tr("Dimagrire"), tr("Deficit di 500 kcal al giorno (circa ½ kg a settimana)"), 500),
                 Triple(tr("Dimagrire con calma"), tr("Deficit di 250 kcal al giorno"), 250),
-                Triple(tr("Mantenere il peso"), tr("Nessun deficit"), 0)
+                Triple(tr("Mantenere il peso"), tr("Nessun deficit"), 0),
+                Triple(tr("Prendere peso con calma"), tr("Surplus di 250 kcal al giorno"), -250),
+                Triple(tr("Prendere peso"), tr("Surplus di 500 kcal al giorno (circa ½ kg a settimana)"), -500)
             )
             presets.forEach { (title, desc, kcal) ->
-                BigOption(null, title, desc, form.deficitValue == kcal) { form.deficit = kcal.toString() }
+                BigOption(null, title, desc, form.deficitValue == kcal) { form.chooseGoal(kcal) }
                 Spacer(Modifier.height(10.dp))
             }
             Spacer(Modifier.height(6.dp))
-            UnicumNumberField(tr("Oppure scrivi il deficit"), form.deficit, "kcal") { form.deficit = it }
+            UnicumNumberField(if (form.gaining) tr("Oppure scrivi il surplus") else tr("Oppure scrivi il deficit"), form.deficit, "kcal") { form.deficit = it }
         }
 
         Step.NEEDS -> {
@@ -342,13 +344,15 @@ private fun StepContent(step: Step, form: PersonalFormState) {
             Spacer(Modifier.height(18.dp))
             Text(tr("Obiettivo calorico"), color = UnicumDark, style = UnicumType.Body, fontWeight = FontWeight.SemiBold)
             Text(
-                tr("Le calorie da mangiare ogni giorno. È fisso: l'attività aumenta solo il deficit."),
+                if (form.gaining) tr("Le calorie da mangiare ogni giorno. È fisso: l'attività fisica non lo aumenta.")
+                else tr("Le calorie da mangiare ogni giorno. È fisso: l'attività aumenta solo il deficit."),
                 color = UnicumDark.copy(alpha = .55f), style = UnicumType.Caption
             )
             Spacer(Modifier.height(8.dp))
             EstimatedNumberField(
                 tr("Obiettivo calorico"), "kcal", form.intakeEstimate, form.intake,
-                tr("Metabolismo basale × livello di attività − deficit.")
+                if (form.gaining) tr("Metabolismo basale × livello di attività + surplus.")
+                else tr("Metabolismo basale × livello di attività − deficit.")
             )
             ExpandRow(
                 SetupDraft.macrosOpen,
@@ -508,7 +512,13 @@ private fun Done(form: PersonalFormState) {
     }
     listOfNotNull(
         form.intakeToSave?.let { tr("Obiettivo: %,d kcal al giorno", it) },
-        form.deficitValue?.let { if (it > 0) tr("Deficit previsto: %,d kcal", it) else tr("Obiettivo: mantenere il peso") },
+        form.deficitValue?.let {
+            when {
+                it > 0 -> tr("Deficit previsto: %,d kcal", it)
+                it < 0 -> tr("Surplus previsto: %,d kcal", -it)
+                else -> tr("Obiettivo: mantenere il peso")
+            }
+        },
         tr("Schermata principale: %s", SetupDraft.mode.label),
         plan
     ).forEach {

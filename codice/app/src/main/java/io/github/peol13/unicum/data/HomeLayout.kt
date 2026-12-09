@@ -17,7 +17,9 @@ enum class HomeCard(private val labelIt: String, private val descriptionIt: Stri
     PASTI(tk("Pasti"), tk("Calorie di colazione, pranzo e cena")),
     ALLENAMENTI(tk("Allenamenti"), tk("Gli allenamenti del giorno")),
     PESO(tk("Peso e composizione"), tk("Ultima misura e tendenza")),
-    ACQUA_CAFFEINA(tk("Acqua e caffeina"), tk("Acqua bevuta, caffeina in corpo e sonno"));
+    ACQUA_CAFFEINA(tk("Acqua e caffeina"), tk("Acqua bevuta, caffeina in corpo e sonno")),
+    /** Solo se il ciclo è acceso ([CycleStore.enabled]): di base in fondo alla Home. */
+    CICLO(tk("Ciclo"), tk("Fase di oggi, prossimo ciclo e finestra fertile"));
 
     val label: String get() = tr(labelIt)
     val description: String get() = tr(descriptionIt)

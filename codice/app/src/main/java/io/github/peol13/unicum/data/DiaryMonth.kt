@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** Che cosa colora i giorni del calendario del Diario. */
-enum class DiaryColorMode { CALORIE, SONNO, PRONTEZZA }
+enum class DiaryColorMode { CALORIE, SONNO, PRONTEZZA, CICLO }
 
 /** Colore di un giorno: buono, a metà, basso, oppure nessun dato. */
 enum class DiaryLevel { GOOD, MID, LOW, NONE }
@@ -48,9 +48,10 @@ object DiaryMonth {
         if (day.isFuture) return DiaryLevel.NONE
         return when (mode) {
             DiaryColorMode.CALORIE -> day.deficitKcal?.let { v ->
+                val t = DayEnergy.toward(v, goalDeficit)
                 when {
-                    v >= goalDeficit && v >= 0 -> DiaryLevel.GOOD
-                    v >= 0 -> DiaryLevel.MID
+                    t >= kotlin.math.abs(goalDeficit) && t >= 0 -> DiaryLevel.GOOD
+                    t >= 0 -> DiaryLevel.MID
                     else -> DiaryLevel.LOW
                 }
             }
@@ -68,6 +69,8 @@ object DiaryMonth {
                     else -> DiaryLevel.LOW
                 }
             }
+            // Il ciclo colora le caselle a parte (vedi DiaryCalendar): qui nessun livello
+            DiaryColorMode.CICLO -> null
         } ?: DiaryLevel.NONE
     }
 
