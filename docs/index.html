@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNICUM · Anello, orologio, pasti e programma di corsa in un'app sola</title>
-<meta name="description" content="App Android gratuita e open source per runner: sonno, recupero, pasti, corse e programma dell'allenatore in una schermata. Senza account, i dati restano sul telefono.">
+<meta name="description" content="App Android gratuita e open source: sonno, recupero, corse, programma dell'allenatore e pasti della settimana in un posto solo. Senza account obbligatorio, i dati restano sul telefono.">
 <meta property="og:title" content="UNICUM · Your health. Unified.">
-<meta property="og:description" content="Anello, orologio, pasti e programma di corsa in un'app sola. Gratis, open source, senza account.">
+<meta property="og:description" content="Anello, orologio, pasti e programma di corsa in un'app sola. Gratis, open source, senza account obbligatorio.">
 <meta property="og:image" content="https://peol-13.github.io/unicum/screenshots/app-home.jpg">
 <meta name="theme-color" content="#045F6A">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -101,9 +101,12 @@
   /* Card e sezioni */
   section.block { padding: 90px 0; scroll-margin-top: 84px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 30px; }
-  .card { background: var(--surface); border-radius: 24px; padding: 26px; transition: transform .25s, box-shadow .25s; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 26px; transition: transform .25s, box-shadow .25s; }
   .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(4,95,106,.12); }
   .card p { color: var(--muted); margin: 0; font-size: 15px; }
+  .news .grid { grid-template-columns: repeat(3, 1fr); }
+  .nav .logo { display: flex; align-items: center; gap: 10px; }
+  .nav .logo img { width: 28px; height: 28px; display: block; }
   .big { font-weight: 600; font-size: 34px; color: var(--primary); line-height: 1; margin-bottom: 12px; }
   .tag { display: inline-block; background: #A7D8D3; color: #0B2F34; font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
   button.btn { border: 0; cursor: pointer; font-family: inherit; }
@@ -186,7 +189,7 @@
     .intro p { font-size: 16px; }
 
     /* Racconto fissato: il telefono resta fermo, testo e schermata cambiano scorrendo */
-    .story { height: 480vh; height: 480svh; }
+    .story { height: 672vh; height: 672svh; }
     .story .wrap { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 76px; padding-bottom: 12px; }
     .stage { position: static; order: -1; flex: none; height: 49vh; height: 49svh; flex-direction: column; gap: 12px; }
     .stage .phone { height: calc(100% - 18px); border-radius: 28px; padding: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.25), inset 0 0 0 1.5px rgba(255,255,255,.08); }
@@ -203,7 +206,7 @@
     .step li { font-size: 12px; padding: 5px 10px; }
 
     section.block { padding: 64px 0; }
-    .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid, .news .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
     .card { padding: 18px; border-radius: 20px; }
     .card h3 { font-size: 16px; }
     .card p { font-size: 14px; }
@@ -250,7 +253,7 @@
 
 <nav class="nav" id="nav">
   <div class="wrap">
-    <a class="logo" href="#top">UNICUM</a>
+    <a class="logo" href="#top"><img src="favicon.svg" alt="">UNICUM</a>
     <div class="right">
       <div class="links"><a href="#come-funziona" data-t="nav.how">Come funziona</a><a href="#faq" data-t="nav.faq">Domande</a></div>
       <a class="get" href="#prova" data-t="nav.get">Scarica</a>
@@ -265,7 +268,7 @@
     <div class="hero-copy">
       <div class="kicker">Your health. Unified.</div>
       <h1 data-t="hero.h1">Anello, orologio, pasti e programma di corsa. In un'app sola.</h1>
-      <p class="lead" data-t="hero.lead">Apri una schermata e sai come stai oggi e che corsa ti aspetta. Gratis, open source, senza account: i dati restano sul tuo telefono.</p>
+      <p class="lead" data-t="hero.lead">Apri una schermata e sai come stai oggi, che corsa ti aspetta e cosa mangi. Gratis, open source, senza account obbligatorio: i dati restano sul tuo telefono.</p>
       <div class="btns">
         <a class="btn main" href="https://github.com/peol-13/unicum/releases/latest/download/unicum.apk" data-download data-goatcounter-click="scarica-apk-in-alto" data-goatcounter-title="Scarica (in alto)" data-t="hero.btn">Scarica per Android</a>
         <a class="btn ghost" href="#come-funziona" data-t="nav.how">Come funziona</a>
@@ -304,8 +307,8 @@
       <article class="step" data-i="1">
         <div class="num" data-t="s2.num">02 · Il programma</div>
         <h2 data-t="s2.h">Il PDF del coach diventa un programma</h2>
-        <p data-t="s2.p">Scegli il file e in dieci secondi le sedute sono già divise per giorno, tipo, chilometri e ritmo. Controlli l'anteprima, correggi se serve, salvi.</p>
-        <ul><li data-t="s2.l1">Da PDF</li><li data-t="s2.l2">Da Notion</li><li data-t="s2.l3">Scritto a mano</li></ul>
+        <p data-t="s2.p">Scegli il file e in dieci secondi le sedute sono già divise per giorno, tipo, chilometri e ritmo. Controlli l'anteprima, salvi, e quando serve sposti o cambi una seduta.</p>
+        <ul><li data-t="s2.l1">Da PDF</li><li data-t="s2.l2">Da Notion</li><li data-t="s2.l3">Modificabile nell'app</li></ul>
       </article>
       <article class="step" data-i="2">
         <div class="num" data-t="s3.num">03 · La corsa</div>
@@ -322,8 +325,20 @@
       <article class="step" data-i="4">
         <div class="num" data-t="s5.num">05 · Il recupero</div>
         <h2 data-t="s5.h">Sai se oggi puoi spingere</h2>
-        <p data-t="s5.p">Una stima del recupero dall'HRV notturna, dal sonno e dal carico degli allenamenti: ti dice tra quante ore sarai pronto per la prossima seduta intensa.</p>
-        <ul><li data-t="s5.l1">HRV notturna</li><li data-t="s5.l2">Sonno</li><li data-t="s5.l3">Carico misurato</li></ul>
+        <p data-t="s5.p">Recupero e prontezza dall'HRV notturna, dal sonno e dal carico degli allenamenti: vedi tra quante ore sarai pronto per la prossima seduta intensa, e come è stato calcolato.</p>
+        <ul><li data-t="s5.l1">HRV notturna</li><li data-t="s5.l2">Sonno</li><li data-t="s5.l3">Prontezza in %</li></ul>
+      </article>
+      <article class="step" data-i="5">
+        <div class="num" data-t="s6.num">06 · I pasti</div>
+        <h2 data-t="s6.h">Decidi la settimana, poi registri con un tocco</h2>
+        <p data-t="s6.p">Nel Riepilogo scrivi cosa mangerai giorno per giorno. Ne esce la lista della spesa, e quando è ora il pasto del piano entra nel diario con un tocco.</p>
+        <ul><li data-t="s6.l1">Piano della settimana</li><li data-t="s6.l2">Lista della spesa</li><li data-t="s6.l3">Prendi dal piano</li></ul>
+      </article>
+      <article class="step" data-i="6">
+        <div class="num" data-t="s7.num">07 · Il diario</div>
+        <h2 data-t="s7.h">Il mese a colpo d'occhio</h2>
+        <p data-t="s7.p">Un calendario colorato per calorie, sonno o prontezza e, sotto, la linea del giorno: quando hai dormito, mangiato e corso.</p>
+        <ul><li data-t="s7.l1">Calorie</li><li data-t="s7.l2">Sonno</li><li data-t="s7.l3">Prontezza</li></ul>
       </article>
     </div>
     <div class="stage" aria-hidden="true">
@@ -333,18 +348,35 @@
         <img src="screenshots/app-programma.jpg" alt="">
         <img src="screenshots/app-corsa.jpg" alt="">
         <img src="screenshots/app-recupero.jpg" alt="">
+        <img src="screenshots/app-riepilogo.jpg" alt="">
+        <img src="screenshots/app-diario.jpg" alt="">
       </div></div>
-      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>
 
-<section class="block">
+<section class="block news">
+  <div class="wrap">
+    <span class="tag reveal" data-t="new.tag">Novità 1.4</span>
+    <h2 class="reveal" data-t="new.h">E c'è dell'altro</h2>
+    <div class="grid">
+      <div class="card reveal" style="--d:0.00s"><h3 data-t="n1.h">Ciclo mestruale</h3><p data-t="n1.p">Fase di oggi, prossimo ciclo e finestra fertile, e come cambiano HRV, sonno e allenamenti. Si accende dal Profilo.</p></div>
+      <div class="card reveal" style="--d:0.08s"><h3 data-t="n2.h">Acqua e caffeina</h3><p data-t="n2.p">Quanto hai bevuto, quanta caffeina hai ancora in corpo e fino a che ora ci sta un altro espresso.</p></div>
+      <div class="card reveal" style="--d:0.16s"><h3 data-t="n3.h">Perdere o prendere peso</h3><p data-t="n3.p">Scegli deficit, mantenimento o surplus: linea, statistiche e consigli si adattano.</p></div>
+      <div class="card reveal" style="--d:0.00s"><h3 data-t="n4.h">Obiettivi di corsa</h3><p data-t="n4.p">Distanza, ritmo, scadenza e, in montagna, il dislivello: l'app stima dove sei e dove stai andando.</p></div>
+      <div class="card reveal" style="--d:0.08s"><h3 data-t="n5.h">Backup sul cloud</h3><p data-t="n5.p">Facoltativo: entri con Google e i tuoi dati si salvano da soli, cifrati.</p></div>
+      <div class="card reveal" style="--d:0.16s"><h3 data-t="n6.h">Sei lingue</h3><p data-t="n6.p">Italiano, inglese, spagnolo, francese, tedesco e portoghese. Chili o libbre, tema chiaro o scuro.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
   <div class="wrap">
     <h2 class="reveal" data-t="data.h">I dati sono tuoi. Davvero.</h2>
     <div class="grid">
-      <div class="card reveal"><div class="big">0</div><h3 data-t="c1.h">Account da creare</h3><p data-t="c1.p">Niente email, niente password. Installi e la usi.</p></div>
-      <div class="card reveal" style="--d:.08s"><div class="big">0</div><h3 data-t="c2.h">Server</h3><p data-t="c2.p">I tuoi dati restano sul telefono, in un database locale e in Health Connect.</p></div>
+      <div class="card reveal"><div class="big">0</div><h3 data-t="c1.h">Account obbligatori</h3><p data-t="c1.p">Installi e la usi, senza email né password. L'account serve solo se vuoi il backup sul cloud.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="big">0</div><h3 data-t="c2.h">Dati sul cloud di base</h3><p data-t="c2.p">I tuoi dati restano sul telefono e in Health Connect. Escono solo se accendi tu il backup.</p></div>
       <div class="card reveal" style="--d:.16s"><div class="big" data-t="c3.big">0 €</div><h3 data-t="c3.h">Per sempre</h3><p data-t="c3.p">Nessun abbonamento e nessuna pubblicità.</p></div>
       <div class="card reveal" style="--d:.24s"><div class="big">100%</div><h3 data-t="c4.h">Codice pubblico</h3><p data-t="c4.p">Software libero: chiunque può controllare cosa fa. <a href="privacy.html">Privacy</a></p></div>
     </div>
@@ -411,7 +443,7 @@
     </details>
     <details>
       <summary data-t="q4.q">Come la aggiorno?</summary>
-      <p data-t="q4.a">Scarichi il nuovo APK dalla stessa pagina e lo installi sopra: i tuoi dati restano. Quando sarà sul Play Store si aggiornerà da sola.</p>
+      <p data-t="q4.a">Quando c'è una versione nuova l'app ti avvisa: la scarichi e la installi da lì, e i tuoi dati restano. Quando sarà sul Play Store si aggiornerà da sola.</p>
     </details>
     <details>
       <summary data-t="q5.q">C'è per iPhone?</summary>
